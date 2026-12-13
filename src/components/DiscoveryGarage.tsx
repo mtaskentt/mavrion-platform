@@ -60,6 +60,7 @@ export function DiscoveryGarage() {
   }
 
   const vehicleSaved = favorites.includes(demoVehicle.id)
+  const vehicleMatches = (filter === 'all' || filter === 'favorites') && (demoVehicle.title.toLowerCase().includes(query.toLowerCase().trim()) || 'vehicle car'.includes(query.toLowerCase().trim()))
 
   return (
     <section className="discovery section-wrap" aria-labelledby="discovery-title">
@@ -73,7 +74,15 @@ export function DiscoveryGarage() {
           {(['all', 'originals', 'creators', 'favorites'] as Filter[]).map((item) => <button key={item} className={filter === item ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(item)}>{t[item]}</button>)}
         </div>
       </div>
-      {visibleCollections.length ? <div className="discovery-grid">
+      {(visibleCollections.length || vehicleMatches) ? <div className="discovery-grid">
+        {vehicleMatches && <article className="discovery-card vehicle-discovery-card">
+          <div className="discovery-art vehicle-discovery-art"><span>1967</span><small>MAVRION PASSPORT</small></div>
+          <div className="discovery-card-copy"><span className="discovery-type">{t.vehicle}</span><h3>{demoVehicle.title}</h3><p>{demoVehicle.description}</p><span className="concept-tag">{t.concept}</span>
+            <div className="linked-vehicle"><span>{t.linked}</span><strong>{demoVehicle.title}</strong></div>
+            <a className="passport-link" href="#passport">{t.openVehicle}</a>
+            <button className={vehicleSaved ? 'favorite-button is-saved' : 'favorite-button'} onClick={() => toggleFavorite(demoVehicle.id)} aria-pressed={vehicleSaved}>{vehicleSaved ? '♥ ' + t.saved : '♡ ' + t.save}</button>
+          </div>
+        </article>}
         {visibleCollections.map((item) => {
           const saved = favorites.includes(item.id)
           return <article className="discovery-card" key={item.id}>
