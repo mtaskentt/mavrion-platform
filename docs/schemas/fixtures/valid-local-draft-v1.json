@@ -1,0 +1,48 @@
+{
+  "name": "MAVRION CLASSIC — Sample Draft",
+  "description": "A local metadata draft used only to validate the metadata schema in CI.",
+  "attributes": [
+    {
+      "trait_type": "Collection",
+      "value": "MAVRION CLASSIC Test Collection"
+    },
+    {
+      "trait_type": "Creator",
+      "value": "MAVRION"
+    },
+    {
+      "trait_type": "Category",
+      "value": "original_art"
+    },
+    {
+      "trait_type": "Edition",
+      "value": "1"
+    },
+    {
+      "trait_type": "Planned edition size",
+      "value": 10
+    },
+    {
+      "trait_type": "Rights review",
+      "value": "not_reviewed"
+    },
+    {
+      "trait_type": "Blockchain status",
+      "value": "not_minted"
+    },
+    {
+      "trait_type": "Sale status",
+      "value": "not_for_sale"
+    }
+  ],
+  "mavrion": {
+    "format": "mavrion-classic-metadata-draft",
+    "version": 1,
+    "status": "local_draft_not_verified",
+    "imageStatus": "not_available",
+    "localArtworkFileName": null,
+    "linkedVehicleDraft": null,
+    "exportedAt": "2026-12-13T00:00:00.000Z",
+    "disclaimer": "CI fixture only. This is not a minted NFT or public metadata."
+  }
+}

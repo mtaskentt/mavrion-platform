@@ -36,6 +36,28 @@ These layers must not be confused. An NFT image or vehicle passport does **not**
 - No mainnet deployment, token sale, paid minting or RWA offering without explicit founder approval and legal/technical review.
 - The existing MAVRION NETWORK main website remains separate and unchanged until the platform is tested, approved and ready for integration.
 
+## Original artwork and collection studio
+
+The local studio now supports an original-work collection workflow:
+- Create an item inside a named collection with a creator alias, theme, description and planned edition size.
+- Attach one original PNG, JPEG or WebP artwork file (maximum 450 KB); the artwork preview and data are stored locally in the current browser.
+- Confirm that the creator made the work or has permission to use and publish it before saving the artwork draft.
+- Keep collection creator, theme and edition size consistent; automatically number items and prevent the planned edition count from being exceeded.
+- Export and import artwork drafts with the existing JSON backup. Local artwork data is included in the backup.
+- No marketplace, public listing, wallet, token payment, blockchain transaction, minting or sale is active. The artwork remains a local, unverified, unminted draft.
+
+## Originality, rights and data provenance
+
+MAVRION CLASSIC must be an independently designed product, not a copy of another platform.
+
+- Interface layouts, product language, workflows and visual identity are authored for MAVRION. Do not copy proprietary source code, page layouts, illustrations, collection assets or branding from other services.
+- Demo vehicles, timelines, claims and evidence shown in the prototype are fictional examples created for interface testing. They must never be presented as real vehicles, owners, records or historical facts.
+- Do not scrape, republish or import vehicle-owner, collector, creator or marketplace data from third-party platforms.
+- Publish an image, document, design or creator work only when MAVRION created it or has documented permission / a suitable licence. Keep creator attribution and licence conditions with the asset.
+- Use vehicle marque and model names only as needed to identify vehicles; do not imply endorsement, sponsorship or affiliation with manufacturers, clubs or marketplaces.
+- User-submitted records must remain private drafts until the user deliberately chooses to share them. Before any public release, add clear consent, attribution, correction and takedown processes.
+- A submitted document reference is not proof of authenticity. Verification must record who reviewed the evidence, the method, date and outcome without exposing private source documents publicly.
+
 ## Delivery roadmap
 
 ### Phase 0 — Research and product definition
@@ -49,6 +71,10 @@ These layers must not be confused. An NFT image or vehicle passport does **not**
 - Mobile-first collection gallery and creator submission flow.
 - Vehicle passport prototype using sample/demo data clearly marked as such.
 - Evidence, verification and provenance data model.
+- Local vehicle-condition draft capture with browser persistence and JSON backup/restore.
+- Private collector-profile draft with locally stored interests; no public directory or account sync.
+- Local ecosystem studio to create vehicle passport drafts, link digital collectible concepts to vehicles, and attach evidence references to vehicle records.
+- Evidence references remain submitted / unverified until a separate review process exists.
 - Security and privacy design.
 
 ### Phase 2 — First usable product
@@ -77,6 +103,6 @@ This list is a starting point, not a complete competitor audit. Product claims a
 
 ## Current status
 
-**Stage: Research / product definition.** No production marketplace, verified vehicle passport service, NFT collection, RWA offering or mainnet deployment is being represented as live.
+**Stage: Research / product definition with a local prototype.** The prototype includes demo vehicle-passport content, a local discovery garage, private collector-profile draft, linked vehicle and collectible drafts, evidence references, and locally stored vehicle-condition drafts with JSON backup/restore. These are device-local prototype features, not a production marketplace or public collector network. No verified vehicle passport service, NFT collection, RWA offering or mainnet deployment is being represented as live.
 
 The first deliverable is a researched product specification and mobile-first prototype plan — not a token launch.

@@ -1,10 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
+import { CollectorProfileDraft } from './components/CollectorProfileDraft'
+import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
+
+const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then(module => ({ default: module.TestnetMintPanel })))
 
 const copy = {
   en: {
@@ -89,6 +93,9 @@ const copy = {
     homeLabel: 'MAVRION NETWORK home',
     navPassport: 'Vehicle passport',
     navCollectibles: 'Collectibles',
+    navCollectors: 'Collectors',
+    navStudio: 'Studio',
+    navTestnet: 'Testnet mint',
     navTrust: 'Our principles',
     languageLabel: 'Change language',
   },
@@ -174,6 +181,9 @@ const copy = {
     homeLabel: 'MAVRION NETWORK ana sayfa',
     navPassport: 'Araç pasaportu',
     navCollectibles: 'Koleksiyonlar',
+    navCollectors: 'Koleksiyonerler',
+    navStudio: 'Stüdyo',
+    navTestnet: 'Test ağı mint',
     navTrust: 'İlkelerimiz',
     languageLabel: 'Dili değiştir',
   },
@@ -201,6 +211,7 @@ const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
 
 function App() {
   const [language, setLanguage] = useState<Language>('en')
+  const [showTestnetTools, setShowTestnetTools] = useState(false)
   const t = copy[language]
   const evidenceStatusLabel = evidenceStatusCopy[language]
   const historyKindLabel = historyKindCopy[language]
@@ -215,6 +226,9 @@ function App() {
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#passport">{t.navPassport}</a>
           <a href="#collectibles">{t.navCollectibles}</a>
+          <a href="#collectors">{t.navCollectors}</a>
+          <a href="#studio">{t.navStudio}</a>
+          <a href="#nft-testnet" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</a>
           <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -365,6 +379,9 @@ function App() {
         </section>
 
         <DiscoveryGarage language={language} />
+        <CollectorProfileDraft language={language} />
+        <EcosystemStudio language={language} />
+        {showTestnetTools ? <Suspense fallback={<section className="testnet-mint-panel section-wrap"><p>Loading Shasta testnet tools…</p></section>}><TestnetMintPanel language={language} /></Suspense> : <section className="testnet-mint-panel section-wrap" id="nft-testnet"><button className="testnet-open-button" type="button" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</button></section>}
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>

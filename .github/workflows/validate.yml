@@ -1,0 +1,29 @@
+name: Validate MAVRION CLASSIC
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feature/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Validate local metadata draft schema
+        run: npx --yes ajv-cli@5.0.0 validate --spec=draft2020 --strict=false --validate-formats=false -s docs/schemas/mavrion-classic-metadata-draft-v1.schema.json -d docs/schemas/fixtures/valid-local-draft-v1.json
+      - name: Compile TRON TRC-721 contract
+        run: npm run contracts:compile && npm run contracts:artifact
+      - name: Type-check and build
+        run: npm run build:app
