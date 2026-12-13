@@ -18,10 +18,10 @@ const words = {
     openStudio: 'Enter the studio',
     noteTitle: 'A clearer way to begin',
     note: 'Create a vehicle passport or develop an original digital collectible. Your work stays on this device until you choose to export it.',
-    collectionNote: 'The founder’s collection is curated and managed exclusively by the founder. Visitors can explore the pieces and submit offers; no sale takes place without the founder’s approval.',
     stepOne: '01', stepOneTitle: 'Record', stepOneText: 'Build a structured vehicle passport.',
     stepTwo: '02', stepTwoTitle: 'Create', stepTwoText: 'Prepare an original digital collectible.',
     stepThree: '03', stepThreeTitle: 'Preserve', stepThreeText: 'Keep your records and artwork together.',
+    stepFour: '04', stepFourTitle: 'Founder Collection', stepFourText: 'Curated and managed only by the founder. Visitors may explore the pieces and submit offers; every sale requires the founder’s approval.',
     network: 'A MAVRION NETWORK project',
     footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
     tabLabel: 'Main sections', languageLabel: 'Change language',
@@ -37,19 +37,10 @@ const words = {
     openStudio: 'Stüdyoya geç',
     noteTitle: 'Başlamak artık daha kolay',
     note: 'Bir araç pasaportu oluştur veya özgün bir dijital koleksiyon hazırla. Çalışmaların dışa aktarmayı seçene kadar bu cihazda kalır.',
-    collectionNote: 'Kurucunun özel koleksiyonu yalnızca kurucu tarafından seçilir ve yönetilir. Ziyaretçiler eserleri inceleyip teklif sunabilir; kurucunun onayı olmadan satış yapılmaz.',
     stepOne: '01', stepOneTitle: 'Kaydet', stepOneText: 'Düzenli bir araç pasaportu oluştur.',
     stepTwo: '02', stepTwoTitle: 'Üret', stepTwoText: 'Özgün bir dijital koleksiyon hazırla.',
     stepThree: '03', stepThreeTitle: 'Koru', stepThreeText: 'Kayıtlarını ve eserlerini birlikte sakla.',
-    showcaseEyebrow: 'YALNIZCA KURUCUYA ÖZEL KOLEKSİYON',
-    showcaseTitle: 'Kurucunun Özel Koleksiyonu',
-    showcasePoints: [
-      'Eserleri yalnızca kurucu ekleyebilir, yönetebilir ve kaldırabilir.',
-      'Nadir dijital koleksiyon parçaları kurucu tarafından seçilir.',
-      'Ziyaretçiler sergilenen koleksiyonu inceleyebilir.',
-      'Ziyaretçiler fiyat teklifi gönderebilir; her satış kurucunun onayına bağlıdır.',
-    ],
-    showcaseButton: 'Kurucu koleksiyonunu keşfet',
+    stepFour: '04', stepFourTitle: 'Kurucu Koleksiyonu', stepFourText: 'Yalnızca kurucu tarafından derlenir ve yönetilir. Ziyaretçiler eserleri inceleyip teklif sunabilir; her satış kurucunun onayını gerektirir.',
     network: 'MAVRION NETWORK projesi',
     footer: 'Bağımsız bir dijital miras projesi. Araç mülkiyeti, yatırım veya satış vaadi içermez.',
     tabLabel: 'Ana bölümler', languageLabel: 'Dili değiştir',
@@ -140,12 +131,12 @@ function App() {
                 <p className="eyebrow">{language === 'tr' ? 'MAVRION CLASSIC' : 'THE EXPERIENCE'}</p>
                 <h2>{t.noteTitle}</h2>
                 <p>{t.note}</p>
-                <p>{t.collectionNote}</p>
               </div>
               <div className="classic-steps">
                 <article><span>{t.stepOne}</span><h3>{t.stepOneTitle}</h3><p>{t.stepOneText}</p></article>
                 <article><span>{t.stepTwo}</span><h3>{t.stepTwoTitle}</h3><p>{t.stepTwoText}</p></article>
                 <article><span>{t.stepThree}</span><h3>{t.stepThreeTitle}</h3><p>{t.stepThreeText}</p></article>
+                <article><span>{t.stepFour}</span><h3>{t.stepFourTitle}</h3><p>{t.stepFourText}</p></article>
               </div>
             </section>
 
