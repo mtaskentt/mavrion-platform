@@ -694,9 +694,12 @@ body{
 .classic-testnet-intro>p:last-child{color:#9eacbd;font-size:12px;line-height:1.7}
 .classic-footer{margin-top:12px}
 @media(max-width:760px){
- .topbar{width:calc(100% - 28px);min-height:66px;height:auto;gap:8px}
- .classic-tabs{gap:0}
- .classic-tabs button{padding:9px 8px;font-size:10px}
+ .topbar{width:calc(100% - 28px);min-height:0;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:10px;padding-block:12px}
+ .topbar>.brand{grid-column:1;grid-row:1;min-width:0}
+ .topbar>.language-switch{grid-column:2;grid-row:1;justify-self:end}
+ .topbar>.classic-tabs{grid-column:1 / -1;grid-row:2;width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:0 0 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .topbar>.classic-tabs::-webkit-scrollbar{display:none}
+ .classic-tabs button{flex:0 0 auto;white-space:nowrap;padding:9px 10px;font-size:10px}
  .classic-hero{grid-template-columns:1fr;min-height:auto;padding-block:60px 48px;gap:34px}
  .classic-hero-copy h1{font-size:clamp(39px,10vw,54px)}
  .classic-hero-art{min-height:245px}
