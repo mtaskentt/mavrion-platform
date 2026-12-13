@@ -27,6 +27,15 @@ const copy = {
     creatorLabel: 'Creator',
     rightsLabel: 'Rights status',
     stageLabel: 'Availability',
+    artworkLabel: 'Artwork',
+    artworkPlanned: 'Planned; artwork not yet created.',
+    artworkNotCreated: 'Not created yet.',
+    editionLabel: 'Edition policy',
+    editionUndefined: 'Not defined',
+    chainLabel: 'Blockchain status',
+    chainNotMinted: 'Not minted',
+    saleLabel: 'Sale status',
+    saleNo: 'Not for sale',
     originalPlanned: 'Original artwork planned; not yet created or cleared.',
     licenseRequired: 'Creator and written licence required before publication.',
     conceptOnly: 'Concept only · not for sale',
@@ -86,6 +95,15 @@ const copy = {
     creatorLabel: 'Üretici',
     rightsLabel: 'Hak durumu',
     stageLabel: 'Yayın durumu',
+    artworkLabel: 'Eser durumu',
+    artworkPlanned: 'Planlandı; eser henüz oluşturulmadı.',
+    artworkNotCreated: 'Henüz oluşturulmadı.',
+    editionLabel: 'Baskı / edisyon politikası',
+    editionUndefined: 'Henüz belirlenmedi',
+    chainLabel: 'Blockchain durumu',
+    chainNotMinted: 'Henüz mint edilmedi',
+    saleLabel: 'Satış durumu',
+    saleNo: 'Satışta değil',
     originalPlanned: 'Özgün eser planlanıyor; henüz oluşturulmadı veya hakları temizlenmedi.',
     licenseRequired: 'Yayın öncesinde üretici ve yazılı lisans gereklidir.',
     conceptOnly: 'Yalnızca konsept · satışta değil',
@@ -273,6 +291,10 @@ function App() {
                       <div><dt>{t.creatorLabel}</dt><dd>{collection.creator}</dd></div>
                       <div><dt>{t.rightsLabel}</dt><dd>{collection.rightsStatus === 'original_work_planned' ? t.originalPlanned : t.licenseRequired}</dd></div>
                       <div><dt>{t.stageLabel}</dt><dd>{t.conceptOnly}</dd></div>
+                      <div><dt>{t.artworkLabel}</dt><dd>{collection.artworkStatus === 'planned' ? t.artworkPlanned : t.artworkNotCreated}</dd></div>
+                      <div><dt>{t.editionLabel}</dt><dd>{t.editionUndefined}</dd></div>
+                      <div><dt>{t.chainLabel}</dt><dd>{t.chainNotMinted}</dd></div>
+                      <div><dt>{t.saleLabel}</dt><dd>{t.saleNo}</dd></div>
                     </dl>
                   </div>
                 </article>
