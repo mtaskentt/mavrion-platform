@@ -21,9 +21,14 @@ const words = {
     stepOne: '01', stepOneTitle: 'Record', stepOneText: 'Build a structured vehicle passport.',
     stepTwo: '02', stepTwoTitle: 'Create', stepTwoText: 'Prepare an original digital collectible.',
     stepThree: '03', stepThreeTitle: 'Preserve', stepThreeText: 'Keep your records and artwork together.',
-    showcaseEyebrow: 'FOUNDER CURATED · RARE COLLECTIBLES',
-    showcaseTitle: 'The Founder’s Rare Collector Showcase',
-    showcaseText: 'A curated space for exceptional digital pieces selected by the founder. Verified works will appear here as they are added to the collection.',
+    showcaseEyebrow: 'EXCLUSIVELY THE FOUNDER’S COLLECTION',
+    showcaseTitle: 'Founder’s Private Collection',
+    showcasePoints: [
+      'Only the founder can add, manage or remove pieces.',
+      'A personally curated showcase of rare digital collectibles.',
+      'Visitors can explore the displayed collection.',
+      'Visitors can submit price offers; every sale requires the founder’s approval.',
+    ],
     showcaseButton: 'Explore the founder collection',
     network: 'A MAVRION NETWORK project',
     footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
@@ -43,9 +48,14 @@ const words = {
     stepOne: '01', stepOneTitle: 'Kaydet', stepOneText: 'Düzenli bir araç pasaportu oluştur.',
     stepTwo: '02', stepTwoTitle: 'Üret', stepTwoText: 'Özgün bir dijital koleksiyon hazırla.',
     stepThree: '03', stepThreeTitle: 'Koru', stepThreeText: 'Kayıtlarını ve eserlerini birlikte sakla.',
-    showcaseEyebrow: 'KURUCU SEÇKİSİ · NADİR KOLEKSİYONLAR',
-    showcaseTitle: 'Kurucu Nadir Koleksiyoner Vitrini',
-    showcaseText: 'Kurucunun seçtiği özel dijital eserler için ayrılmış vitrin. Doğrulanmış eserler koleksiyona eklendikçe burada sergilenecek.',
+    showcaseEyebrow: 'YALNIZCA KURUCUYA ÖZEL KOLEKSİYON',
+    showcaseTitle: 'Kurucunun Özel Koleksiyonu',
+    showcasePoints: [
+      'Eserleri yalnızca kurucu ekleyebilir, yönetebilir ve kaldırabilir.',
+      'Nadir dijital koleksiyon parçaları kurucu tarafından seçilir.',
+      'Ziyaretçiler sergilenen koleksiyonu inceleyebilir.',
+      'Ziyaretçiler fiyat teklifi gönderebilir; her satış kurucunun onayına bağlıdır.',
+    ],
     showcaseButton: 'Kurucu koleksiyonunu keşfet',
     network: 'MAVRION NETWORK projesi',
     footer: 'Bağımsız bir dijital miras projesi. Araç mülkiyeti, yatırım veya satış vaadi içermez.',
@@ -149,7 +159,9 @@ function App() {
               <div className="founder-showcase-copy">
                 <p className="eyebrow">{t.showcaseEyebrow}</p>
                 <h2>{t.showcaseTitle}</h2>
-                <p>{t.showcaseText}</p>
+                <ul className="founder-showcase-points">
+                  {t.showcasePoints.map((point) => <li key={point}>{point}</li>)}
+                </ul>
                 <button className="button button-primary" type="button" onClick={() => selectTab('founder')}>{t.showcaseButton}<span aria-hidden="true"> ↗</span></button>
               </div>
               <div className="founder-showcase-seal" aria-hidden="true"><span>MC</span><small>CURATED<br/>COLLECTION</small></div>
