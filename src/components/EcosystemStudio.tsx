@@ -38,7 +38,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
       if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
       if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
       if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && r.sourceLabel.length <= 100 && typeof r.description === 'string' && r.description.length <= 800 && r.verificationStatus === 'submitted_not_verified'
-      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
+      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.editionNumber === undefined || typeof r.editionNumber === 'number' && Number.isInteger(r.editionNumber) && r.editionNumber >= 1 && typeof r.editionSize === 'number' && r.editionNumber <= r.editionSize) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
       return false
     })
     const unique: LocalEcosystemDraft[] = []
@@ -49,9 +49,40 @@ function loadDrafts(): LocalEcosystemDraft[] {
       unique.push(item)
     }
     const vehicleIds = new Set(unique.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
-    return unique.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return vehicleIds.has(item.linkedVehicleId) })
+    const linked = unique.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return vehicleIds.has(item.linkedVehicleId) })
+    return hasValidCollectionIntegrity(linked) ? linked : []
   } catch { return [] }
 }
+function hasValidCollectionIntegrity(records: LocalEcosystemDraft[]): boolean {
+  const groups = new Map<string, LocalCollectibleDraft[]>()
+  for (const item of records) {
+    if (item.recordType !== 'digital_collectible') continue
+    const key = (item.collectionName || item.title).trim().toLocaleLowerCase()
+    const group = groups.get(key) || []
+    group.push(item)
+    groups.set(key, group)
+  }
+  for (const group of groups.values()) {
+    const first = group[0]
+    const hasEditionMetadata = group.some(item => item.editionSize !== undefined || item.editionNumber !== undefined)
+    if (group.some(item =>
+      item.creatorAlias.trim().toLocaleLowerCase() !== first.creatorAlias.trim().toLocaleLowerCase() ||
+      item.category !== first.category ||
+      item.editionSize !== first.editionSize
+    )) return false
+    if (group.some(item => group.some(other => other.id !== item.id && other.title.trim().toLocaleLowerCase() === item.title.trim().toLocaleLowerCase()))) return false
+    if (hasEditionMetadata) {
+      if (first.editionSize === undefined || group.length > first.editionSize) return false
+      const numbers = new Set<number>()
+      for (const item of group) {
+        if (item.editionNumber === undefined || !Number.isInteger(item.editionNumber) || item.editionNumber < 1 || item.editionNumber > first.editionSize || numbers.has(item.editionNumber)) return false
+        numbers.add(item.editionNumber)
+      }
+    }
+  }
+  return true
+}
+
 function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
 
 export function EcosystemStudio({ language }: { language: Language }) {
@@ -136,7 +167,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
           if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
           if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
           if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && r.sourceLabel.length <= 100 && typeof r.description === 'string' && r.description.length <= 800 && r.verificationStatus === 'submitted_not_verified'
-          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
+          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.editionNumber === undefined || typeof r.editionNumber === 'number' && Number.isInteger(r.editionNumber) && r.editionNumber >= 1 && typeof r.editionSize === 'number' && r.editionNumber <= r.editionSize) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
           return false
         })
         if (valid.length !== rawRecords.length) throw new Error('Invalid records')
@@ -145,14 +176,21 @@ export function EcosystemStudio({ language }: { language: Language }) {
           if (incomingIds.has(item.id)) throw new Error('Duplicate record ID')
           incomingIds.add(item.id)
         }
-        const knownIds = new Set(drafts.map(item => item.id))
-        const newRecords = valid.filter(item => !knownIds.has(item.id))
+        const existingById = new Map(drafts.map(item => [item.id, item]))
+        for (const item of valid) {
+          const existing = existingById.get(item.id)
+          if (existing && JSON.stringify(existing) !== JSON.stringify(item)) throw new Error('Conflicting record ID')
+        }
+        const newRecords = valid.filter(item => !existingById.has(item.id))
         const availableVehicleIds = new Set([...drafts, ...newRecords].filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
         const hasBrokenLink = newRecords.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
         if (hasBrokenLink) throw new Error('Broken vehicle reference')
+        const combined = [...drafts, ...newRecords]
+        if (!hasValidCollectionIntegrity(combined)) throw new Error('Invalid collection integrity')
         setDrafts(current => {
-          const currentIds = new Set(current.map(item => item.id))
-          return [...current, ...newRecords.filter(item => !currentIds.has(item.id))]
+          const currentById = new Map(current.map(item => [item.id, item]))
+          const safeNewRecords = newRecords.filter(item => !currentById.has(item.id))
+          return [...current, ...safeNewRecords]
         })
         setNotice(t.imported)
       } catch {
