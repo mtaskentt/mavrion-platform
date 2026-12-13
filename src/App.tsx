@@ -3,6 +3,7 @@ import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
+import { CollectorProfileDraft } from './components/CollectorProfileDraft'
 
 type Language = 'en' | 'tr'
 
@@ -89,6 +90,7 @@ const copy = {
     homeLabel: 'MAVRION NETWORK home',
     navPassport: 'Vehicle passport',
     navCollectibles: 'Collectibles',
+    navCollectors: 'Collectors',
     navTrust: 'Our principles',
     languageLabel: 'Change language',
   },
@@ -174,6 +176,7 @@ const copy = {
     homeLabel: 'MAVRION NETWORK ana sayfa',
     navPassport: 'Araç pasaportu',
     navCollectibles: 'Koleksiyonlar',
+    navCollectors: 'Koleksiyonerler',
     navTrust: 'İlkelerimiz',
     languageLabel: 'Dili değiştir',
   },
@@ -215,6 +218,7 @@ function App() {
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#passport">{t.navPassport}</a>
           <a href="#collectibles">{t.navCollectibles}</a>
+          <a href="#collectors">{t.navCollectors}</a>
           <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -365,6 +369,7 @@ function App() {
         </section>
 
         <DiscoveryGarage language={language} />
+        <CollectorProfileDraft language={language} />
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
