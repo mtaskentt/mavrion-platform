@@ -13,7 +13,7 @@ const copy = {
     vehicleTag:'VEHICLE PASSPORT', collectibleTag:'DIGITAL COLLECTIBLE', status:'LOCAL DRAFT · NOT VERIFIED', delete:'Delete', export:'Export backup (JSON)', import:'Import backup', importError:'Backup could not be imported. Check that it is a valid MAVRION CLASSIC backup.', imported:'Backup imported. Existing drafts were kept; duplicate records were skipped.', linkedDelete:'This vehicle has linked records. Delete its evidence and collectibles first.',
     privacy:'Privacy: drafts are stored only in this browser on this device. No account, cloud sync, public listing or server upload is active. Avoid full VINs, personal identity data and private documents.',
     rwaTitle:'RWA layer — preparation only', rwaText:'Physical ownership, fractional rights, investment or revenue claims are not created by this prototype. Any future RWA feature requires verified title, legal agreements, custody arrangements and jurisdiction-specific compliance before it can be offered.',
-    linkVehicle:'Linked vehicle', notLinked:'Not linked', rights:'Rights review: not completed', chain:'Blockchain: not minted', sale:'Availability: not for sale', yearError:'Enter a valid year between 1886 and 2100.', noEvidence:'Evidence: not submitted', evidence:'Add evidence reference', evidenceKind:'Evidence type', evidenceSource:'Source reference / filename', evidenceDescription:'What does this evidence relate to?', createEvidence:'Save evidence reference', evidenceTag:'EVIDENCE REFERENCE', evidencePending:'Submitted · not verified', gallery:'COLLECTION GALLERY', galleryTitle:'Your collections', galleryEmpty:'Your first collection will appear here after you save an artwork.', items:'Works', progress:'Edition progress', openCollection:'View collection', closeCollection:'Close preview', detailTitle:'Artwork details', creatorLabel:'Creator', editionLabel:'Edition', vehicleLabel:'Linked vehicle', artworkDescription:'About this work',
+    linkVehicle:'Linked vehicle', notLinked:'Not linked', rights:'Rights review: not completed', chain:'Blockchain: not minted', sale:'Availability: not for sale', yearError:'Enter a valid year between 1886 and 2100.', noEvidence:'Evidence: not submitted', evidence:'Add evidence reference', evidenceKind:'Evidence type', evidenceSource:'Source reference / filename', evidenceDescription:'What does this evidence relate to?', createEvidence:'Save evidence reference', evidenceTag:'EVIDENCE REFERENCE', evidencePending:'Submitted · not verified', gallery:'COLLECTION GALLERY', galleryTitle:'Your collections', galleryEmpty:'Your first collection will appear here after you save an artwork.', items:'Works', progress:'Edition progress', openCollection:'View collection', closeCollection:'Close preview', detailTitle:'Artwork details', creatorLabel:'Creator', editionLabel:'Edition', vehicleLabel:'Linked vehicle', artworkDescription:'About this work', exportMetadata:'Export metadata JSON', metadataNotice:'Metadata draft exported. Artwork image is not hosted; this file does not mint or list an NFT.',
   },
   tr: {
     eyebrow:'MAVRION CLASSIC STÜDYO', title:'Koleksiyon evrenini oluştur.', intro:'Bir araç pasaportu taslağı oluştur, ardından o araca dijital koleksiyon konsepti bağla. İkisi de bu cihazda kalır.',
@@ -24,7 +24,7 @@ const copy = {
     vehicleTag:'ARAÇ PASAPORTU', collectibleTag:'DİJİTAL KOLEKSİYON', status:'YEREL TASLAK · DOĞRULANMADI', delete:'Sil', export:'Yedek dışa aktar (JSON)', import:'Yedeği içe aktar', importError:'Yedek içe aktarılamadı. Geçerli bir MAVRION CLASSIC yedeği olduğundan emin ol.', imported:'Yedek içe aktarıldı. Mevcut taslaklar korundu; yinelenen kayıtlar atlandı.', linkedDelete:'Bu araca bağlı kayıtlar var. Önce kanıt ve koleksiyon kayıtlarını sil.',
     privacy:'Gizlilik: taslaklar yalnızca bu cihazdaki tarayıcıda saklanır. Hesap, bulut senkronizasyonu, herkese açık liste veya sunucuya yükleme yoktur. Tam VIN/şasi numarası, kişisel kimlik bilgisi veya özel belge ekleme.',
     rwaTitle:'RWA katmanı — yalnızca hazırlık', rwaText:'Bu prototip gerçek mülkiyet, paylı hak, yatırım veya gelir hakkı oluşturmaz. Gelecekteki bir RWA özelliği sunulmadan önce mülkiyetin doğrulanması, hukuki sözleşmeler, saklama düzenlemeleri ve ilgili ülkelerin mevzuatına uyum gerekir.',
-    linkVehicle:'Bağlantılı araç', notLinked:'Bağlantı yok', rights:'Hak incelemesi: yapılmadı', chain:'Blockchain: mint edilmedi', sale:'Durum: satışta değil', yearError:'1886 ile 2100 arasında geçerli bir yıl gir.', noEvidence:'Kanıt: henüz sunulmadı', evidence:'Kanıt referansı ekle', evidenceKind:'Kanıt türü', evidenceSource:'Kaynak referansı / dosya adı', evidenceDescription:'Bu kanıt neyle ilgili?', createEvidence:'Kanıt referansını kaydet', evidenceTag:'KANIT REFERANSI', evidencePending:'Gönderildi · doğrulanmadı', gallery:'KOLEKSİYON GALERİSİ', galleryTitle:'Koleksiyonların', galleryEmpty:'Bir eser kaydettiğinde ilk koleksiyonun burada görünecek.', items:'Eser', progress:'Edisyon ilerlemesi', openCollection:'Koleksiyonu görüntüle', closeCollection:'Önizlemeyi kapat', detailTitle:'Eser detayları', creatorLabel:'Üretici', editionLabel:'Edisyon', vehicleLabel:'Bağlantılı araç', artworkDescription:'Eser hakkında',
+    linkVehicle:'Bağlantılı araç', notLinked:'Bağlantı yok', rights:'Hak incelemesi: yapılmadı', chain:'Blockchain: mint edilmedi', sale:'Durum: satışta değil', yearError:'1886 ile 2100 arasında geçerli bir yıl gir.', noEvidence:'Kanıt: henüz sunulmadı', evidence:'Kanıt referansı ekle', evidenceKind:'Kanıt türü', evidenceSource:'Kaynak referansı / dosya adı', evidenceDescription:'Bu kanıt neyle ilgili?', createEvidence:'Kanıt referansını kaydet', evidenceTag:'KANIT REFERANSI', evidencePending:'Gönderildi · doğrulanmadı', gallery:'KOLEKSİYON GALERİSİ', galleryTitle:'Koleksiyonların', galleryEmpty:'Bir eser kaydettiğinde ilk koleksiyonun burada görünecek.', items:'Eser', progress:'Edisyon ilerlemesi', openCollection:'Koleksiyonu görüntüle', closeCollection:'Önizlemeyi kapat', detailTitle:'Eser detayları', creatorLabel:'Üretici', editionLabel:'Edisyon', vehicleLabel:'Bağlantılı araç', artworkDescription:'Eser hakkında', exportMetadata:'Metadata JSON dışa aktar', metadataNotice:'Metadata taslağı dışa aktarıldı. Görsel internete yüklenmedi; bu dosya NFT basmaz veya satışa çıkarmaz.',
   },
 } satisfies Record<Language, Record<string,string>>
 
@@ -144,6 +144,42 @@ export function EcosystemStudio({ language }: { language: Language }) {
     reader.onerror = () => setNotice(t.importError)
     reader.readAsText(file)
   }
+  function exportArtworkMetadata(item: LocalCollectibleDraft) {
+    const metadata = {
+      name: item.title,
+      description: item.description,
+      attributes: [
+        { trait_type: 'Collection', value: item.collectionName || item.title },
+        { trait_type: 'Creator', value: item.creatorAlias },
+        { trait_type: 'Category', value: item.category || 'unclassified' },
+        { trait_type: 'Edition', value: item.editionNumber || 1 },
+        { trait_type: 'Planned edition size', value: item.editionSize || 1 },
+        { trait_type: 'Rights review', value: 'not_reviewed' },
+        { trait_type: 'Blockchain status', value: 'not_minted' },
+        { trait_type: 'Sale status', value: 'not_for_sale' },
+      ],
+      mavrion: {
+        format: 'mavrion-classic-metadata-draft',
+        version: 1,
+        status: 'local_draft_not_verified',
+        imageStatus: item.artworkDataUrl ? 'local_device_only_not_hosted' : 'not_available',
+        localArtworkFileName: item.artworkFileName || null,
+        linkedVehicleDraft: item.linkedVehicleId ? 'linked_local_draft' : null,
+        exportedAt: new Date().toISOString(),
+        disclaimer: 'Draft metadata only. No public image URI, ownership rights, verification, blockchain token, minting, or sale is created by this file.',
+      },
+    }
+    const blob = new Blob([JSON.stringify(metadata, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = (item.title.trim().replace(/[^a-z0-9-_]+/gi, '-').replace(/^-|-$/g, '').slice(0, 60) || 'mavrion-artwork') + '-metadata-draft.json'
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+    setNotice(t.metadataNotice)
+  }
   function deleteRecord(record: LocalEcosystemDraft) {
     if (record.recordType === 'vehicle_passport' && drafts.some(item => item.recordType !== 'vehicle_passport' && item.linkedVehicleId === record.id)) {
       setNotice(t.linkedDelete)
@@ -213,6 +249,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
         <div className="collection-detail-layout">
           <div className="collection-detail-artwork">{active.artworkDataUrl ? <img src={active.artworkDataUrl} alt={active.title}/> : <div className="collection-gallery-placeholder">M</div>}</div>
           <div className="collection-detail-info"><span className="collection-gallery-status">{t.detailTitle} · {t.chain}</span><h5>{active.title}</h5><p>{active.description}</p>
+            <button type="button" className="collection-open-button" onClick={() => exportArtworkMetadata(active)}>{t.exportMetadata}</button>
             <dl><div><dt>{t.creatorLabel}</dt><dd>{active.creatorAlias}</dd></div><div><dt>{t.editionLabel}</dt><dd>{active.editionNumber || '—'} / {active.editionSize || items.length}</dd></div><div><dt>{t.category}</dt><dd>{active.category || '—'}</dd></div><div><dt>{t.vehicleLabel}</dt><dd>{vehicleName(active.linkedVehicleId)}</dd></div><div><dt>{t.rights}</dt><dd>{t.sale}</dd></div></dl>
           </div>
         </div>
