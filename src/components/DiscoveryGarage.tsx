@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { demoCollections, demoVehicle } from '../data/demo'
 
 type Filter = 'all' | 'originals' | 'creators' | 'favorites'
+type Language = 'en' | 'tr'
+
+interface DiscoveryGarageProps { language: Language }
 
 const words = {
   en: {
@@ -28,14 +31,14 @@ const words = {
 
 const STORAGE_KEY = 'mavrion-classic-favorites-v1'
 
-export function DiscoveryGarage() {
-  const [language, setLanguage] = useState<'en' | 'tr'>('en')
+export function DiscoveryGarage({ language }: DiscoveryGarageProps) {
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY)
-      return stored ? JSON.parse(stored) as string[] : []
+      const parsed: unknown = stored ? JSON.parse(stored) : []
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
     } catch {
       return []
     }
@@ -60,13 +63,14 @@ export function DiscoveryGarage() {
   }
 
   const vehicleSaved = favorites.includes(demoVehicle.id)
-  const vehicleMatches = (filter === 'all' || filter === 'favorites') && (demoVehicle.title.toLowerCase().includes(query.toLowerCase().trim()) || 'vehicle car'.includes(query.toLowerCase().trim()))
+  const normalizedQuery = query.toLowerCase().trim()
+  const vehicleIsIncluded = filter === 'all' || (filter === 'favorites' && vehicleSaved)
+  const vehicleMatches = vehicleIsIncluded && (normalizedQuery === '' || demoVehicle.title.toLowerCase().includes(normalizedQuery) || ['vehicle', 'car', 'araç'].includes(normalizedQuery))
 
   return (
     <section className="discovery section-wrap" aria-labelledby="discovery-title">
       <div className="discovery-heading">
         <div><p className="eyebrow">{t.eyebrow}</p><h2 id="discovery-title">{t.title}</h2><p>{t.intro}</p></div>
-        <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label="Change discovery language">{language === 'en' ? 'TR' : 'EN'}</button>
       </div>
       <div className="discovery-tools">
         <label className="search-field"><span className="visually-hidden">{t.search}</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.search} /></label>
@@ -74,7 +78,7 @@ export function DiscoveryGarage() {
           {(['all', 'originals', 'creators', 'favorites'] as Filter[]).map((item) => <button key={item} className={filter === item ? 'filter-chip active' : 'filter-chip'} onClick={() => setFilter(item)}>{t[item]}</button>)}
         </div>
       </div>
-      {(visibleCollections.length || vehicleMatches) ? <div className="discovery-grid">
+      {(visibleCollections.length || vehicleMatches) ? <div className="discovery-grid" aria-live="polite">
         {vehicleMatches && <article className="discovery-card vehicle-discovery-card">
           <div className="discovery-art vehicle-discovery-art"><span>1967</span><small>MAVRION PASSPORT</small></div>
           <div className="discovery-card-copy"><span className="discovery-type">{t.vehicle}</span><h3>{demoVehicle.title}</h3><p>{demoVehicle.description}</p><span className="concept-tag">{t.concept}</span>
