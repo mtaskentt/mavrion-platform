@@ -68,6 +68,7 @@ function getTabFromHash(): Tab {
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>(getTabFromHash)
+  const [showStudioMint, setShowStudioMint] = useState(false)
   const t = words[language]
 
   useEffect(() => {
@@ -147,7 +148,15 @@ function App() {
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
-            <EcosystemStudio language={language} onMintCollectible={(item) => { try { window.localStorage.setItem('mavrion-classic-pending-mint', JSON.stringify({ title: item.title, description: item.description, collectionName: item.collectionName || item.title, creatorAlias: item.creatorAlias })); } catch { /* Enter metadata manually if local storage is unavailable. */ } selectTab('testnet') }} />
+            <EcosystemStudio language={language} onMintCollectible={(item) => { try { window.localStorage.setItem('mavrion-classic-pending-mint', JSON.stringify({ title: item.title, description: item.description, collectionName: item.collectionName || item.title, creatorAlias: item.creatorAlias })); } catch { /* Enter metadata manually if local storage is unavailable. */ } setShowStudioMint(true) }} />
+            {showStudioMint && (
+              <div className="studio-integrated-mint">
+                <button className="classic-back" type="button" onClick={() => setShowStudioMint(false)}>{language === 'tr' ? '← Stüdyo eserlerine dön' : '← Back to Studio works'}</button>
+                <Suspense fallback={<p className="tool-loading">Loading…</p>}>
+                  <TestnetMintPanel language={language} />
+                </Suspense>
+              </div>
+            )}
           </section>
         )}
 
