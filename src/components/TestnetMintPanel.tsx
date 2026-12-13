@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { TronWeb } from 'tronweb'
 import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
 import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
-import { mavrionClassicAbi, mavrionClassicBytecode } from '../chain/mavrionClassicArtifact'
+import { mavrionClassicAbi, mavrionClassicBytecode, mavrionClassicDeployedBytecode } from '../chain/mavrionClassicArtifact'
 
 type Language = 'en' | 'tr'
 type WalletAdapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
@@ -98,6 +98,16 @@ async function waitForReceipt(tronWeb: TronWeb, txId: string) {
   throw new Error('Transaction confirmation timed out. Check the transaction on Shasta TRONSCAN before retrying.')
 }
 
+async function verifyMavrionContract(tronWeb: TronWeb, address: string) {
+  const deployed = await tronWeb.trx.getContract(address)
+  const actualBytecode = String(deployed?.bytecode || '').replace(/^0x/, '').toLowerCase()
+  const expectedBytecode = mavrionClassicDeployedBytecode.replace(/^0x/, '').toLowerCase()
+  if (!actualBytecode || actualBytecode !== expectedBytecode) {
+    throw new Error('This address does not contain the exact MAVRION CLASSIC contract compiled for this release.')
+  }
+  return tronWeb.contract(mavrionClassicAbi as any, address)
+}
+
 async function validateMetadata(uri: string) {
   if (uri.startsWith('ipfs://')) return
   if (!uri.startsWith('https://')) throw new Error('Enter a public HTTPS or IPFS metadata URI.')
@@ -180,6 +190,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
       const rawAddress = receipt.contract_address || transaction.contract_address
       if (!rawAddress) throw new Error('Deployment was confirmed but no contract address was returned.')
       const deployedAddress = tronWeb.address.fromHex(rawAddress)
+      await verifyMavrionContract(tronWeb, deployedAddress)
       saveContractAddress(deployedAddress)
       setNotice(t.deploySuccess)
       setResult({ tokenId: '—', txId, contract: deployedAddress })
@@ -196,7 +207,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
     try {
       await validateMetadata(metadataUri)
       const tronWeb = new TronWeb({ fullHost: SHASTA_NODE })
-      const contract = await tronWeb.contract(mavrionClassicAbi as any, contractAddress)
+      const contract = await verifyMavrionContract(tronWeb, contractAddress)
       const owner = await contract.owner().call()
       if (tronWeb.address.toHex(owner).toLowerCase() !== tronWeb.address.toHex(walletAddress).toLowerCase()) {
         throw new Error(t.ownerMismatch)
