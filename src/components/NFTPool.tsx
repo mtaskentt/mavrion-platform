@@ -27,14 +27,14 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
   const [wallet, setWallet] = useState('')
   const [contractAddress, setContractAddress] = useState(() => { try { return localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' } })
   const [items, setItems] = useState<NFTItem[]>([])
-  const [saved, setSaved] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1') || '[]') as string[] } catch { return [] } })
+  const [saved, setSaved] = useState<string[]>([])
   const [recipient, setRecipient] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   async function connect(next: Adapter) {
     setBusy(true); setError(''); setMessage('')
-    try { await next.connect(); if (!next.address) throw new Error('Wallet returned no address.'); setAdapter(next); setWallet(next.address) }
+    try { await next.connect(); if (!next.address) throw new Error('Wallet returned no address.'); const nextWallet = next.address; setAdapter(next); setWallet(nextWallet); setItems([]); setMessage(''); try { setSaved(JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1:' + nextWallet.toLowerCase()) || '[]') as string[]) } catch { setSaved([]) } }
     catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     finally { setBusy(false) }
   }
@@ -70,10 +70,11 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
   function openMarket(item: NFTItem) { try { localStorage.setItem('mavrion-classic-pending-nft-contract', contractAddress); localStorage.setItem('mavrion-classic-pending-nft-token', item.id) } catch {} onOpenMarketplace() }
   function collectionKey(id: string) { return contractAddress + ':' + id }
   function toggleSaved(id: string) {
+    if (!wallet) return
     const key = collectionKey(id)
     const next = saved.includes(key) ? saved.filter(x => x !== key) : [...saved, key]
     setSaved(next)
-    try { localStorage.setItem('mavrion-classic-my-collection-v1', JSON.stringify(next)) } catch {}
+    try { localStorage.setItem('mavrion-classic-my-collection-v1:' + wallet.toLowerCase(), JSON.stringify(next)) } catch {}
     setMessage(t.saved)
   }
   async function transfer(item: NFTItem) {
@@ -109,7 +110,7 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
         {adapter && <button className="button button-quiet" disabled={busy} onClick={() => { void adapter.disconnect(); setAdapter(null); setWallet(''); setItems([]) }}>{t.disconnect}</button>}
       </div>
       {wallet && <p className="marketplace-wallet">{t.wallet}: {wallet}</p>}
-      <label>{t.contract}<input value={contractAddress} onChange={e => { setContractAddress(e.target.value.trim()); try { localStorage.setItem('mavrion-classic-shasta-contract', e.target.value.trim()) } catch {} }} placeholder="T…"/></label>
+      <label>{t.contract}<input value={contractAddress} onChange={e => { setContractAddress(e.target.value.trim()); setItems([]); setMessage(''); try { localStorage.setItem('mavrion-classic-shasta-contract', e.target.value.trim()) } catch {} }} placeholder="T…"/></label>
       <button className="button button-primary" disabled={busy || !wallet} onClick={() => void scan()}>{busy ? t.scanning : t.scan}</button>
       <p className="marketplace-help">{t.note}</p>
     </div>
