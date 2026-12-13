@@ -155,6 +155,7 @@ function App() {
               <div className="founder-showcase-seal" aria-hidden="true"><span>MC</span><small>CURATED<br/>COLLECTION</small></div>
             </section>
           </>
+        )}
 
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
