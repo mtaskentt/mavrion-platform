@@ -8,7 +8,7 @@ type Tab = 'overview' | 'studio' | 'marketplace' | 'founder' | 'collectors' | 't
 const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
 const FounderCollection = lazy(() => import('./components/FounderCollection').then(module => ({ default: module.FounderCollection })))
 const Collectors = lazy(() => import('./components/Collectors').then(module => ({ default: module.Collectors })))
-const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then(module => ({ default: module.TestnetMintPanel })))
+const StudioMintPanel = lazy(() => import('./components/StudioMintPanel').then(module => ({ default: module.StudioMintPanel })))
 
 const words = {
   en: {
@@ -154,7 +154,7 @@ function App() {
             {showStudioMint && (
               <div className="studio-integrated-mint">
                 <Suspense fallback={<p className="tool-loading">Loading…</p>}>
-                  {selectedMintCollectible && <TestnetMintPanel language={language} collectible={selectedMintCollectible} />}
+                  {selectedMintCollectible && <StudioMintPanel language={language} collectible={selectedMintCollectible} />}
                 </Suspense>
               </div>
             )}
