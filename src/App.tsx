@@ -153,7 +153,7 @@ function App() {
                   <strong>MAVRION CLASSIC</strong>
                   <span>HERITAGE <i>·</i> TECHNOLOGY <i>·</i> NETWORK</span>
                 </div>
-              </div>         </div>
+              </div>
             </section>
 
             <section className="classic-intro section-wrap">
