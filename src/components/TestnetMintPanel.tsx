@@ -24,6 +24,11 @@ const copy = {
     deploying: 'Waiting for wallet approval / confirmation…',
     contract: 'Shasta contract address',
     contractHint: 'Paste a previously deployed MAVRION CLASSIC Shasta contract address, or deploy one below.',
+    metadataName: 'NFT name',
+    metadataDescription: 'NFT description',
+    imageUri: 'Public artwork image URI',
+    downloadMetadata: 'Download metadata JSON',
+    storageNote: 'Download the artwork from the Studio, publish the image and this JSON to a public HTTPS/IPFS host, then paste the JSON URI below.',
     metadata: 'Public metadata JSON URI',
     metadataHint: 'https://…/metadata.json or ipfs://…',
     mint: 'Mint test NFT',
@@ -62,6 +67,11 @@ const copy = {
     deploying: 'Cüzdan onayı / ağ doğrulaması bekleniyor…',
     contract: 'Shasta sözleşme adresi',
     contractHint: 'Daha önce dağıtılmış MAVRION CLASSIC Shasta sözleşme adresini yapıştır veya aşağıdan yenisini dağıt.',
+    metadataName: 'NFT adı',
+    metadataDescription: 'NFT açıklaması',
+    imageUri: 'Herkese açık eser görseli adresi',
+    downloadMetadata: 'Metadata JSON indir',
+    storageNote: 'Görseli Stüdyo bölümünden indir; görseli ve bu JSON dosyasını herkese açık HTTPS/IPFS depolamaya yükle, sonra JSON adresini aşağıya yapıştır.',
     metadata: 'Herkese açık metadata JSON adresi',
     metadataHint: 'https://…/metadata.json veya ipfs://…',
     mint: 'Test NFT bas',
@@ -134,6 +144,9 @@ export function TestnetMintPanel({ language }: { language: Language }) {
     try { return window.localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' }
   })
   const [metadataUri, setMetadataUri] = useState('')
+  const [metadataName, setMetadataName] = useState('')
+  const [metadataDescription, setMetadataDescription] = useState('')
+  const [imageUri, setImageUri] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
@@ -197,6 +210,31 @@ export function TestnetMintPanel({ language }: { language: Language }) {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
     } finally { setBusy(false) }
+  }
+
+  function downloadMetadataJson() {
+    if (!metadataName.trim() || !metadataDescription.trim() ||
+        !(imageUri.startsWith('https://') || imageUri.startsWith('ipfs://'))) {
+      setError(t.invalidMetadata)
+      return
+    }
+    const metadata = {
+      name: metadataName.trim(),
+      description: metadataDescription.trim(),
+      image: imageUri.trim(),
+      attributes: [{ trait_type: 'Collection', value: 'MAVRION CLASSIC' }],
+    }
+    const blob = new Blob([JSON.stringify(metadata, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = 'mavrion-classic-nft-metadata.json'
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    URL.revokeObjectURL(url)
+    setError('')
+    setNotice(t.storageNote)
   }
 
   async function mintCollectible() {
@@ -278,6 +316,11 @@ export function TestnetMintPanel({ language }: { language: Language }) {
           <p>{t.contractHint}</p>
           <input value={contractAddress} onChange={event => saveContractAddress(event.target.value.trim())} placeholder="T…" autoComplete="off" spellCheck={false}/>
           {contractAddress && TronWeb.isAddress(contractAddress) && <a href={`${SHASTA_EXPLORER}/#/contract/${contractAddress}`} target="_blank" rel="noreferrer">{t.contractLink}</a>}
+          <label>{t.metadataName}<input value={metadataName} onChange={event => setMetadataName(event.target.value)} autoComplete="off"/></label>
+          <label>{t.metadataDescription}<textarea value={metadataDescription} onChange={event => setMetadataDescription(event.target.value)} rows={3}/></label>
+          <label>{t.imageUri}<input value={imageUri} onChange={event => setImageUri(event.target.value.trim())} placeholder="https://… or ipfs://…" autoComplete="url" spellCheck={false}/></label>
+          <button type="button" onClick={downloadMetadataJson} disabled={busy}>{t.downloadMetadata}</button>
+          <p>{t.storageNote}</p>
           <label>{t.metadata}<input value={metadataUri} onChange={event => setMetadataUri(event.target.value.trim())} placeholder={t.metadataHint} autoComplete="url" spellCheck={false}/></label>
           <p>{t.publicNotice}</p>
           <button type="button" onClick={mintCollectible} disabled={!adapter || busy}>{busy ? t.minting : t.mint}</button>
