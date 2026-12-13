@@ -129,7 +129,10 @@ export function EcosystemStudio({ language }: { language: Language }) {
     if (existingCollection.some(item => item.creatorAlias.toLocaleLowerCase() !== creatorAlias.trim().toLocaleLowerCase() || item.category !== category || item.editionSize !== parsedEdition)) { setNotice(t.collectionMismatch); return }
     if (existingCollection.length >= parsedEdition) { setNotice(t.editionFull); return }
     if (existingCollection.some(item => item.title.trim().toLocaleLowerCase() === collectibleTitle.trim().toLocaleLowerCase())) { setNotice(t.duplicateArtworkTitle); return }
-    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),collectionName:collectionName.trim(),category,editionSize:parsedEdition,editionNumber:existingCollection.length+1,artworkDataUrl,artworkFileName,rightsConfirmed:true,rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
+    const usedEditionNumbers = new Set(existingCollection.map(item => item.editionNumber).filter((value): value is number => typeof value === 'number'))
+    const nextEditionNumber = Array.from({ length: parsedEdition }, (_, index) => index + 1).find(number => !usedEditionNumbers.has(number))
+    if (!nextEditionNumber) { setNotice(t.editionFull); return }
+    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),collectionName:collectionName.trim(),category,editionSize:parsedEdition,editionNumber:nextEditionNumber,artworkDataUrl,artworkFileName,rightsConfirmed:true,rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
     if (JSON.stringify([record,...drafts]).length > 2_000_000) { setNotice(t.storageLimit); return }
     setDrafts(current=>[record,...current]);setCollectibleTitle('');setCollectionName('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setArtworkDataUrl('');setArtworkFileName('');setRightsConfirmed(false);setEditionSize('1');setNotice(t.saved)
   }
