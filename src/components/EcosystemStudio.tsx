@@ -50,10 +50,11 @@ function loadDrafts(): LocalEcosystemDraft[] {
     }
     const vehicleIds = new Set(unique.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
     const linked = unique.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return vehicleIds.has(item.linkedVehicleId) })
-    return hasValidCollectionIntegrity(linked) ? linked : []
+    const invalidGroups = invalidCollectionKeys(linked)
+    return linked.filter(item => item.recordType !== 'digital_collectible' || !invalidGroups.has((item.collectionName || item.title).trim().toLocaleLowerCase()))
   } catch { return [] }
 }
-function hasValidCollectionIntegrity(records: LocalEcosystemDraft[]): boolean {
+function invalidCollectionKeys(records: LocalEcosystemDraft[]): Set<string> {
   const groups = new Map<string, LocalCollectibleDraft[]>()
   for (const item of records) {
     if (item.recordType !== 'digital_collectible') continue
@@ -62,25 +63,28 @@ function hasValidCollectionIntegrity(records: LocalEcosystemDraft[]): boolean {
     group.push(item)
     groups.set(key, group)
   }
-  for (const group of groups.values()) {
+  const invalid = new Set<string>()
+  for (const [key, group] of groups) {
     const first = group[0]
     const hasEditionMetadata = group.some(item => item.editionSize !== undefined || item.editionNumber !== undefined)
-    if (group.some(item =>
+    const inconsistent = group.some(item =>
       item.creatorAlias.trim().toLocaleLowerCase() !== first.creatorAlias.trim().toLocaleLowerCase() ||
       item.category !== first.category ||
       item.editionSize !== first.editionSize
-    )) return false
-    if (group.some(item => group.some(other => other.id !== item.id && other.title.trim().toLocaleLowerCase() === item.title.trim().toLocaleLowerCase()))) return false
+    )
+    const duplicateTitle = group.some(item => group.some(other => other.id !== item.id && other.title.trim().toLocaleLowerCase() === item.title.trim().toLocaleLowerCase()))
+    let invalidEdition = false
     if (hasEditionMetadata) {
-      if (first.editionSize === undefined || group.length > first.editionSize) return false
+      invalidEdition = first.editionSize === undefined || group.length > first.editionSize
       const numbers = new Set<number>()
       for (const item of group) {
-        if (item.editionNumber === undefined || !Number.isInteger(item.editionNumber) || item.editionNumber < 1 || item.editionNumber > first.editionSize || numbers.has(item.editionNumber)) return false
-        numbers.add(item.editionNumber)
+        if (item.editionNumber === undefined || !Number.isInteger(item.editionNumber) || item.editionNumber < 1 || item.editionNumber > (first.editionSize || 0) || numbers.has(item.editionNumber)) invalidEdition = true
+        if (item.editionNumber !== undefined) numbers.add(item.editionNumber)
       }
     }
+    if (inconsistent || duplicateTitle || invalidEdition) invalid.add(key)
   }
-  return true
+  return invalid
 }
 
 function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
@@ -186,7 +190,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
         const hasBrokenLink = newRecords.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
         if (hasBrokenLink) throw new Error('Broken vehicle reference')
         const combined = [...drafts, ...newRecords]
-        if (!hasValidCollectionIntegrity(combined)) throw new Error('Invalid collection integrity')
+        if (invalidCollectionKeys(combined).size > 0) throw new Error('Invalid collection integrity')
         setDrafts(current => {
           const currentById = new Map(current.map(item => [item.id, item]))
           const safeNewRecords = newRecords.filter(item => !currentById.has(item.id))
