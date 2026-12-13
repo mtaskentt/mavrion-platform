@@ -388,3 +388,5 @@ button{font:inherit}
 .testnet-result h3{font-size:12px;color:#dce9f8;margin:0 0 10px}
 .testnet-result p{font-size:10px;color:#aab6c6;overflow-wrap:anywhere}
 @media(max-width:650px){.testnet-mint-heading{display:grid}.testnet-mint-grid{grid-template-columns:1fr}}
+
+.testnet-open-button{border:1px solid rgba(145,185,237,.32);border-radius:7px;padding:11px 15px;background:#101a29;color:#d4e4f7;font-size:11px;cursor:pointer}
