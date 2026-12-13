@@ -1046,3 +1046,65 @@ body{
   .classic-monogram-mark{width:100%;max-width:390px}
   .classic-ecosystem-label{min-width:0;width:100%;padding:7px 8px 2px}
 }
+
+
+/* Premium hero refinement: restrained chrome, precise spacing, no electric clutter */
+.classic-hero-art{
+  min-height:390px;
+  gap:8px;
+  padding:30px 24px 22px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(36,105,155,.17),transparent 43%),
+    linear-gradient(145deg,#050a11 0%,#0a1420 52%,#05090f 100%);
+  border:1px solid rgba(150,183,211,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),inset 0 0 55px rgba(0,0,0,.48),0 24px 58px rgba(0,0,0,.24);
+}
+.classic-hero-art:before{
+  width:250px;height:190px;top:44%;
+  background:rgba(49,132,190,.13);
+  filter:blur(72px);
+}
+.classic-hero-art:after{
+  inset:18px;
+  border:1px solid rgba(163,198,224,.09);
+  box-shadow:none;
+}
+.classic-emblem-halo{
+  position:absolute;width:290px;height:290px;left:50%;top:43%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(53,123,173,.12),transparent 68%);
+  pointer-events:none;
+}
+.classic-monogram-mark{
+  position:relative;
+  width:min(100%,390px);
+  max-width:100%;
+  filter:drop-shadow(0 18px 22px rgba(0,0,0,.62));
+  transform:translateY(-4px);
+}
+.classic-ecosystem-label{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  min-width:230px;
+  padding:13px 28px 3px;
+  background:none;
+  border-top:1px solid rgba(138,179,209,.18);
+}
+.classic-ecosystem-label strong{
+  color:#e5edf5;text-shadow:none;
+  font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;
+}
+.classic-ecosystem-label span{
+  color:#80b9df;text-shadow:none;
+  font-size:11px;letter-spacing:.28em;font-weight:600;
+}
+.classic-ecosystem-label i{font-style:normal;color:#547b99;padding:0 5px}
+@media(max-width:760px){
+  .classic-hero-art{min-height:290px;padding:18px 12px 18px;gap:5px}
+  .classic-emblem-halo{width:220px;height:220px}
+  .classic-monogram-mark{width:100%;max-width:330px}
+  .classic-ecosystem-label{width:auto;min-width:210px;padding:9px 12px 1px}
+  .classic-ecosystem-label strong{font-size:10px;letter-spacing:.12em}
+  .classic-ecosystem-label span{font-size:10px}
+}
