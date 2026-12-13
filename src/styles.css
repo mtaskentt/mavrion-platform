@@ -1399,7 +1399,5 @@ body{
 .founder-offer-form input{width:100%;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
 .founder-offer-list{display:grid;gap:12px}
 .founder-offer-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border:1px solid var(--line);border-radius:10px;background:#0c1420}
-.founder-offer-row strong{color:#edf2f8;font-size:13px}
-.founder-offer-row p{color:#9ba8b9;font-size:10px;overflow-wrap:anywhere}
-.founder-offer-row .marketplace-wallet-actions{justify-content:flex-end}
+.founder-offer-row strong{color:#edf2f8;font-size:13px}.founder-offer-row p{color:#9ba8b9;font-size:10px;overflow-wrap:anywhere}
 @media(max-width:760px){.founder-offer-row{align-items:flex-start}.founder-offer-row .marketplace-wallet-actions{width:100%}.founder-offer-row .button{flex:1}}

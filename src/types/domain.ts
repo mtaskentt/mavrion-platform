@@ -1,0 +1,87 @@
+export type VerificationLevel = 'owner_supplied' | 'document_checked' | 'expert_attested';
+export type EvidenceStatus = 'submitted' | 'under_review' | 'accepted' | 'rejected';
+
+export interface PassportClaim {
+  id: string;
+  label: string;
+  value: string;
+  source: string;
+  verificationLevel: VerificationLevel;
+  evidenceIds: string[];
+}
+
+export interface EvidenceItem {
+  id: string;
+  title: string;
+  submittedBy: string;
+  submittedAt: string;
+  status: EvidenceStatus;
+  reviewer?: string;
+  note: string;
+}
+
+export interface VehiclePassport {
+  id: string;
+  title: string;
+  year: number;
+  recordLabel: string;
+  description: string;
+  verificationLevel: VerificationLevel;
+  identity: VehicleIdentity;
+  expertReview: ExpertReview;
+  history: VehicleHistoryEvent[];
+  claims: PassportClaim[];
+  evidence: EvidenceItem[];
+  isDemo: true;
+}
+
+export type CollectionKind = 'mavrion_originals' | 'creator_market';
+export type CollectionRightsStatus = 'original_work_planned' | 'license_required';
+
+export interface DigitalCollection {
+  id: string;
+  kind: CollectionKind;
+  title: string;
+  descriptionKey: 'originalText' | 'creatorsText';
+  artworkMark: string;
+  editionLabel: string;
+  creator: string;
+  rightsStatus: CollectionRightsStatus;
+  availability: 'concept_only';
+  artworkStatus: 'planned' | 'not_created';
+  editionPolicy: 'not_defined';
+  blockchainStatus: 'not_minted';
+  saleStatus: 'not_for_sale';
+}
+
+
+export type HistoryEventKind = 'identity' | 'restoration' | 'maintenance' | 'ownership' | 'exhibition';
+
+export interface VehicleHistoryEvent {
+  id: string;
+  dateLabel: string;
+  kind: HistoryEventKind;
+  title: string;
+  description: string;
+  submittedBy: string;
+  verificationLevel: VerificationLevel;
+  evidenceIds: string[];
+}
+
+export interface VehicleIdentity {
+  make: string;
+  model: string;
+  year: number;
+  maskedReference: string;
+  region: string;
+  privacyNote: string;
+}
+
+export interface ExpertReview {
+  status: 'not_reviewed' | 'in_review' | 'reviewed';
+  reviewer?: string;
+  organization?: string;
+  reviewedAt?: string;
+  method?: string;
+}
+

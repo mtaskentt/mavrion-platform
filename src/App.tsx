@@ -153,12 +153,7 @@ function App() {
           </section>
         )}
 
-        {tab === 'founder' && (
-          <section className="classic-workspace section-wrap" role="tabpanel">
-            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
-            <Suspense fallback={<p className="tool-loading">Loading…</p>}><FounderCollection language={language} /></Suspense>
-          </section>
-        )}
+        {tab === 'founder' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Suspense fallback={<p className="tool-loading">Loading…</p>}><FounderCollection language={language} /></Suspense></section>)}
 
         {tab === 'testnet' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
