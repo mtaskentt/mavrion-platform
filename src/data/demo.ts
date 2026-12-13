@@ -37,7 +37,10 @@ export const demoCollections: DigitalCollection[] = [
     title: 'Designed to become heritage.',
     descriptionKey: 'originalText',
     artworkMark: 'MC',
-    editionLabel: '01',
+    editionLabel: 'CONCEPT 01',
+    creator: 'MAVRION NETWORK Creative Studio (planned)',
+    rightsStatus: 'original_work_planned',
+    availability: 'concept_only',
   },
   {
     id: 'creator-market-001',
@@ -45,6 +48,9 @@ export const demoCollections: DigitalCollection[] = [
     title: 'Independent vision. Shared passion.',
     descriptionKey: 'creatorsText',
     artworkMark: '✳',
-    editionLabel: '02',
+    editionLabel: 'CONCEPT 02',
+    creator: 'Independent creator (not onboarded)',
+    rightsStatus: 'license_required',
+    availability: 'concept_only',
   },
 ];
