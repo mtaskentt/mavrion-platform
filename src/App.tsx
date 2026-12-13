@@ -138,7 +138,7 @@ function App() {
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
-            <EcosystemStudio language={language} />
+            <EcosystemStudio language={language} onMintCollectible={(item) => { try { window.localStorage.setItem('mavrion-classic-pending-mint', JSON.stringify({ title: item.title, description: item.description, collectionName: item.collectionName || item.title, creatorAlias: item.creatorAlias })); } catch { /* Enter metadata manually if local storage is unavailable. */ } selectTab('testnet') }} />
           </section>
         )}
 
