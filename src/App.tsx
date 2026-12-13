@@ -23,6 +23,13 @@ const copy = {
     evidenceText: 'Each item shows who submitted it, when it was added and whether it has been reviewed.',
     submitted: 'Submitted · not verified',
     rightsNotice: 'Rights matter: collections must use original or properly licensed artwork. Owning an NFT does not automatically transfer copyright or ownership of a physical vehicle.',
+    collectionDetails: 'COLLECTION DETAILS',
+    creatorLabel: 'Creator',
+    rightsLabel: 'Rights status',
+    stageLabel: 'Availability',
+    originalPlanned: 'Original artwork planned; not yet created or cleared.',
+    licenseRequired: 'Creator and written licence required before publication.',
+    conceptOnly: 'Concept only · not for sale',
     submittedBy: 'Submitted by',
     sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
     claimLabel: 'Sample claim',
@@ -58,6 +65,13 @@ const copy = {
     evidenceText: 'Her kayıt; kimin gönderdiğini, ne zaman eklendiğini ve incelenip incelenmediğini gösterir.',
     submitted: 'Gönderildi · doğrulanmadı',
     rightsNotice: 'Telif hakları önemlidir: koleksiyonlarda özgün veya usulüne uygun lisanslanmış eserler kullanılmalıdır. NFT sahibi olmak, telif hakkını veya gerçek aracın mülkiyetini kendiliğinden devretmez.',
+    collectionDetails: 'KOLEKSİYON DETAYLARI',
+    creatorLabel: 'Üretici',
+    rightsLabel: 'Hak durumu',
+    stageLabel: 'Yayın durumu',
+    originalPlanned: 'Özgün eser planlanıyor; henüz oluşturulmadı veya hakları temizlenmedi.',
+    licenseRequired: 'Yayın öncesinde üretici ve yazılı lisans gereklidir.',
+    conceptOnly: 'Yalnızca konsept · satışta değil',
     submittedBy: 'Gönderen',
     sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
     claimLabel: 'Örnek iddia',
@@ -186,6 +200,14 @@ function App() {
                   <p className="eyebrow">{isOriginal ? t.original : t.creators}</p>
                   <h3>{collection.title}</h3>
                   <p>{t[collection.descriptionKey]}</p>
+                  <div className="collection-details">
+                    <p className="eyebrow">{t.collectionDetails}</p>
+                    <dl>
+                      <div><dt>{t.creatorLabel}</dt><dd>{collection.creator}</dd></div>
+                      <div><dt>{t.rightsLabel}</dt><dd>{collection.rightsStatus === 'original_work_planned' ? t.originalPlanned : t.licenseRequired}</dd></div>
+                      <div><dt>{t.stageLabel}</dt><dd>{t.conceptOnly}</dd></div>
+                    </dl>
+                  </div>
                 </article>
               )
             })}
