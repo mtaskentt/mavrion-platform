@@ -112,44 +112,48 @@ function App() {
                 <button className="button button-primary studio-entry-button" type="button" onClick={() => selectTab('studio')}><svg className="studio-entry-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M3 22c1-3 3-5 6-5h4l5-7c2-2 4-3 8-3h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H3z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m16 17 5-7c1-1 3-2 5-2h8c3 0 5 1 7 4l3 5M5 22h46" fill="none" stroke="#8bb9f1" strokeWidth="1.5" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/></svg><span>{t.openStudio}</span><span className="studio-entry-arrow" aria-hidden="true">↗</span></button>
                 <p className="parent-brand">{t.network}</p>
               </div>
-              <div className="classic-hero-art" aria-hidden="true">
-                <div className="classic-emblem-halo"></div>
-                <svg className="classic-monogram-mark" viewBox="0 0 520 360" role="img" focusable="false">
-                  <defs>
-                    <linearGradient id="mFacet" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#f8fbff"/>
-                      <stop offset="48%" stopColor="#b8c8d8"/>
-                      <stop offset="100%" stopColor="#7f9ab5"/>
-                    </linearGradient>
-                    <linearGradient id="mBlue" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#d9f2ff"/>
-                      <stop offset="100%" stopColor="#4e9bd0"/>
-                    </linearGradient>
-                  </defs>
-                  <g fill="none" stroke="url(#mFacet)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M260 42 395 112 370 270 260 326 150 270 125 112Z"/>
-                    <path d="M260 42 260 326M125 112 260 180 395 112M150 270 260 180 370 270"/>
-                    <path d="M125 112 210 270 260 180 310 270 395 112"/>
-                    <path d="M210 270 260 326 310 270"/>
-                  </g>
-                  <g fill="none" stroke="url(#mBlue)" strokeWidth="3" strokeLinecap="round" opacity=".9">
-                    <path d="M260 42 210 270M260 42 310 270"/>
-                    <path d="M150 270 260 326 370 270"/>
-                  </g>
-                  <g fill="#eaf5ff">
-                    <circle cx="260" cy="42" r="5"/>
-                    <circle cx="125" cy="112" r="4"/>
-                    <circle cx="395" cy="112" r="4"/>
-                    <circle cx="150" cy="270" r="4"/>
-                    <circle cx="370" cy="270" r="4"/>
-                    <circle cx="260" cy="326" r="5"/>
-                  </g>
-                </svg>
-                <div className="classic-ecosystem-label">
-                  <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
-                  <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
+              <div className="classic-hero-art eos-inspired-art" aria-hidden="true">
+                <div className="eos-atmosphere"></div>
+                <div className="eos-emblem-disc">
+                  <svg className="classic-monogram-mark eos-mavrion-mark" viewBox="0 0 180 180" focusable="false">
+                    <defs>
+                      <linearGradient id="mavrionCrystal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#ffffff"/>
+                        <stop offset="55%" stopColor="#d8e7f5"/>
+                        <stop offset="100%" stopColor="#8faac4"/>
+                      </linearGradient>
+                    </defs>
+                    <g fill="none" stroke="url(#mavrionCrystal)" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M90 12 145 49 132 127 90 158 48 127 35 49Z"/>
+                      <path d="M90 12V158M35 49 90 83 145 49M48 127 90 83 132 127"/>
+                      <path d="M35 49 68 127 90 83 112 127 145 49"/>
+                      <path d="M68 127 90 158 112 127"/>
+                    </g>
+                  </svg>
                 </div>
-              </div>
+                <div className="eos-network-field">
+                  <svg viewBox="0 0 900 230" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <g className="network-lines" fill="none" stroke="#a9d7f5" strokeWidth="1.2">
+                      <path d="M0 90 90 48 180 86 270 35 360 78 450 24 540 80 630 35 720 82 810 42 900 78"/>
+                      <path d="M0 150 90 95 180 145 270 86 360 138 450 72 540 138 630 88 720 143 810 94 900 142"/>
+                      <path d="M0 205 90 150 180 205 270 145 360 202 450 130 540 205 630 148 720 204 810 150 900 205"/>
+                      <path d="M90 48 90 95 90 150M180 86 180 145 180 205M270 35 270 86 270 145M360 78 360 138 360 202M450 24 450 72 450 130M540 80 540 138 540 205M630 35 630 88 630 148M720 82 720 143 720 204M810 42 810 94 810 150"/>
+                    </g>
+                    <g className="network-points" fill="#e5f6ff">
+                      <circle cx="90" cy="48" r="3"/><circle cx="180" cy="86" r="2.5"/><circle cx="270" cy="35" r="3"/>
+                      <circle cx="360" cy="78" r="2.5"/><circle cx="450" cy="24" r="3.5"/><circle cx="540" cy="80" r="2.5"/>
+                      <circle cx="630" cy="35" r="3"/><circle cx="720" cy="82" r="2.5"/><circle cx="810" cy="42" r="3"/>
+                      <circle cx="90" cy="150" r="2.5"/><circle cx="180" cy="205" r="2.5"/><circle cx="270" cy="145" r="2.5"/>
+                      <circle cx="360" cy="202" r="2.5"/><circle cx="450" cy="130" r="3"/><circle cx="540" cy="205" r="2.5"/>
+                      <circle cx="630" cy="148" r="2.5"/><circle cx="720" cy="204" r="2.5"/><circle cx="810" cy="150" r="2.5"/>
+                    </g>
+                  </svg>
+                </div>
+                <div className="eos-identity-caption">
+                  <strong>MAVRION CLASSIC</strong>
+                  <span>HERITAGE <i>·</i> TECHNOLOGY <i>·</i> NETWORK</span>
+                </div>
+              </div>         </div>
             </section>
 
             <section className="classic-intro section-wrap">
