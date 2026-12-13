@@ -844,3 +844,58 @@ body{
     justify-content:center;
   }
 }
+
+
+/* MAVRION CLASSIC — refined M identity and unified ecosystem signature */
+.classic-hero-art{
+  min-height:350px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:26px;
+  padding:42px 24px 34px;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(104,151,207,.13),transparent 48%),
+    linear-gradient(145deg,#111e2e,#080e17 78%);
+  border:1px solid rgba(190,210,235,.13);
+  border-radius:5px 22px 5px 22px;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 20px 60px rgba(0,0,0,.16);
+}
+.classic-orbit{display:none}
+.classic-monogram-mark{
+  display:block;
+  width:min(190px,58%);
+  height:auto;
+  overflow:visible;
+  filter:drop-shadow(0 8px 22px rgba(115,160,213,.12));
+}
+.classic-ecosystem-label{
+  display:grid;
+  justify-items:center;
+  gap:10px;
+  text-align:center;
+}
+.classic-ecosystem-label strong{
+  color:#c7d4e4;
+  font:500 12px Manrope,ui-sans-serif,sans-serif;
+  letter-spacing:.045em;
+}
+.classic-ecosystem-label span{
+  color:#8da5c2;
+  font:600 10px Manrope,ui-sans-serif,sans-serif;
+  letter-spacing:.32em;
+}
+.classic-ecosystem-label i{color:#79adf2;font-style:normal;padding-inline:3px}
+@media(max-width:760px){
+  .classic-hero-art{
+    min-height:230px;
+    gap:17px;
+    padding:28px 18px 24px;
+    border-radius:4px 17px 4px 17px;
+  }
+  .classic-monogram-mark{width:132px}
+  .classic-ecosystem-label{gap:7px}
+  .classic-ecosystem-label strong{font-size:11px}
+  .classic-ecosystem-label span{font-size:9px;letter-spacing:.27em}
+}
