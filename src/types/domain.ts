@@ -46,3 +46,35 @@ export interface DigitalCollection {
   rightsStatus: CollectionRightsStatus;
   availability: 'concept_only';
 }
+
+
+export type HistoryEventKind = 'identity' | 'restoration' | 'maintenance' | 'ownership' | 'exhibition';
+
+export interface VehicleHistoryEvent {
+  id: string;
+  dateLabel: string;
+  kind: HistoryEventKind;
+  title: string;
+  description: string;
+  submittedBy: string;
+  verificationLevel: VerificationLevel;
+  evidenceIds: string[];
+}
+
+export interface VehicleIdentity {
+  make: string;
+  model: string;
+  year: number;
+  maskedReference: string;
+  region: string;
+  privacyNote: string;
+}
+
+export interface ExpertReview {
+  status: 'not_reviewed' | 'in_review' | 'reviewed';
+  reviewer?: string;
+  organization?: string;
+  reviewedAt?: string;
+  method?: string;
+}
+
