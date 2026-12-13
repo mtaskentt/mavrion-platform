@@ -1,4 +1,24 @@
 export type VerificationLevel = 'owner_supplied' | 'document_checked' | 'expert_attested';
+export type EvidenceStatus = 'submitted' | 'under_review' | 'accepted' | 'rejected';
+
+export interface PassportClaim {
+  id: string;
+  label: string;
+  value: string;
+  source: string;
+  verificationLevel: VerificationLevel;
+  evidenceIds: string[];
+}
+
+export interface EvidenceItem {
+  id: string;
+  title: string;
+  submittedBy: string;
+  submittedAt: string;
+  status: EvidenceStatus;
+  reviewer?: string;
+  note: string;
+}
 
 export interface VehiclePassport {
   id: string;
@@ -7,6 +27,8 @@ export interface VehiclePassport {
   recordLabel: string;
   description: string;
   verificationLevel: VerificationLevel;
+  claims: PassportClaim[];
+  evidence: EvidenceItem[];
   isDemo: true;
 }
 
