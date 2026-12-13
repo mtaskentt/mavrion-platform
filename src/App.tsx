@@ -113,16 +113,36 @@ function App() {
                 <p className="parent-brand">{t.network}</p>
               </div>
               <div className="classic-hero-art" aria-hidden="true">
-                <svg className="classic-monogram-mark" viewBox="0 0 200 150" role="img" focusable="false">
+                <svg className="classic-monogram-mark" viewBox="0 0 220 170" role="img" focusable="false">
                   <defs>
-                    <linearGradient id="classicSilver" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#f2f6fc" />
-                      <stop offset="52%" stopColor="#b8c9dd" />
-                      <stop offset="100%" stopColor="#7fa9d8" />
+                    <linearGradient id="mChrome" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="22%" stopColor="#dce8f5" />
+                      <stop offset="48%" stopColor="#829bb8" />
+                      <stop offset="66%" stopColor="#f4f8ff" />
+                      <stop offset="100%" stopColor="#7189a8" />
                     </linearGradient>
+                    <linearGradient id="mFace" x1="0" y1="0" x2="0.9" y2="1">
+                      <stop offset="0%" stopColor="#f8fbff" />
+                      <stop offset="38%" stopColor="#c7d7e9" />
+                      <stop offset="72%" stopColor="#8fa8c5" />
+                      <stop offset="100%" stopColor="#dce8f5" />
+                    </linearGradient>
+                    <linearGradient id="mBlueEdge" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#8fc6ff" />
+                      <stop offset="100%" stopColor="#315f98" />
+                    </linearGradient>
+                    <filter id="mGlow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="5" />
+                    </filter>
                   </defs>
-                  <path d="M28 126V25L100 103L172 25V126" fill="none" stroke="url(#classicSilver)" strokeWidth="7" strokeLinecap="square" strokeLinejoin="round" />
-                  <path d="M28 25H48M152 25H172" fill="none" stroke="#8bb9f1" strokeWidth="2" strokeLinecap="round" opacity=".85" />
+                  <path d="M25 135V27H58L110 88L162 27H195V135H161V79L110 137L59 79V135Z" transform="translate(7 8)" fill="#050a12" stroke="#28496d" strokeWidth="2"/>
+                  <path d="M25 135V27H58L110 88L162 27H195V135H161V79L110 137L59 79V135Z" fill="url(#mChrome)" stroke="url(#mBlueEdge)" strokeWidth="2.5" strokeLinejoin="bevel"/>
+                  <path d="M34 125V37H53L110 104L167 37H186V125H171V68L110 139L49 68V125Z" fill="url(#mFace)" opacity=".98"/>
+                  <path d="M29 31H56L110 94L164 31H191" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" opacity=".8"/>
+                  <path d="M31 42V127M189 42V127" fill="none" stroke="#6f9bc9" strokeWidth="2" opacity=".7"/>
+                  <path d="M110 94L110 137" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity=".55"/>
+                  <path d="M25 135V27H58L110 88L162 27H195" fill="none" stroke="#f8fbff" strokeWidth="1.5" opacity=".9"/>
                 </svg>
                 <div className="classic-ecosystem-label">
                   <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
