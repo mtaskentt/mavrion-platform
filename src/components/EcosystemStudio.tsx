@@ -42,7 +42,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
       return false
     })
     const vehicleIds = new Set(valid.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
-    return valid.filter(item => item.recordType === 'vehicle_passport' || (item.linkedVehicleId === '' && item.recordType === 'digital_collectible') || (item.recordType !== 'digital_collectible' && item.recordType !== 'vehicle_passport' && vehicleIds.has(item.linkedVehicleId)) || (item.recordType === 'digital_collectible' && vehicleIds.has(item.linkedVehicleId)))
+    return valid.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return vehicleIds.has(item.linkedVehicleId) })
   } catch { return [] }
 }
 function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
