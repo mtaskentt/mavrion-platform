@@ -1,0 +1,287 @@
+import { useMemo, useState } from 'react'
+import { TronWeb } from 'tronweb'
+import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
+import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
+import { mavrionClassicAbi, mavrionClassicBytecode } from '../chain/mavrionClassicArtifact'
+
+type Language = 'en' | 'tr'
+type WalletAdapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
+
+const SHASTA_NODE = 'https://api.shasta.trongrid.io'
+const SHASTA_EXPLORER = 'https://shasta.tronscan.org'
+
+const copy = {
+  en: {
+    eyebrow: 'TESTNET NFT WORKFLOW',
+    title: 'Deploy and mint MAVRION CLASSIC',
+    intro: 'A real TRC-721 testnet workflow. Your wallet signs each transaction; MAVRION never receives your private key or recovery phrase.',
+    network: 'TRON SHASTA TESTNET ONLY',
+    trust: 'Connect Trust Wallet',
+    tronlink: 'Connect TronLink',
+    disconnect: 'Disconnect',
+    connected: 'Connected wallet',
+    deploy: 'Deploy test collection',
+    deploying: 'Waiting for wallet approval / confirmation…',
+    contract: 'Shasta contract address',
+    contractHint: 'Paste a previously deployed MAVRION CLASSIC Shasta contract address, or deploy one below.',
+    metadata: 'Public metadata JSON URI',
+    metadataHint: 'https://…/metadata.json or ipfs://…',
+    mint: 'Mint test NFT',
+    minting: 'Preparing and confirming mint…',
+    ready: 'Wallet connected. The connected account must be the owner of this collection contract.',
+    deploySuccess: 'Collection deployed and confirmed on Shasta.',
+    mintSuccess: 'NFT mint confirmed. Owner and metadata URI were read back from the chain.',
+    noWallet: 'Connect Trust Wallet or TronLink first.',
+    ownerMismatch: 'This connected wallet is not the owner of this contract. Only the deploying owner can mint.',
+    invalidAddress: 'Enter a valid TRON Shasta contract address.',
+    invalidMetadata: 'Enter a public HTTPS or IPFS metadata JSON URI.',
+    metadataInvalidJson: 'The metadata URL did not return valid NFT JSON (name, description and image are required).',
+    publicNotice: 'Metadata and image must be publicly accessible. Do not publish full VINs, identity details, private documents or unverified ownership claims.',
+    trustBrowser: 'For Trust Wallet on Android, open this site directly inside Trust Wallet’s in-app DApp browser. A jump from an external browser may not connect.',
+    fallback: 'If Trust Wallet cannot sign a Shasta transaction, use a dedicated TronLink Shasta test account. Do not import or share a mainnet secret phrase.',
+    ownerMint: 'Minting is owner-only. The wallet that deploys this contract becomes its owner.',
+    fees: 'Shasta test TRX only. The displayed fee limits are maximum caps, not fixed charges. Review the wallet prompt and cancel if anything looks unexpected.',
+    result: 'Confirmed testnet result',
+    tokenId: 'Token ID',
+    tx: 'Transaction',
+    contractLink: 'View contract on Shasta TRONSCAN',
+    txLink: 'View transaction on Shasta TRONSCAN',
+    error: 'The operation did not complete',
+    working: 'Working…',
+  },
+  tr: {
+    eyebrow: 'TESTNET NFT İŞ AKIŞI',
+    title: 'MAVRION CLASSIC koleksiyonunu dağıt ve NFT bas',
+    intro: 'Gerçek TRC-721 test ağı akışı. Her işlemi kendi cüzdanın imzalar; MAVRION özel anahtarını veya kurtarma kelimelerini almaz.',
+    network: 'YALNIZCA TRON SHASTA TEST AĞI',
+    trust: 'Trust Wallet bağla',
+    tronlink: 'TronLink bağla',
+    disconnect: 'Bağlantıyı kes',
+    connected: 'Bağlı cüzdan',
+    deploy: 'Test koleksiyonunu dağıt',
+    deploying: 'Cüzdan onayı / ağ doğrulaması bekleniyor…',
+    contract: 'Shasta sözleşme adresi',
+    contractHint: 'Daha önce dağıtılmış MAVRION CLASSIC Shasta sözleşme adresini yapıştır veya aşağıdan yenisini dağıt.',
+    metadata: 'Herkese açık metadata JSON adresi',
+    metadataHint: 'https://…/metadata.json veya ipfs://…',
+    mint: 'Test NFT bas',
+    minting: 'Mint işlemi hazırlanıyor ve doğrulanıyor…',
+    ready: 'Cüzdan bağlı. Bağlı hesabın bu koleksiyon sözleşmesinin sahibi olması gerekir.',
+    deploySuccess: 'Koleksiyon Shasta ağına dağıtıldı ve doğrulandı.',
+    mintSuccess: 'NFT basımı doğrulandı. Sahip ve metadata adresi blockchain üzerinden tekrar okundu.',
+    noWallet: 'Önce Trust Wallet veya TronLink bağla.',
+    ownerMismatch: 'Bağlı cüzdan bu sözleşmenin sahibi değil. Yalnızca dağıtımı yapan sahip mint edebilir.',
+    invalidAddress: 'Geçerli bir TRON Shasta sözleşme adresi gir.',
+    invalidMetadata: 'Herkese açık HTTPS veya IPFS metadata JSON adresi gir.',
+    metadataInvalidJson: 'Metadata adresi geçerli NFT JSON döndürmedi (name, description ve image alanları gerekli).',
+    publicNotice: 'Metadata ve görsel herkese açık erişilebilir olmalı. Tam VIN/şasi numarası, kimlik bilgisi, özel belge veya doğrulanmamış sahiplik iddiası yayımlama.',
+    trustBrowser: 'Android Trust Wallet için bu siteyi doğrudan Trust Wallet içindeki DApp tarayıcısından aç. Harici tarayıcıdan uygulamaya geçiş bağlantıyı kuramayabilir.',
+    fallback: 'Trust Wallet Shasta işlemini imzalayamazsa özel bir TronLink Shasta test hesabı kullan. Ana ağ kurtarma kelimelerini içe aktarma veya paylaşma.',
+    ownerMint: 'Mint yetkisi yalnızca sözleşme sahibindedir. Bu sözleşmeyi dağıtan cüzdan sahibi olur.',
+    fees: 'Yalnızca Shasta test TRX kullanılır. Gösterilen işlem limitleri azami üst sınırdır, sabit ücret değildir. Cüzdan onayını dikkatle incele; beklenmeyen bir şey görürsen iptal et.',
+    result: 'Doğrulanmış test ağı sonucu',
+    tokenId: 'Token ID',
+    tx: 'İşlem',
+    contractLink: 'Shasta TRONSCAN sözleşmesini görüntüle',
+    txLink: 'Shasta TRONSCAN işlemini görüntüle',
+    error: 'İşlem tamamlanamadı',
+    working: 'İşleniyor…',
+  },
+} satisfies Record<Language, Record<string, string>>
+
+async function waitForReceipt(tronWeb: TronWeb, txId: string) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const info = await tronWeb.trx.getTransactionInfo(txId)
+    if (info && info.id) return info
+    await new Promise(resolve => setTimeout(resolve, 1000))
+  }
+  throw new Error('Transaction confirmation timed out. Check the transaction on Shasta TRONSCAN before retrying.')
+}
+
+async function validateMetadata(uri: string) {
+  if (uri.startsWith('ipfs://')) return
+  if (!uri.startsWith('https://')) throw new Error('Enter a public HTTPS or IPFS metadata URI.')
+  const response = await fetch(uri)
+  if (!response.ok) throw new Error('Metadata URL is not publicly reachable.')
+  const metadata: unknown = await response.json()
+  if (!metadata || typeof metadata !== 'object') throw new Error('Metadata JSON is invalid.')
+  const value = metadata as Record<string, unknown>
+  if (typeof value.name !== 'string' || !value.name.trim() ||
+      typeof value.description !== 'string' ||
+      typeof value.image !== 'string' ||
+      !(value.image.startsWith('https://') || value.image.startsWith('ipfs://'))) {
+    throw new Error('NFT metadata must include name, description and a public HTTPS/IPFS image URI.')
+  }
+}
+
+export function TestnetMintPanel({ language }: { language: Language }) {
+  const t = copy[language]
+  const trust = useMemo(() => new TrustAdapter(), [])
+  const tronLink = useMemo(() => new TronLinkAdapter(), [])
+  const [adapter, setAdapter] = useState<WalletAdapter | null>(null)
+  const [walletAddress, setWalletAddress] = useState('')
+  const [contractAddress, setContractAddress] = useState(() => {
+    try { return window.localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' }
+  })
+  const [metadataUri, setMetadataUri] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<{ tokenId: string; txId: string; contract: string } | null>(null)
+
+  function saveContractAddress(value: string) {
+    setContractAddress(value)
+    try { window.localStorage.setItem('mavrion-classic-shasta-contract', value) } catch { /* Local persistence is optional. */ }
+  }
+
+  async function connectWallet(nextAdapter: WalletAdapter) {
+    setBusy(true); setError(''); setNotice('')
+    try {
+      await nextAdapter.connect()
+      if (!nextAdapter.address) throw new Error('The wallet did not return a TRON address.')
+      setAdapter(nextAdapter)
+      setWalletAddress(nextAdapter.address)
+      setNotice(t.ready)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause))
+    } finally { setBusy(false) }
+  }
+
+  async function disconnectWallet() {
+    if (!adapter) return
+    setBusy(true)
+    try { await adapter.disconnect() } catch { /* Clear local connection state either way. */ }
+    setAdapter(null); setWalletAddress(''); setNotice(''); setBusy(false)
+  }
+
+  async function deployCollection() {
+    if (!adapter || !walletAddress) { setError(t.noWallet); return }
+    setBusy(true); setError(''); setNotice(''); setResult(null)
+    try {
+      const tronWeb = new TronWeb({ fullHost: SHASTA_NODE })
+      const transaction = await tronWeb.transactionBuilder.createSmartContract({
+        abi: mavrionClassicAbi as any,
+        bytecode: mavrionClassicBytecode,
+        feeLimit: 1_000_000_000,
+        userFeePercentage: 100,
+        originEnergyLimit: 10_000_000,
+        callValue: 0,
+        parameters: [],
+      }, walletAddress)
+      const signed = await adapter.signTransaction(transaction)
+      const txId = signed.txID || transaction.txID
+      if (!txId) throw new Error('The wallet returned no transaction ID.')
+      const broadcast = await tronWeb.trx.sendRawTransaction(signed)
+      if (!broadcast.result) throw new Error('Shasta rejected the signed deployment transaction.')
+      const receipt = await waitForReceipt(tronWeb, txId)
+      if (receipt.result === 'FAILED' || receipt.receipt?.result !== 'SUCCESS') {
+        throw new Error('The deployment transaction was not successful. Check the receipt before retrying.')
+      }
+      const rawAddress = receipt.contract_address || transaction.contract_address
+      if (!rawAddress) throw new Error('Deployment was confirmed but no contract address was returned.')
+      const deployedAddress = tronWeb.address.fromHex(rawAddress)
+      saveContractAddress(deployedAddress)
+      setNotice(t.deploySuccess)
+      setResult({ tokenId: '—', txId, contract: deployedAddress })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause))
+    } finally { setBusy(false) }
+  }
+
+  async function mintCollectible() {
+    if (!adapter || !walletAddress) { setError(t.noWallet); return }
+    if (!TronWeb.isAddress(contractAddress)) { setError(t.invalidAddress); return }
+    if (!metadataUri.startsWith('https://') && !metadataUri.startsWith('ipfs://')) { setError(t.invalidMetadata); return }
+    setBusy(true); setError(''); setNotice(''); setResult(null)
+    try {
+      await validateMetadata(metadataUri)
+      const tronWeb = new TronWeb({ fullHost: SHASTA_NODE })
+      const contract = await tronWeb.contract(mavrionClassicAbi as any, contractAddress)
+      const owner = await contract.owner().call()
+      if (tronWeb.address.toHex(owner).toLowerCase() !== tronWeb.address.toHex(walletAddress).toLowerCase()) {
+        throw new Error(t.ownerMismatch)
+      }
+      const tokenId = String(await contract.nextTokenId().call())
+      const built = await tronWeb.transactionBuilder.triggerSmartContract(
+        contractAddress,
+        'safeMint(address,string)',
+        { feeLimit: 100_000_000, callValue: 0 },
+        [
+          { type: 'address', value: walletAddress },
+          { type: 'string', value: metadataUri },
+        ],
+        walletAddress,
+      )
+      if (!built.result?.result || !built.transaction) throw new Error('Could not prepare the Shasta mint transaction.')
+      const signed = await adapter.signTransaction(built.transaction)
+      const txId = signed.txID || built.transaction.txID
+      if (!txId) throw new Error('The wallet returned no transaction ID.')
+      const broadcast = await tronWeb.trx.sendRawTransaction(signed)
+      if (!broadcast.result) throw new Error('Shasta rejected the signed mint transaction.')
+      const receipt = await waitForReceipt(tronWeb, txId)
+      if (receipt.result === 'FAILED' || receipt.receipt?.result !== 'SUCCESS') {
+        throw new Error('The mint transaction was not successful. Check the receipt before retrying.')
+      }
+      const confirmedOwner = await contract.ownerOf(tokenId).call()
+      const confirmedUri = await contract.tokenURI(tokenId).call()
+      if (tronWeb.address.toHex(confirmedOwner).toLowerCase() !== tronWeb.address.toHex(walletAddress).toLowerCase() || confirmedUri !== metadataUri) {
+        throw new Error('Transaction was included, but the independent owner/metadata read-back did not match.')
+      }
+      setNotice(t.mintSuccess)
+      setResult({ tokenId, txId, contract: contractAddress })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : String(cause))
+    } finally { setBusy(false) }
+  }
+
+  return (
+    <section className="testnet-mint-panel section-wrap" id="nft-testnet">
+      <div className="testnet-mint-heading">
+        <div>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h2>{t.title}</h2>
+          <p>{t.intro}</p>
+        </div>
+        <span>{t.network}</span>
+      </div>
+
+      <div className="testnet-wallet-actions">
+        <button type="button" onClick={() => connectWallet(trust)} disabled={busy}>{t.trust}</button>
+        <button type="button" onClick={() => connectWallet(tronLink)} disabled={busy}>{t.tronlink}</button>
+        {adapter && <button type="button" onClick={disconnectWallet} disabled={busy}>{t.disconnect}</button>}
+      </div>
+
+      {walletAddress && <p className="testnet-wallet-address"><strong>{t.connected}:</strong> {walletAddress}</p>}
+      <p className="testnet-note">{t.trustBrowser}</p>
+      <p className="testnet-note">{t.fallback}</p>
+      <p className="testnet-note">{t.ownerMint}</p>
+
+      <div className="testnet-mint-grid">
+        <article>
+          <h3>{t.deploy}</h3>
+          <p>{t.fees}</p>
+          <button type="button" onClick={deployCollection} disabled={!adapter || busy}>{busy ? t.working : t.deploy}</button>
+        </article>
+        <article>
+          <h3>{t.contract}</h3>
+          <p>{t.contractHint}</p>
+          <input value={contractAddress} onChange={event => saveContractAddress(event.target.value.trim())} placeholder="T…" autoComplete="off" spellCheck={false}/>
+          {contractAddress && TronWeb.isAddress(contractAddress) && <a href={`${SHASTA_EXPLORER}/#/contract/${contractAddress}`} target="_blank" rel="noreferrer">{t.contractLink}</a>}
+          <label>{t.metadata}<input value={metadataUri} onChange={event => setMetadataUri(event.target.value.trim())} placeholder={t.metadataHint} autoComplete="url" spellCheck={false}/></label>
+          <p>{t.publicNotice}</p>
+          <button type="button" onClick={mintCollectible} disabled={!adapter || busy}>{busy ? t.minting : t.mint}</button>
+        </article>
+      </div>
+
+      {notice && <p className="testnet-success" role="status">{notice}</p>}
+      {error && <p className="testnet-error" role="alert"><strong>{t.error}:</strong> {error}</p>}
+      {result && <div className="testnet-result">
+        <h3>{t.result}</h3>
+        <p><strong>{t.contract}:</strong> {result.contract}</p>
+        <p><strong>{t.tokenId}:</strong> {result.tokenId}</p>
+        <p><strong>{t.tx}:</strong> {result.txId}</p>
+        <a href={`${SHASTA_EXPLORER}/#/transaction/${result.txId}`} target="_blank" rel="noreferrer">{t.txLink}</a>
+      </div>}
+    </section>
+  )
+}
