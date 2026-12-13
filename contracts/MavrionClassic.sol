@@ -8,7 +8,7 @@ import {Ownable} from "@openzeppelin/tron-contracts/access/Ownable.sol";
 /// @title MAVRION CLASSIC
 /// @notice Testnet-first TRC-721 collection contract. Minting is restricted to the collection owner.
 contract MavrionClassic is TRC721, TRC721URIStorage, Ownable {
-    uint256 private _nextTokenId;
+    uint256 public nextTokenId;
 
     constructor()
         TRC721("MAVRION CLASSIC", "MCLASSIC")
@@ -25,7 +25,7 @@ contract MavrionClassic is TRC721, TRC721URIStorage, Ownable {
         require(bytes(uri).length > 0, "Metadata URI required");
         require(bytes(uri).length <= 512, "Metadata URI too long");
 
-        tokenId = _nextTokenId++;
+        tokenId = nextTokenId++;
         _safeMint(to, tokenId);
         _setTokenURI(tokenId, uri);
     }
