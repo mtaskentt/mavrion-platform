@@ -1342,3 +1342,40 @@ body{
   .mavrion-orbit{width:57px;height:25px}
   .mavrion-orbit-two{width:61px;height:28px}
 }
+
+
+/* Marketplace prototype: local listing drafts, clearly separated from live trading */
+.marketplace-page{width:min(1040px,100%);margin:0 auto;padding:24px 0 70px}
+.marketplace-heading{max-width:760px;margin:10px 0 24px}
+.marketplace-heading h1{font:600 clamp(34px,5vw,54px)/1.08 Manrope,sans-serif;letter-spacing:-.04em;margin:14px 0}
+.marketplace-heading>p:not(.eyebrow){max-width:680px;color:#aab6c6;font-size:14px;line-height:1.8}
+.marketplace-prototype-label{display:inline-flex;margin-top:8px;padding:8px 11px;border:1px solid rgba(232,191,121,.32);border-radius:20px;color:#e8c88e;font-size:9px;letter-spacing:.12em}
+.marketplace-actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 36px}
+.marketplace-section{padding:25px 0 32px;border-top:1px solid var(--line)}
+.marketplace-section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.marketplace-section-heading h2{font:600 24px Manrope,sans-serif;margin:6px 0}
+.marketplace-listing-form{display:grid;grid-template-columns:2fr 1fr .8fr auto;gap:12px;align-items:end;padding:18px;border:1px solid var(--line);border-radius:12px;background:#0c1420}
+.marketplace-listing-form label{display:grid;gap:8px;color:#aebdd0;font-size:11px}
+.marketplace-listing-form input,.marketplace-listing-form select{width:100%;min-width:0;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
+.marketplace-listing-form .button{white-space:nowrap;cursor:pointer;border:0}
+.marketplace-empty,.marketplace-notice{padding:18px;border:1px solid var(--line);border-radius:10px;color:#aab6c6;font-size:12px;line-height:1.7;background:#0b1320}
+.marketplace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.marketplace-card{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#0d1522}
+.marketplace-card>img,.marketplace-art-placeholder{display:grid;width:100%;height:220px;object-fit:cover;background:radial-gradient(circle at center,rgba(80,137,206,.3),transparent 58%),linear-gradient(145deg,#1c3048,#0b111b)}
+.marketplace-art-placeholder{place-items:center;color:#cbd9e8;font:800 76px Manrope,sans-serif}
+.marketplace-card-copy{padding:17px}
+.marketplace-card-status{font-size:8px;letter-spacing:.12em;color:#e8bf79}
+.marketplace-card-copy h3{font:600 20px Manrope,sans-serif;margin:10px 0 4px}
+.marketplace-card-copy>p{font-size:11px;color:#9ba8b9}
+.marketplace-card-copy dl{display:grid;gap:8px;margin:16px 0}
+.marketplace-card-copy dl>div{display:flex;justify-content:space-between;gap:12px;font-size:10px}
+.marketplace-card-copy dt{color:#8798ad}.marketplace-card-copy dd{margin:0;color:#d7e1ed;text-align:right}
+.marketplace-card-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.marketplace-card-actions button{cursor:pointer}
+.marketplace-remove{border:0;background:transparent;color:#9eacbd;font-size:10px;text-decoration:underline}
+.marketplace-transparency{margin-top:28px;padding:17px;border:1px solid rgba(151,174,196,.22);border-radius:10px;background:rgba(255,255,255,.025);color:#aab6c6;font-size:11px;line-height:1.75}
+.marketplace-transparency strong{color:#e6edf6;font-size:9px;letter-spacing:.12em}
+.marketplace-modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72)}
+.marketplace-modal{width:min(480px,100%);padding:24px;border:1px solid rgba(185,205,230,.25);border-radius:14px;background:#0d1725;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+.marketplace-modal h2{font:600 22px Manrope,sans-serif}.marketplace-modal p{font-size:12px;line-height:1.8;color:#aab6c6}.marketplace-modal button{cursor:pointer}
+@media(max-width:760px){.marketplace-page{padding-top:12px}.marketplace-listing-form{grid-template-columns:1fr 1fr}.marketplace-listing-form label:first-child{grid-column:1/-1}.marketplace-listing-form .button{grid-column:1/-1}.marketplace-grid{grid-template-columns:1fr}.marketplace-card>img,.marketplace-art-placeholder{height:190px}}
