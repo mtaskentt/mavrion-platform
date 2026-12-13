@@ -1108,3 +1108,64 @@ body{
   .classic-ecosystem-label strong{font-size:10px;letter-spacing:.12em}
   .classic-ecosystem-label span{font-size:10px}
 }
+
+
+/* EOS-inspired visual language — original MAVRION emblem and network transition */
+.classic-hero-art.eos-inspired-art{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;
+  justify-content:flex-start;align-items:center;gap:0;min-height:390px;
+  padding:0;overflow:hidden;border:1px solid rgba(150,190,220,.2);
+  border-radius:4px 22px 4px 22px;
+  background:linear-gradient(180deg,#07172c 0%,#10243a 43%,#07111e 70%,#03080f 100%);
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 22px 58px rgba(0,0,0,.28);
+}
+.eos-atmosphere{
+  position:absolute;inset:0 0 38%;z-index:-1;
+  background:radial-gradient(ellipse at 50% 18%,rgba(30,104,177,.32),transparent 58%),
+             linear-gradient(180deg,rgba(7,24,46,.2),rgba(4,11,20,.08));
+}
+.eos-emblem-disc{
+  position:relative;z-index:2;display:grid;place-items:center;
+  width:144px;height:144px;margin-top:62px;flex:none;border-radius:50%;
+  background:radial-gradient(circle at 38% 28%,#101a27 0%,#03070d 68%);
+  border:1px solid rgba(200,224,245,.12);
+  box-shadow:0 12px 34px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.06);
+  animation:eosBadgeEnter .9s cubic-bezier(.2,.75,.25,1) both;
+}
+.eos-mavrion-mark{display:block;width:82px;height:82px;max-width:none;filter:drop-shadow(0 0 9px rgba(204,230,250,.12))}
+.eos-network-field{
+  position:absolute;z-index:1;left:0;right:0;bottom:0;height:39%;overflow:hidden;
+  background:linear-gradient(180deg,rgba(7,18,31,0),rgba(2,7,13,.55));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 28%,#000 100%);
+  mask-image:linear-gradient(180deg,transparent 0%,#000 28%,#000 100%);
+}
+.eos-network-field svg{width:100%;height:100%;display:block;overflow:visible}
+.network-lines{opacity:.58;filter:drop-shadow(0 0 3px rgba(134,205,247,.32))}
+.network-points{opacity:.8;filter:drop-shadow(0 0 5px rgba(153,218,255,.8))}
+.eos-identity-caption{
+  position:absolute;z-index:3;left:0;right:0;bottom:18px;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  text-align:center;text-shadow:0 2px 8px #02070d;
+}
+.eos-identity-caption strong{font:600 10px Manrope,ui-sans-serif,sans-serif;letter-spacing:.28em;color:#e3edf7}
+.eos-identity-caption span{font:500 8px Manrope,ui-sans-serif,sans-serif;letter-spacing:.2em;color:#91abc3}
+.eos-identity-caption i{font-style:normal;color:#6db5e5;padding:0 3px}
+@keyframes eosBadgeEnter{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .network-lines{animation:networkBreath 5s ease-in-out infinite alternate}
+ .network-points{animation:networkTwinkle 3.8s ease-in-out infinite alternate}
+}
+@keyframes networkBreath{from{opacity:.34;transform:translateY(4px)}to{opacity:.72;transform:translateY(-2px)}}
+@keyframes networkTwinkle{from{opacity:.45}to{opacity:1}}
+@media(max-width:760px){
+ .classic-hero-art.eos-inspired-art{min-height:285px;border-radius:4px 17px 4px 17px}
+ .eos-emblem-disc{width:116px;height:116px;margin-top:39px}
+ .eos-mavrion-mark{width:68px;height:68px}
+ .eos-network-field{height:40%}
+ .eos-identity-caption{bottom:13px;gap:6px}
+ .eos-identity-caption strong{font-size:9px}
+ .eos-identity-caption span{font-size:7px;letter-spacing:.15em}
+}
+@media(prefers-reduced-motion:reduce){
+ .eos-emblem-disc,.network-lines,.network-points{animation:none!important}
+}
