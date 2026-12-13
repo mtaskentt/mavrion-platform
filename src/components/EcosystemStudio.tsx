@@ -111,9 +111,19 @@ export function EcosystemStudio({ language }: { language: Language }) {
       try {
         const payload: unknown = JSON.parse(String(reader.result || ''))
         if (!payload || typeof payload !== 'object') throw new Error('Invalid backup')
-        const data = payload as { format?: unknown; version?: unknown; records?: unknown }
-        if (data.format !== 'mavrion-classic-ecosystem-drafts' || data.version !== 1 || !Array.isArray(data.records) || data.records.length > 500) throw new Error('Invalid backup')
-        const valid = data.records.filter((item): item is LocalEcosystemDraft => {
+        const data = payload as { format?: unknown; version?: unknown; records?: unknown; collection?: unknown }
+        let rawRecords: unknown[]
+        if (data.format === 'mavrion-classic-ecosystem-drafts' && data.version === 1 && Array.isArray(data.records)) {
+          rawRecords = data.records
+        } else if (data.format === 'mavrion-classic-collection-package' && data.version === 1 && data.records && typeof data.records === 'object') {
+          const packageRecords = data.records as { collectibles?: unknown; linkedVehicles?: unknown; evidenceReferences?: unknown }
+          if (!Array.isArray(packageRecords.collectibles) || !Array.isArray(packageRecords.linkedVehicles) || !Array.isArray(packageRecords.evidenceReferences)) throw new Error('Invalid collection package')
+          rawRecords = [...packageRecords.collectibles, ...packageRecords.linkedVehicles, ...packageRecords.evidenceReferences]
+        } else {
+          throw new Error('Invalid backup')
+        }
+        if (rawRecords.length > 500) throw new Error('Backup is too large')
+        const valid = rawRecords.filter((item): item is LocalEcosystemDraft => {
           if (!item || typeof item !== 'object') return false
           const r = item as Record<string, unknown>
           if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
@@ -122,7 +132,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
           if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
           return false
         })
-        if (valid.length !== data.records.length) throw new Error('Invalid records')
+        if (valid.length !== rawRecords.length) throw new Error('Invalid records')
         const incomingIds = new Set<string>()
         for (const item of valid) {
           if (incomingIds.has(item.id)) throw new Error('Duplicate record ID')
