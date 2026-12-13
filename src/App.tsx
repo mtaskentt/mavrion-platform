@@ -119,7 +119,7 @@ const copy = {
     expertTitle: 'Uzman incelemesi',
     notReviewed: 'İncelenmedi',
     historyTitle: 'Araç geçmişi zaman çizelgesi',
-    historyText: 'Kayıtlar kaynağı ve kanıt durumuyla gösterilir. Bağımsız olarak kontrol edilmedikçe zaman çizelgesindeki bir kayıt tek başına kanıt değildir.',
+    historyText: 'Motor-mekanik, kaporta, boya, tasarım ve restorasyon kayıtları kaynakları ve kanıt durumlarıyla gösterilir. Bağımsız kontrol edilmedikçe tek başına kanıt sayılmaz.',
     noEvidence: 'Ekli kanıt yok',
     historyKind: 'Kayıt türü',
 
@@ -145,8 +145,8 @@ const copy = {
  } satisfies Record<Language, Record<string, string>>
 
 const historyKindCopy: Record<Language, Record<HistoryEventKind, string>> = {
-  en: { identity: 'Identity', restoration: 'Restoration', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
-  tr: { identity: 'Kimlik', restoration: 'Restorasyon', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
+  en: { identity: 'Identity', restoration: 'Restoration', bodywork: 'Bodywork', paint: 'Paintwork', design: 'Design', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
+  tr: { identity: 'Kimlik', restoration: 'Restorasyon', bodywork: 'Kaporta', paint: 'Boya', design: 'Tasarım', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
 }
 
 const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
