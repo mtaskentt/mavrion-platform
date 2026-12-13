@@ -2,13 +2,14 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
-type Tab = 'overview' | 'studio' | 'testnet'
+type Tab = 'overview' | 'studio' | 'marketplace' | 'testnet'
 
+const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
 const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then(module => ({ default: module.TestnetMintPanel })))
 
 const words = {
   en: {
-    home: 'Overview', studio: 'Studio', testnet: 'Testnet',
+    home: 'Overview', studio: 'Studio', marketplace: 'Marketplace', testnet: 'Testnet',
     eyebrow: 'MAVRION CLASSIC',
     title: 'Preserve automotive heritage. Create its digital future.',
     intro: 'A considered space for classic-car stories, vehicle records and original digital collectibles.',
@@ -26,7 +27,7 @@ const words = {
     back: 'Back to overview',
   },
   tr: {
-    home: 'Genel Bakış', studio: 'Stüdyo', testnet: 'Test Ağı',
+    home: 'Genel Bakış', studio: 'Stüdyo', marketplace: 'Pazar Yeri', testnet: 'Test Ağı',
     eyebrow: 'MAVRION CLASSIC',
     title: 'Otomotiv mirasını koru. Dijital geleceğini oluştur.',
     intro: 'Klasik otomobil hikâyeleri, araç kayıtları ve özgün dijital koleksiyonlar için sade bir alan.',
@@ -57,7 +58,7 @@ function CarMark() {
 
 function getTabFromHash(): Tab {
   const section = window.location.hash.slice(1)
-  return section === 'studio' || section === 'testnet' ? section : 'overview'
+  return section === 'studio' || section === 'marketplace' || section === 'testnet' ? section : 'overview'
 }
 
 function App() {
@@ -90,6 +91,7 @@ function App() {
         <nav className="classic-tabs" aria-label={t.tabLabel} role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'is-active' : ''} onClick={() => selectTab('overview')}>{t.home}</button>
           <button type="button" role="tab" aria-selected={tab === 'studio'} className={tab === 'studio' ? 'is-active studio-tab' : 'studio-tab'} onClick={() => selectTab('studio')}><svg className="studio-tab-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M4 22c1-3 3-5 6-5h3l4-6c2-3 5-4 9-4h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H4z" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round"/><path d="m17 17 4-6c1-2 3-3 6-3h7c3 0 5 1 7 4l3 5M5 22h46M10 18l-3-3m42 3 3-3" fill="none" stroke="#8bb9f1" strokeWidth="1.45" strokeLinecap="round"/><path d="M18 8h4m12 0h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="15" cy="25" r="1.2" fill="#8bb9f1"/><circle cx="43" cy="25" r="1.2" fill="#8bb9f1"/></svg><span>{t.studio}</span></button>
+          <button type="button" role="tab" aria-selected={tab === 'marketplace'} className={tab === 'marketplace' ? 'is-active' : ''} onClick={() => selectTab('marketplace')}>{t.marketplace}</button>
           <button type="button" role="tab" aria-selected={tab === 'testnet'} className={tab === 'testnet' ? 'is-active' : ''} onClick={() => selectTab('testnet')}>{t.testnet}</button>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -137,6 +139,15 @@ function App() {
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
             <EcosystemStudio language={language} />
+          </section>
+        )}
+
+        {tab === 'marketplace' && (
+          <section className="classic-workspace section-wrap" role="tabpanel">
+            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
+            <Suspense fallback={<p className="tool-loading">Loading…</p>}>
+              <Marketplace language={language} onOpenStudio={() => selectTab('studio')} onOpenTestnet={() => selectTab('testnet')} />
+            </Suspense>
           </section>
         )}
 
