@@ -162,3 +162,8 @@ button{font:inherit}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){.discovery{padding:28px 0 65px}.discovery-grid{grid-template-columns:1fr}.discovery-card{grid-template-columns:minmax(105px,.7fr) 1.3fr}.discovery-art{min-height:170px}.garage-items{grid-template-columns:1fr}}
 @media(max-width:420px){.discovery-heading{align-items:center}.discovery-card{grid-template-columns:1fr}.discovery-art{min-height:145px}.discovery-card-copy{min-height:190px}.filter-chip{font-size:10px;padding:8px 10px}}
+
+
+.vehicle-discovery-art{background:radial-gradient(ellipse at 50% 65%,rgba(68,117,177,.3),transparent 55%),linear-gradient(135deg,#16263b,#0b111c)}
+.vehicle-discovery-art span{font:700 42px Manrope,sans-serif;letter-spacing:.04em;color:#cbd9e9;text-shadow:0 0 22px rgba(100,160,230,.35)}
+.passport-link{margin-top:12px;color:#91b9ed;font-size:10px}
