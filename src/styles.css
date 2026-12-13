@@ -84,3 +84,16 @@ button{font:inherit}
 .evidence-item p,.evidence-item small{display:block;color:#8f9db0;font-size:10px;line-height:1.6;margin:8px 0 0}
 .evidence-item small{color:#b4a58b}
 @media(max-width:760px){.evidence-item-heading{flex-direction:column}.evidence-item-heading span{text-align:left}}
+
+
+.rights-notice {
+  max-width: 780px;
+  margin: 18px 0 28px;
+  padding: 14px 16px;
+  border: 1px solid rgba(151, 174, 196, 0.22);
+  border-radius: 12px;
+  color: var(--muted, #aab5c2);
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
