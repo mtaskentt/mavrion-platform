@@ -45,6 +45,20 @@ const words = {
   },
 } as const
 
+function CarMark() {
+  return (
+    <span className="brand-mark car-brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 32" role="img" focusable="false">
+        <path d="M5 21.5 7.8 15c.6-1.4 1.8-2.3 3.3-2.6l4.2-.8 4.1-5.2c.8-1 1.9-1.5 3.2-1.5h8.1c1.5 0 2.8.7 3.7 1.9l3.5 4.7 4.4 1.1c1.7.4 2.9 1.9 2.9 3.7v5.2H5Z" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round"/>
+        <path d="m15.2 11.6 4-5.1c.7-.9 1.8-1.4 2.9-1.4h8.1c1.3 0 2.5.6 3.3 1.7l3.5 4.8M7.4 16.2h33.1" fill="none" stroke="#8bb9f1" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M12.5 22v1.2m23-1.2v1.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+        <circle cx="13.2" cy="22.5" r="3.2" fill="#0b1420" stroke="currentColor" strokeWidth="1.5"/>
+        <circle cx="35.2" cy="22.5" r="3.2" fill="#0b1420" stroke="currentColor" strokeWidth="1.5"/>
+      </svg>
+    </span>
+  )
+}
+
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>('overview')
@@ -59,7 +73,7 @@ function App() {
     <div className="app-shell classic-minimal">
       <header className="topbar">
         <a className="brand" href="#top" onClick={() => setTab('overview')} aria-label="MAVRION CLASSIC">
-          <span className="brand-mark">M</span>
+          <CarMark />
           <span className="brand-copy"><strong>MAVRION</strong><small>CLASSIC</small></span>
         </a>
         <nav className="classic-tabs" aria-label={t.tabLabel} role="tablist">
