@@ -112,17 +112,32 @@ function App() {
                 <button className="button button-primary studio-entry-button" type="button" onClick={() => selectTab('studio')}><svg className="studio-entry-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M3 22c1-3 3-5 6-5h4l5-7c2-2 4-3 8-3h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H3z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m16 17 5-7c1-1 3-2 5-2h8c3 0 5 1 7 4l3 5M5 22h46" fill="none" stroke="#8bb9f1" strokeWidth="1.5" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/></svg><span>{t.openStudio}</span><span className="studio-entry-arrow" aria-hidden="true">↗</span></button>
                 <p className="parent-brand">{t.network}</p>
               </div>
-              <div className="classic-hero-art original-mavrion-art" aria-label="MAVRION NETWORK original emblem">
-                <img
-                  className="original-mavrion-emblem"
-                  src="https://mtaskentt.github.io/mavrion/file_00000000e04481f4a962823da07d392e.webp"
-                  alt="MAVRION NETWORK original M emblem"
-                />
+              <div className="classic-hero-art original-mavrion-art" aria-label="MAVRION M emblem">
+                <svg className="mavrion-orbit-mark" viewBox="0 0 520 360" role="img" aria-label="MAVRION M symbol">
+                  <defs>
+                    <linearGradient id="mavrionMmetal" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#ffffff"/>
+                      <stop offset="52%" stopColor="#c8d8e8"/>
+                      <stop offset="100%" stopColor="#7898b8"/>
+                    </linearGradient>
+                    <filter id="mavrionMshadow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="5"/>
+                    </filter>
+                  </defs>
+                  <g fill="none" stroke="#83b9e8" strokeWidth="1.4" opacity=".22">
+                    <ellipse cx="260" cy="180" rx="205" ry="78" transform="rotate(-18 260 180)"/>
+                    <ellipse cx="260" cy="180" rx="205" ry="78" transform="rotate(18 260 180)"/>
+                  </g>
+                  <path d="M174 267V93L260 218L346 93V267" fill="none" stroke="#5ca9e7" strokeWidth="14" opacity=".16" filter="url(#mavrionMshadow)" strokeLinecap="square" strokeLinejoin="miter"/>
+                  <path d="M174 267V93L260 218L346 93V267" fill="none" stroke="url(#mavrionMmetal)" strokeWidth="10" strokeLinecap="square" strokeLinejoin="miter"/>
+                  <path d="M181 100V257M339 100V257" fill="none" stroke="#f5f9ff" strokeWidth="2" opacity=".6"/>
+                  <circle cx="260" cy="218" r="4" fill="#9fd7ff"/>
+                </svg>
                 <div className="original-mavrion-signature">
                   <strong>MAVRION</strong>
                   <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
                 </div>
-              </div>
+              </div>         </div>
             </section>
 
             <section className="classic-intro section-wrap">
