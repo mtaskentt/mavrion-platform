@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 
 type Language = 'en' | 'tr'
 type Category = 'bodywork' | 'paint' | 'design' | 'mechanical' | 'interior'
@@ -90,7 +90,7 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
     URL.revokeObjectURL(url)
   }
 
-  async function handleImport(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImport(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (!file) return
