@@ -113,10 +113,21 @@ function App() {
                 <p className="parent-brand">{t.network}</p>
               </div>
               <div className="classic-hero-art" aria-hidden="true">
-                <div className="classic-orbit classic-orbit-one" />
-                <div className="classic-orbit classic-orbit-two" />
-                <div className="classic-monogram">M</div>
-                <span>HERITAGE · DESIGN · ARCHIVE</span>
+                <svg className="classic-monogram-mark" viewBox="0 0 200 150" role="img" focusable="false">
+                  <defs>
+                    <linearGradient id="classicSilver" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#f2f6fc" />
+                      <stop offset="52%" stopColor="#b8c9dd" />
+                      <stop offset="100%" stopColor="#7fa9d8" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M28 126V25L100 103L172 25V126" fill="none" stroke="url(#classicSilver)" strokeWidth="7" strokeLinecap="square" strokeLinejoin="round" />
+                  <path d="M28 25H48M152 25H172" fill="none" stroke="#8bb9f1" strokeWidth="2" strokeLinecap="round" opacity=".85" />
+                </svg>
+                <div className="classic-ecosystem-label">
+                  <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
+                  <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
+                </div>
               </div>
             </section>
 
