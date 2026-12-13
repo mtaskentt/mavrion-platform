@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
@@ -59,13 +59,28 @@ function CarMark() {
   )
 }
 
+function getTabFromHash(): Tab {
+  const section = window.location.hash.slice(1)
+  return section === 'studio' || section === 'testnet' ? section : 'overview'
+}
+
 function App() {
   const [language, setLanguage] = useState<Language>('en')
-  const [tab, setTab] = useState<Tab>('overview')
+  const [tab, setTab] = useState<Tab>(getTabFromHash)
   const t = words[language]
+
+  useEffect(() => {
+    const syncTabFromUrl = () => setTab(getTabFromHash())
+    window.addEventListener('hashchange', syncTabFromUrl)
+    return () => window.removeEventListener('hashchange', syncTabFromUrl)
+  }, [])
 
   const selectTab = (next: Tab) => {
     setTab(next)
+    const nextHash = next === 'overview' ? '#top' : `#${next}`
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`)
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
