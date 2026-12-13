@@ -7,7 +7,7 @@ const copy = {
   en: {
     eyebrow:'MAVRION CLASSIC STUDIO', title:'Build your collection universe.', intro:'Create a vehicle passport draft, then connect a digital collectible concept to that vehicle. Both stay on this device.',
     vehicle:'Create vehicle passport', collectible:'Create digital collectible', make:'Make / marque', model:'Model', year:'Model year', region:'Country / broad region', description:'Description and known history',
-    alias:'Creator / collector alias', titleField:'Collectible title', linkedVehicle:'Link to a vehicle (optional)', noVehicle:'No linked vehicle', vehicleHint:'e.g. Mercedes-Benz', modelHint:'e.g. 280 SL', regionHint:'e.g. Türkiye',
+    alias:'Creator / collector alias', titleField:'Artwork title', collectionName:'Collection name', category:'Collection theme', editionSize:'Planned edition size', artwork:'Original artwork file (PNG, JPG or WebP)', artworkHint:'Choose artwork you created or are licensed to use (max 450 KB).', rightsConfirm:'I created this artwork or have permission to use and publish it.', artworkRequired:'Add an original artwork file and confirm its usage rights.', artworkTooLarge:'Artwork must be PNG, JPG or WebP and no larger than 450 KB.', collectionHint:'e.g. Heritage Machines — Series 01', linkedVehicle:'Link to a vehicle (optional)', noVehicle:'No linked vehicle', vehicleHint:'e.g. Mercedes-Benz', modelHint:'e.g. 280 SL', regionHint:'e.g. Türkiye',
     descriptionHint:'Write only information you are entitled to share. Separate documented facts from personal statements.', aliasHint:'Display alias only', collectibleHint:'Name this digital artwork or collectible concept', collectibleDescription:'Concept description', collectibleDescriptionHint:'Describe the idea. Do not use artwork without the necessary rights.',
     createVehicle:'Save vehicle draft', createCollectible:'Save collectible draft', saved:'Saved locally on this device.', records:'Your local ecosystem drafts', empty:'No local drafts yet. Start by creating a vehicle passport.',
     vehicleTag:'VEHICLE PASSPORT', collectibleTag:'DIGITAL COLLECTIBLE', status:'LOCAL DRAFT · NOT VERIFIED', delete:'Delete', export:'Export backup (JSON)', import:'Import backup', importError:'Backup could not be imported. Check that it is a valid MAVRION CLASSIC backup.', imported:'Backup imported. Existing drafts were kept; duplicate records were skipped.', linkedDelete:'This vehicle has linked records. Delete its evidence and collectibles first.',
@@ -18,7 +18,7 @@ const copy = {
   tr: {
     eyebrow:'MAVRION CLASSIC STÜDYO', title:'Koleksiyon evrenini oluştur.', intro:'Bir araç pasaportu taslağı oluştur, ardından o araca dijital koleksiyon konsepti bağla. İkisi de bu cihazda kalır.',
     vehicle:'Araç pasaportu oluştur', collectible:'Dijital koleksiyon oluştur', make:'Marka', model:'Model', year:'Model yılı', region:'Ülke / genel bölge', description:'Açıklama ve bilinen geçmiş',
-    alias:'Üretici / koleksiyoner takma adı', titleField:'Koleksiyon adı', linkedVehicle:'Bir araca bağla (isteğe bağlı)', noVehicle:'Bağlantılı araç yok', vehicleHint:'Örn. Mercedes-Benz', modelHint:'Örn. 280 SL', regionHint:'Örn. Türkiye',
+    alias:'Üretici / koleksiyoner takma adı', titleField:'Eser adı', collectionName:'Koleksiyon adı', category:'Koleksiyon teması', editionSize:'Planlanan edisyon adedi', artwork:'Özgün eser dosyası (PNG, JPG veya WebP)', artworkHint:'Kendi oluşturduğun veya kullanma lisansına sahip olduğun eseri seç (en fazla 450 KB).', rightsConfirm:'Bu eseri ben oluşturdum veya kullanma ve yayımlama iznine sahibim.', artworkRequired:'Özgün eser dosyası ekle ve kullanım hakkını onayla.', artworkTooLarge:'Eser PNG, JPG veya WebP olmalı ve 450 KB boyutunu aşmamalı.', collectionHint:'Örn. Heritage Machines — Seri 01', linkedVehicle:'Bir araca bağla (isteğe bağlı)', noVehicle:'Bağlantılı araç yok', vehicleHint:'Örn. Mercedes-Benz', modelHint:'Örn. 280 SL', regionHint:'Örn. Türkiye',
     descriptionHint:'Yalnızca paylaşma hakkın olan bilgileri yaz. Belgeli gerçekleri kişisel beyanlardan ayır.', aliasHint:'Yalnızca görünen takma ad', collectibleHint:'Dijital eser veya koleksiyon konseptine ad ver', collectibleDescription:'Konsept açıklaması', collectibleDescriptionHint:'Fikri açıkla. Gerekli haklar olmadan eser kullanma.',
     createVehicle:'Araç taslağını kaydet', createCollectible:'Koleksiyon taslağını kaydet', saved:'Bu cihaza yerel olarak kaydedildi.', records:'Yerel ekosistem taslakların', empty:'Henüz yerel taslak yok. Bir araç pasaportu oluşturarak başla.',
     vehicleTag:'ARAÇ PASAPORTU', collectibleTag:'DİJİTAL KOLEKSİYON', status:'YEREL TASLAK · DOĞRULANMADI', delete:'Sil', export:'Yedek dışa aktar (JSON)', import:'Yedeği içe aktar', importError:'Yedek içe aktarılamadı. Geçerli bir MAVRION CLASSIC yedeği olduğundan emin ol.', imported:'Yedek içe aktarıldı. Mevcut taslaklar korundu; yinelenen kayıtlar atlandı.', linkedDelete:'Bu araca bağlı kayıtlar var. Önce kanıt ve koleksiyon kayıtlarını sil.',
@@ -38,7 +38,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
       if (typeof r.id !== 'string' || typeof r.createdAt !== 'string' || r.status !== 'local_draft_not_verified') return false
       if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && typeof r.model === 'string' && typeof r.year === 'number' && Number.isInteger(r.year) && typeof r.region === 'string' && typeof r.description === 'string' && r.evidenceStatus === 'not_submitted'
       if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && typeof r.description === 'string' && r.verificationStatus === 'submitted_not_verified'
-      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
+      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
       return false
     })
     const vehicleIds = new Set(valid.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
@@ -52,7 +52,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
   const [drafts,setDrafts] = useState<LocalEcosystemDraft[]>(loadDrafts)
   const [make,setMake] = useState(''); const [model,setModel] = useState(''); const [year,setYear] = useState('1967'); const [region,setRegion] = useState(''); const [vehicleDescription,setVehicleDescription] = useState('')
   const [evidenceVehicleId,setEvidenceVehicleId] = useState(''); const [evidenceKind,setEvidenceKind] = useState<LocalEvidenceKind>('invoice_reference'); const [evidenceSource,setEvidenceSource] = useState(''); const [evidenceDescription,setEvidenceDescription] = useState('')
-  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
+  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [collectionName,setCollectionName] = useState(''); const [category,setCategory] = useState<NonNullable<LocalCollectibleDraft['category']>>('heritage_vehicle'); const [editionSize,setEditionSize] = useState('1'); const [artworkDataUrl,setArtworkDataUrl] = useState(''); const [artworkFileName,setArtworkFileName] = useState(''); const [rightsConfirmed,setRightsConfirmed] = useState(false); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEY,JSON.stringify(drafts)) } catch { /* JSON export remains available. */ } },[drafts])
   const vehicles = drafts.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport')
   function addVehicle(event: FormEvent<HTMLFormElement>) {
@@ -61,10 +61,27 @@ export function EcosystemStudio({ language }: { language: Language }) {
     const record: LocalVehiclePassportDraft={id:createId(),recordType:'vehicle_passport',make:make.trim(),model:model.trim(),year:numericYear,region:region.trim(),description:vehicleDescription.trim(),createdAt:new Date().toISOString(),status:'local_draft_not_verified',evidenceStatus:'not_submitted'}
     setDrafts(current=>[record,...current]); setMake('');setModel('');setRegion('');setVehicleDescription('');setNotice(t.saved)
   }
+  function handleArtworkChange(event: FormEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 450 * 1024) { setNotice(t.artworkTooLarge); return }
+    const reader = new FileReader()
+    reader.onload = () => {
+      const result = String(reader.result || '')
+      if (!/^data:image\/(png|jpeg|webp);base64,/.test(result) || result.length > 650000) { setNotice(t.artworkTooLarge); return }
+      setArtworkDataUrl(result); setArtworkFileName(file.name); setNotice('')
+    }
+    reader.onerror = () => setNotice(t.artworkTooLarge)
+    reader.readAsDataURL(file)
+  }
   function addCollectible(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
-    setDrafts(current=>[record,...current]);setCollectibleTitle('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setNotice(t.saved)
+    if (!artworkDataUrl || !rightsConfirmed) { setNotice(t.artworkRequired); return }
+    const parsedEdition = Number(editionSize)
+    if (!Number.isInteger(parsedEdition) || parsedEdition < 1 || parsedEdition > 10000) { setNotice(t.artworkRequired); return }
+    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),collectionName:collectionName.trim(),category,editionSize:parsedEdition,artworkDataUrl,artworkFileName,rightsConfirmed:true,rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
+    setDrafts(current=>[record,...current]);setCollectibleTitle('');setCollectionName('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setArtworkDataUrl('');setArtworkFileName('');setRightsConfirmed(false);setEditionSize('1');setNotice(t.saved)
   }
   function addEvidence(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -94,7 +111,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
           if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
           if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
           if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && r.sourceLabel.length <= 100 && typeof r.description === 'string' && r.description.length <= 800 && r.verificationStatus === 'submitted_not_verified'
-          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
+          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
           return false
         })
         if (valid.length !== data.records.length) throw new Error('Invalid records')
@@ -139,11 +156,19 @@ export function EcosystemStudio({ language }: { language: Language }) {
         <button className="button button-primary" type="submit">{t.createVehicle}</button>
       </form>
       <form className="ecosystem-form" onSubmit={addCollectible}><h3>{t.collectible}</h3>
+        <label className="ecosystem-full">{t.collectionName}<input required maxLength={80} value={collectionName} onChange={e=>setCollectionName(e.target.value)} placeholder={t.collectionHint}/></label>
         <label>{t.titleField}<input required maxLength={80} value={collectibleTitle} onChange={e=>setCollectibleTitle(e.target.value)} placeholder={t.collectibleHint}/></label>
         <label>{t.alias}<input required maxLength={40} value={creatorAlias} onChange={e=>setCreatorAlias(e.target.value)} placeholder={t.aliasHint}/></label>
+        <label>{t.category}<select value={category} onChange={e=>setCategory(e.target.value as NonNullable<LocalCollectibleDraft['category']>)}>
+          <option value="heritage_vehicle">{language==='tr'?'Klasik otomobil':'Heritage vehicle'}</option><option value="automotive_detail">{language==='tr'?'Otomotiv detayları':'Automotive details'}</option><option value="restoration_story">{language==='tr'?'Restorasyon hikâyesi':'Restoration story'}</option><option value="design_study">{language==='tr'?'Tasarım çalışması':'Design study'}</option><option value="archive_poster">{language==='tr'?'Arşiv posteri':'Archive poster'}</option><option value="original_art">{language==='tr'?'Özgün dijital sanat':'Original digital art'}</option>
+        </select></label>
+        <label>{t.editionSize}<input required type="number" min="1" max="10000" step="1" value={editionSize} onChange={e=>setEditionSize(e.target.value)}/></label>
         <label className="ecosystem-full">{t.linkedVehicle}<select value={linkedVehicleId} onChange={e=>setLinkedVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
+        <label className="ecosystem-full">{t.artwork}<input required type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArtworkChange}/><small className="artwork-help">{t.artworkHint}</small></label>
+        {artworkDataUrl&&<div className="ecosystem-full artwork-preview-wrap"><img className="ecosystem-artwork-preview" src={artworkDataUrl} alt={collectibleTitle||collectionName}/><span>{artworkFileName}</span></div>}
         <label className="ecosystem-full">{t.collectibleDescription}<textarea required rows={3} maxLength={1200} value={collectibleDescription} onChange={e=>setCollectibleDescription(e.target.value)} placeholder={t.collectibleDescriptionHint}/></label>
-        <button className="button button-primary" type="submit">{t.createCollectible}</button>
+        <label className="ecosystem-full artwork-rights"><input required type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/><span>{t.rightsConfirm}</span></label>
+        <button className="button button-primary" type="submit" disabled={!artworkDataUrl||!rightsConfirmed}>{t.createCollectible}</button>
       </form>
       <form className="ecosystem-form" onSubmit={addEvidence}>
         <h3>{t.evidence}</h3>
@@ -165,8 +190,10 @@ export function EcosystemStudio({ language }: { language: Language }) {
     <section className="ecosystem-records" aria-labelledby="ecosystem-records-title"><div className="ecosystem-records-heading"><div><p className="eyebrow">{t.records}</p><h3 id="ecosystem-records-title">{drafts.length}</h3></div><div className="ecosystem-backup-actions"><button type="button" className="ecosystem-export" onClick={exportBackup} disabled={!drafts.length}>{t.export}</button><label className="ecosystem-export ecosystem-import">{t.import}<input type="file" accept="application/json,.json" onChange={importBackup}/></label></div></div>
       {!drafts.length?<p className="empty-state">{t.empty}</p>:<div className="ecosystem-record-list">{drafts.map(record=><article className="ecosystem-record" key={record.id}>
         <div className="ecosystem-record-top"><span>{record.recordType==='vehicle_passport'?t.vehicleTag:record.recordType==='digital_collectible'?t.collectibleTag:t.evidenceTag}</span><small>{record.recordType==='evidence_reference'?t.evidencePending:t.status}</small></div>
-        <h4>{record.recordType==='vehicle_passport'?record.year+' '+record.make+' '+record.model:record.recordType==='digital_collectible'?record.title:record.sourceLabel}</h4><p>{record.description}</p>
-        {record.recordType==='digital_collectible'&&<div className="ecosystem-record-meta"><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{t.rights}</span><span>{t.chain}</span><span>{t.sale}</span></div>}
+        <h4>{record.recordType==='vehicle_passport'?record.year+' '+record.make+' '+record.model:record.recordType==='digital_collectible'?record.title:record.sourceLabel}</h4>
+        {record.recordType==='digital_collectible'&&record.artworkDataUrl&&<img className="ecosystem-artwork-preview ecosystem-record-artwork" src={record.artworkDataUrl} alt={record.title}/>}
+        <p>{record.description}</p>
+        {record.recordType==='digital_collectible'&&<div className="ecosystem-record-meta"><span>{t.collectionName}: {record.collectionName||record.title}</span><span>{t.alias}: {record.creatorAlias}</span><span>{t.editionSize}: {record.editionSize||'—'}</span><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{t.rights}</span><span>{t.chain}</span><span>{t.sale}</span></div>}
         {record.recordType==='vehicle_passport'&&<div className="ecosystem-record-meta"><span>{record.region||'—'}</span><span>{t.noEvidence}</span></div>}
         {record.recordType==='evidence_reference'&&<div className="ecosystem-record-meta"><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{record.kind}</span><span>{record.verificationStatus}</span></div>}
         <button type="button" onClick={()=>deleteRecord(record)}>{t.delete}</button>
