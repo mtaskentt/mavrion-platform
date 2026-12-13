@@ -3,6 +3,7 @@ import { TronWeb } from 'tronweb'
 import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
 import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
 import { mavrionClassicAbi, mavrionClassicBytecode, mavrionClassicDeployedBytecode } from '../chain/mavrionClassicArtifact'
+import type { LocalCollectibleDraft } from '../types/domain'
 
 type Language = 'en' | 'tr'
 type WalletAdapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
@@ -138,7 +139,7 @@ async function validateMetadata(uri: string) {
   }
 }
 
-export function TestnetMintPanel({ language }: { language: Language }) {
+export function TestnetMintPanel({ language, collectible }: { language: Language; collectible: LocalCollectibleDraft }) {
   const t = copy[language]
   const trust = useMemo(() => new TrustAdapter(), [])
   const tronLink = useMemo(() => new TronLinkAdapter(), [])
@@ -148,8 +149,8 @@ export function TestnetMintPanel({ language }: { language: Language }) {
     try { return window.localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' }
   })
   const [metadataUri, setMetadataUri] = useState('')
-  const [metadataName, setMetadataName] = useState(() => { try { const item = JSON.parse(window.localStorage.getItem('mavrion-classic-pending-mint') || 'null'); return typeof item?.title === 'string' ? item.title : '' } catch { return '' } })
-  const [metadataDescription, setMetadataDescription] = useState(() => { try { const item = JSON.parse(window.localStorage.getItem('mavrion-classic-pending-mint') || 'null'); return typeof item?.description === 'string' ? item.description : '' } catch { return '' } })
+  const [metadataName, setMetadataName] = useState(collectible.title)
+  const [metadataDescription, setMetadataDescription] = useState(collectible.description)
   const [imageUri, setImageUri] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -304,6 +305,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
         {adapter && <button type="button" onClick={disconnectWallet} disabled={busy}>{t.disconnect}</button>}
       </div>
 
+      {collectible.artworkDataUrl && <div className="studio-mint-selected-work"><img src={collectible.artworkDataUrl} alt={collectible.title}/><div><strong>{collectible.title}</strong><p>{collectible.collectionName || 'MAVRION CLASSIC'}</p><small>{language === 'tr' ? 'Stüdyo eserinden doğrudan aktarıldı' : 'Loaded directly from your Studio artwork'}</small></div></div>}
       {walletAddress && <p className="testnet-wallet-address"><strong>{t.connected}:</strong> {walletAddress}</p>}
       <p className="testnet-note"><a href="https://shasta.tronex.io/join/getJoinPage" target="_blank" rel="noreferrer">{t.faucet}</a> · {t.faucetNote}</p>
       <p className="testnet-note">{t.trustBrowser}</p>
