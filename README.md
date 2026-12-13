@@ -49,6 +49,8 @@ These layers must not be confused. An NFT image or vehicle passport does **not**
 - Mobile-first collection gallery and creator submission flow.
 - Vehicle passport prototype using sample/demo data clearly marked as such.
 - Evidence, verification and provenance data model.
+- Local vehicle-condition draft capture with browser persistence and JSON backup/restore.
+- Private collector-profile draft with locally stored interests; no public directory or account sync.
 - Security and privacy design.
 
 ### Phase 2 — First usable product
@@ -77,6 +79,6 @@ This list is a starting point, not a complete competitor audit. Product claims a
 
 ## Current status
 
-**Stage: Research / product definition.** No production marketplace, verified vehicle passport service, NFT collection, RWA offering or mainnet deployment is being represented as live.
+**Stage: Research / product definition with a local prototype.** The prototype includes demo vehicle-passport content, a local discovery garage, private collector-profile draft and locally stored vehicle-condition drafts with JSON backup/restore. These are device-local prototype features, not a production marketplace or public collector network. No verified vehicle passport service, NFT collection, RWA offering or mainnet deployment is being represented as live.
 
 The first deliverable is a researched product specification and mobile-first prototype plan — not a token launch.
