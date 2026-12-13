@@ -301,3 +301,15 @@ button{font:inherit}
     flex:none;
   }
 }
+
+
+/* Original artwork collection creator */
+.artwork-help{display:block;color:#8292a7;font-size:9px;line-height:1.5}
+.artwork-preview-wrap{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.16)}
+.ecosystem-artwork-preview{display:block;width:100%;max-width:190px;aspect-ratio:1/1;object-fit:cover;border-radius:7px;border:1px solid var(--line);background:#0a121f}
+.artwork-preview-wrap>span{min-width:0;overflow-wrap:anywhere;color:#9ba8b9;font-size:9px}
+.artwork-rights{display:flex!important;grid-template-columns:18px 1fr;align-items:start;gap:9px!important;padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.018);line-height:1.6}
+.artwork-rights input{width:16px!important;height:16px;margin:1px 0 0;accent-color:#91b9ed}
+.artwork-rights span{font-size:10px;color:#bdcad9}
+.ecosystem-record-artwork{max-width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;margin:12px 0;background:#070d16}
+@media(max-width:520px){.artwork-preview-wrap{align-items:flex-start}.ecosystem-artwork-preview{max-width:116px;flex:none}}
