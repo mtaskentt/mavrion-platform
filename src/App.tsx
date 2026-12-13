@@ -5,6 +5,7 @@ import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
 import { CollectorProfileDraft } from './components/CollectorProfileDraft'
 import { EcosystemStudio } from './components/EcosystemStudio'
+import { TestnetMintPanel } from './components/TestnetMintPanel'
 
 type Language = 'en' | 'tr'
 
@@ -93,6 +94,7 @@ const copy = {
     navCollectibles: 'Collectibles',
     navCollectors: 'Collectors',
     navStudio: 'Studio',
+    navTestnet: 'Testnet mint',
     navTrust: 'Our principles',
     languageLabel: 'Change language',
   },
@@ -180,6 +182,7 @@ const copy = {
     navCollectibles: 'Koleksiyonlar',
     navCollectors: 'Koleksiyonerler',
     navStudio: 'Stüdyo',
+    navTestnet: 'Test ağı mint',
     navTrust: 'İlkelerimiz',
     languageLabel: 'Dili değiştir',
   },
@@ -223,6 +226,7 @@ function App() {
           <a href="#collectibles">{t.navCollectibles}</a>
           <a href="#collectors">{t.navCollectors}</a>
           <a href="#studio">{t.navStudio}</a>
+          <a href="#nft-testnet">{t.navTestnet}</a>
           <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -375,6 +379,7 @@ function App() {
         <DiscoveryGarage language={language} />
         <CollectorProfileDraft language={language} />
         <EcosystemStudio language={language} />
+        <TestnetMintPanel language={language} />
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
