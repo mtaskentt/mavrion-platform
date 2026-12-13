@@ -80,6 +80,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
     if (!file) return
+    if (file.size > 2_000_000) { setNotice(t.importError); return }
     const reader = new FileReader()
     reader.onload = () => {
       try {
@@ -90,19 +91,25 @@ export function EcosystemStudio({ language }: { language: Language }) {
         const valid = data.records.filter((item): item is LocalEcosystemDraft => {
           if (!item || typeof item !== 'object') return false
           const r = item as Record<string, unknown>
-          if (typeof r.id !== 'string' || typeof r.createdAt !== 'string' || r.status !== 'local_draft_not_verified') return false
-          if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && typeof r.model === 'string' && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && typeof r.description === 'string' && r.evidenceStatus === 'not_submitted'
-          if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && typeof r.description === 'string' && r.verificationStatus === 'submitted_not_verified'
-          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
+          if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
+          if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
+          if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && r.sourceLabel.length <= 100 && typeof r.description === 'string' && r.description.length <= 800 && r.verificationStatus === 'submitted_not_verified'
+          if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
           return false
         })
         if (valid.length !== data.records.length) throw new Error('Invalid records')
+        const incomingIds = new Set<string>()
+        for (const item of valid) {
+          if (incomingIds.has(item.id)) throw new Error('Duplicate record ID')
+          incomingIds.add(item.id)
+        }
         const availableVehicleIds = new Set([...drafts, ...valid].filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
         const hasBrokenLink = valid.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
         if (hasBrokenLink) throw new Error('Broken vehicle reference')
         setDrafts(current => {
           const known = new Set(current.map(item => item.id))
-          return [...current, ...valid.filter(item => !known.has(item.id))]
+          if (valid.some(item => known.has(item.id))) throw new Error('Record already exists')
+          return [...current, ...valid]
         })
         setNotice(t.imported)
       } catch {
