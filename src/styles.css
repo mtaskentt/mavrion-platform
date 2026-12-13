@@ -1453,3 +1453,14 @@ body{
 .nft-pool-panel label{display:grid;gap:7px;color:#aebdd0;font-size:11px}
 .nft-pool-panel input{width:100%;min-width:0;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
 @media(max-width:760px){.nft-pool-page{padding-top:12px}}
+
+/* App-wide profile entry and first profile screen */
+.profile-header-button{flex:none;padding:9px 13px;border:1px solid rgba(133,177,222,.35);border-radius:7px;background:rgba(30,62,94,.22);color:#dcecff;font:600 11px Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+.profile-header-button:hover,.profile-header-button.is-active{border-color:#8bb9f1;background:rgba(72,125,181,.2)}
+.mavrion-profile-page{width:min(1040px,100%);margin:0 auto;padding:20px 0 70px}
+.mavrion-profile-heading{max-width:760px;margin:10px 0 24px}
+.mavrion-profile-heading h1{font:600 clamp(32px,5vw,52px)/1.08 Manrope,sans-serif;letter-spacing:-.04em;margin:14px 0}
+.mavrion-profile-heading>p:not(.eyebrow),.mavrion-profile-note{color:#aab6c6;font-size:13px;line-height:1.8}
+.mavrion-profile-wallet{display:grid;gap:10px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#0b1420;margin:20px 0}
+.mavrion-profile-note{padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.profile-header-button{padding:8px 9px;font-size:10px}.mavrion-profile-page{padding-top:12px}.topbar{gap:8px}}
