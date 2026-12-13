@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { demoCollections, demoVehicle } from './data/demo'
 
 type Language = 'en' | 'tr'
 
@@ -11,8 +12,8 @@ const copy = {
     passport: 'Explore a vehicle passport',
     featured: 'FEATURED VEHICLE',
     demo: 'DEMONSTRATION RECORD',
-    vehicle: '1967 Heritage Coupe',
-    vehicleText: 'A sample classic-vehicle profile created to demonstrate the MAVRION CLASSIC passport experience.',
+    vehicle: demoVehicle.title,
+    vehicleText: demoVehicle.description,
     passportTitle: 'A story worth preserving.',
     passportText: 'Explore a vehicle profile designed to bring its history, documents and expert reviews together. Every claim will show its evidence and verification status.',
     status: 'Verification status',
@@ -41,7 +42,7 @@ const copy = {
     passport: 'Araç pasaportunu incele',
     featured: 'ÖNE ÇIKAN ARAÇ',
     demo: 'ÖRNEK KAYIT',
-    vehicle: '1967 Heritage Coupe',
+    vehicle: demoVehicle.title,
     vehicleText: 'MAVRION CLASSIC araç pasaportu deneyimini göstermek için hazırlanmış örnek bir klasik araç profili.',
     passportTitle: 'Korunmaya değer bir hikâye.',
     passportText: 'Araç geçmişini, belgeleri ve uzman incelemelerini bir araya getiren profil yapısını keşfet. Her iddianın kanıtı ve doğrulama durumu ayrı gösterilecek.',
@@ -115,10 +116,10 @@ function App() {
             <div className="vehicle-visual">
               <div className="vehicle-glow" />
               <div className="vehicle-silhouette"><span /><i /><b /></div>
-              <span className="visual-year">1967</span>
+              <span className="visual-year">{demoVehicle.year}</span>
             </div>
             <div className="vehicle-info">
-              <p className="eyebrow">MAVRION VEHICLE PASSPORT · DEMO 001</p>
+              <p className="eyebrow">{demoVehicle.recordLabel}</p>
               <h2>{t.vehicle}</h2>
               <p>{t.vehicleText}</p>
               <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
@@ -132,18 +133,17 @@ function App() {
           <h2>{t.collectionTitle}</h2>
           <p className="section-intro">{t.collectionText}</p>
           <div className="collection-grid">
-            <article className="collection-tile tile-original">
-              <div className="tile-art"><span>MC</span><i>01</i></div>
-              <p className="eyebrow">{t.original}</p>
-              <h3>Designed to become heritage.</h3>
-              <p>{t.originalText}</p>
-            </article>
-            <article className="collection-tile tile-creator">
-              <div className="tile-art"><span>✳</span><i>02</i></div>
-              <p className="eyebrow">{t.creators}</p>
-              <h3>Independent vision. Shared passion.</h3>
-              <p>{t.creatorsText}</p>
-            </article>
+            {demoCollections.map((collection) => {
+              const isOriginal = collection.kind === 'mavrion_originals'
+              return (
+                <article className={'collection-tile ' + (isOriginal ? 'tile-original' : 'tile-creator')} key={collection.id}>
+                  <div className="tile-art"><span>{collection.artworkMark}</span><i>{collection.editionLabel}</i></div>
+                  <p className="eyebrow">{isOriginal ? t.original : t.creators}</p>
+                  <h3>{collection.title}</h3>
+                  <p>{t[collection.descriptionKey]}</p>
+                </article>
+              )
+            })}
           </div>
         </section>
 
