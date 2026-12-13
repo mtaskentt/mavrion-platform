@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
     "contracts:compile": "tronbox compile --all",
+    "contracts:artifact": "node scripts/export-trc721-artifact.mjs",
     "contracts:deploy:shasta": "tronbox migrate --network shasta"
   },
   "dependencies": {
