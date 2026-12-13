@@ -96,7 +96,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
   const [selectedArtworkId,setSelectedArtworkId] = useState<string | null>(null)
   const [make,setMake] = useState(''); const [model,setModel] = useState(''); const [year,setYear] = useState(''); const [region,setRegion] = useState(''); const [vehicleDescription,setVehicleDescription] = useState('')
   const [evidenceVehicleId,setEvidenceVehicleId] = useState(''); const [evidenceKind,setEvidenceKind] = useState<LocalEvidenceKind>('invoice_reference'); const [evidenceSource,setEvidenceSource] = useState(''); const [evidenceDescription,setEvidenceDescription] = useState('')
-  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [collectionName,setCollectionName] = useState(''); const [category,setCategory] = useState<NonNullable<LocalCollectibleDraft['category']>>('heritage_vehicle'); const [editionSize,setEditionSize] = useState('1'); const [artworkDataUrl,setArtworkDataUrl] = useState(''); const [artworkFileName,setArtworkFileName] = useState(''); const [rightsConfirmed,setRightsConfirmed] = useState(false); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
+  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [collectionName,setCollectionName] = useState(''); const [category,setCategory] = useState<NonNullable<LocalCollectibleDraft['category']>>('heritage_vehicle'); const [editionSize,setEditionSize] = useState(''); const [artworkDataUrl,setArtworkDataUrl] = useState(''); const [artworkFileName,setArtworkFileName] = useState(''); const [rightsConfirmed,setRightsConfirmed] = useState(false); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEY,JSON.stringify(drafts)) } catch { /* JSON export remains available. */ } },[drafts])
   const vehicles = drafts.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport')
   const collectionGroups = drafts.filter((item): item is LocalCollectibleDraft => item.recordType === 'digital_collectible').reduce((groups, item) => { const key = (item.collectionName || item.title).trim().toLocaleLowerCase(); const group = groups.get(key) || []; group.push(item); groups.set(key, group); return groups }, new Map<string, LocalCollectibleDraft[]>())
@@ -275,7 +275,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
       <form className="ecosystem-form" onSubmit={addVehicle}><h3>{t.vehicle}</h3>
         <label>{t.make}<input required maxLength={50} value={make} onChange={e=>setMake(e.target.value)} placeholder={t.vehicleHint}/></label>
         <label>{t.model}<input required maxLength={50} value={model} onChange={e=>setModel(e.target.value)} placeholder={t.modelHint}/></label>
-        <label>{t.year}<input required type="number" min="1886" max="2100" value={year} onChange={e=>setYear(e.target.value)}/></label>
+        <label>{t.year}<input required type="number" min="1886" max="2100" value={year} onChange={e=>setYear(e.target.value)} placeholder={language==='tr'?'Örn. 1967':'e.g. 1967'}/></label>
         <label>{t.region}<input maxLength={60} value={region} onChange={e=>setRegion(e.target.value)} placeholder={t.regionHint}/></label>
         <label className="ecosystem-full">{t.description}<textarea required rows={3} maxLength={1200} value={vehicleDescription} onChange={e=>setVehicleDescription(e.target.value)} placeholder={t.descriptionHint}/></label>
         <button className="button button-primary" type="submit">{t.createVehicle}</button>
@@ -287,7 +287,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
         <label>{t.category}<select value={category} onChange={e=>setCategory(e.target.value as NonNullable<LocalCollectibleDraft['category']>)}>
           <option value="heritage_vehicle">{language==='tr'?'Klasik otomobil':'Heritage vehicle'}</option><option value="automotive_detail">{language==='tr'?'Otomotiv detayları':'Automotive details'}</option><option value="restoration_story">{language==='tr'?'Restorasyon hikâyesi':'Restoration story'}</option><option value="design_study">{language==='tr'?'Tasarım çalışması':'Design study'}</option><option value="archive_poster">{language==='tr'?'Arşiv posteri':'Archive poster'}</option><option value="original_art">{language==='tr'?'Özgün dijital sanat':'Original digital art'}</option>
         </select></label>
-        <label>{t.editionSize}<input required type="number" min="1" max="10000" step="1" value={editionSize} onChange={e=>setEditionSize(e.target.value)}/></label>
+        <label>{t.editionSize}<input required type="number" min="1" max="10000" step="1" value={editionSize} onChange={e=>setEditionSize(e.target.value)} placeholder={language==='tr'?'Örn. 10':'e.g. 10'}/></label>
         <label className="ecosystem-full">{t.linkedVehicle}<select value={linkedVehicleId} onChange={e=>setLinkedVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
         <label className="ecosystem-full">{t.artwork}<input required type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArtworkChange}/><small className="artwork-help">{t.artworkHint}</small></label>
         {artworkDataUrl&&<div className="ecosystem-full artwork-preview-wrap"><img className="ecosystem-artwork-preview" src={artworkDataUrl} alt={collectibleTitle||collectionName}/><span>{artworkFileName}</span></div>}
@@ -307,7 +307,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
           <option value="other_reference">{language==='tr'?'Diğer':'Other'}</option>
         </select></label>
         <label>{t.evidenceSource}<input required maxLength={100} value={evidenceSource} onChange={e=>setEvidenceSource(e.target.value)} placeholder={language==='tr'?'Örn. fatura ref. 2026-014':'e.g. invoice ref. 2026-014'}/></label>
-        <label className="ecosystem-full">{t.evidenceDescription}<textarea required rows={3} maxLength={800} value={evidenceDescription} onChange={e=>setEvidenceDescription(e.target.value)}/></label>
+        <label className="ecosystem-full">{t.evidenceDescription}<textarea required rows={3} maxLength={800} value={evidenceDescription} onChange={e=>setEvidenceDescription(e.target.value)} placeholder={language==='tr'?'Örn. aracın bakım geçmişini gösteren servis kaydı.':'e.g. A service record documenting the vehicle maintenance history.'}/></label>
         <button className="button button-primary" type="submit" disabled={!vehicles.length}>{t.createEvidence}</button>
       </form>
     </div>
