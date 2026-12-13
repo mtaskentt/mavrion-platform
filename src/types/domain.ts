@@ -48,6 +48,10 @@ export interface DigitalCollection {
   creator: string;
   rightsStatus: CollectionRightsStatus;
   availability: 'concept_only';
+  artworkStatus: 'planned' | 'not_created';
+  editionPolicy: 'not_defined';
+  blockchainStatus: 'not_minted';
+  saleStatus: 'not_for_sale';
 }
 
 
