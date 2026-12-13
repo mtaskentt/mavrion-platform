@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
+import { DiscoveryGarage } from './components/DiscoveryGarage'
 
 type Language = 'en' | 'tr'
 
@@ -302,6 +303,8 @@ function App() {
             })}
           </div>
         </section>
+
+        <DiscoveryGarage />
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
