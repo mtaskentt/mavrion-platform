@@ -46,6 +46,11 @@ const copy = {
     network: 'Part of MAVRION NETWORK',
     footer: 'An evolving product concept. Demonstration content only — no live vehicle ownership, NFT sale or investment offer.',
     menu: 'Menu',
+    homeLabel: 'MAVRION NETWORK home',
+    navPassport: 'Vehicle passport',
+    navCollectibles: 'Collectibles',
+    navTrust: 'Our principles',
+    languageLabel: 'Change language',
   },
   tr: {
     eyebrow: 'MAVRION NETWORK DENEYİMİ',
@@ -88,6 +93,11 @@ const copy = {
     network: 'MAVRION NETWORK çatısı altında',
     footer: 'Geliştirme aşamasındaki ürün konsepti. Yalnızca örnek içerik — gerçek araç sahipliği, NFT satışı veya yatırım teklifi değildir.',
     menu: 'Menü',
+    homeLabel: 'MAVRION NETWORK ana sayfa',
+    navPassport: 'Araç pasaportu',
+    navCollectibles: 'Koleksiyonlar',
+    navTrust: 'İlkelerimiz',
+    languageLabel: 'Dili değiştir',
   },
  } satisfies Record<Language, Record<string, string>>
 
@@ -114,16 +124,16 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="MAVRION NETWORK home">
+        <a className="brand" href="#top" aria-label={t.homeLabel}>
           <span className="brand-mark">M</span>
           <span className="brand-copy"><strong>MAVRION</strong><small>NETWORK</small></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#passport">Vehicle passport</a>
-          <a href="#collectibles">Collectibles</a>
-          <a href="#trust">Our principles</a>
+          <a href="#passport">{t.navPassport}</a>
+          <a href="#collectibles">{t.navCollectibles}</a>
+          <a href="#trust">{t.navTrust}</a>
         </nav>
-        <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label="Change language">
+        <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
         </button>
       </header>
