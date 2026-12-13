@@ -108,6 +108,13 @@ export interface LocalCollectibleDraft {
   creatorAlias: string;
   linkedVehicleId: string;
   description: string;
+  // Optional fields keep earlier concept-only drafts backward compatible.
+  collectionName?: string;
+  category?: 'heritage_vehicle' | 'automotive_detail' | 'restoration_story' | 'design_study' | 'archive_poster' | 'original_art';
+  editionSize?: number;
+  artworkDataUrl?: string;
+  artworkFileName?: string;
+  rightsConfirmed?: boolean;
   rightsStatus: 'not_reviewed';
   blockchainStatus: 'not_minted';
   saleStatus: 'not_for_sale';
