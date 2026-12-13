@@ -1442,3 +1442,14 @@ body{
 .studio-mint-selected-work p{margin:5px 0;color:#b5c5d8;font-size:11px}
 .studio-mint-selected-work small{color:#8ea8c4;font-size:10px}
 @media(max-width:420px){.studio-mint-selected-work img{width:68px;height:68px}}
+
+
+/* Wallet-scoped NFT inventory */
+.nft-pool-page{width:min(1040px,100%);margin:0 auto;padding:24px 0 70px}
+.nft-pool-heading{max-width:780px;margin:10px 0 24px}
+.nft-pool-heading h1{font:600 clamp(32px,5vw,52px)/1.08 Manrope,sans-serif;letter-spacing:-.04em;margin:14px 0}
+.nft-pool-heading>p:not(.eyebrow){max-width:700px;color:#aab6c6;font-size:14px;line-height:1.8}
+.nft-pool-panel{display:grid;gap:13px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#0b1420;margin:20px 0 32px}
+.nft-pool-panel label{display:grid;gap:7px;color:#aebdd0;font-size:11px}
+.nft-pool-panel input{width:100%;min-width:0;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
+@media(max-width:760px){.nft-pool-page{padding-top:12px}}

@@ -1,111 +1,124 @@
 import { useMemo, useState } from 'react'
 import { TronWeb } from 'tronweb'
-import { TrustAdapter, TronLinkAdapter } from '@tronweb3/tronwallet-adapters'
+import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
+import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
 
-type Language = 'en' | 'tr'
+type Language = 'tr' | 'en'
 type Adapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
-type OwnedNft = { tokenId: string; name: string; description: string; image: string; uri: string; saved: boolean }
+type NFTItem = { id: string; uri: string; name: string; description: string; image: string }
 const NODE = 'https://api.shasta.trongrid.io'
 const EXPLORER = 'https://shasta.tronscan.org'
 const ABI = [
   { constant: true, inputs: [], name: 'nextTokenId', outputs: [{ name: '', type: 'uint256' }], type: 'function' },
   { constant: true, inputs: [{ name: 'tokenId', type: 'uint256' }], name: 'ownerOf', outputs: [{ name: '', type: 'address' }], type: 'function' },
   { constant: true, inputs: [{ name: 'tokenId', type: 'uint256' }], name: 'tokenURI', outputs: [{ name: '', type: 'string' }], type: 'function' },
-  { inputs: [{ name: 'from', type: 'address' }, { name: 'to', type: 'address' }, { name: 'tokenId', type: 'uint256' }], name: 'safeTransferFrom', outputs: [], stateMutability: 'nonpayable', type: 'function' },
+  { constant: false, inputs: [{ name: 'from', type: 'address' }, { name: 'to', type: 'address' }, { name: 'tokenId', type: 'uint256' }], name: 'safeTransferFrom', outputs: [], type: 'function' },
 ]
 const words = {
-  tr: { eyebrow: 'KİŞİSEL NFT ENVANTERİ', title: 'NFT Havuzum', intro: 'Bağladığın cüzdanın Shasta test ağındaki MAVRION CLASSIC NFT’lerini görüntüle. NFT’lerin gerçek sahibi cüzdanındır; MAVRION varlıklarını saklamaz.', connect: 'Trust Wallet bağla', tronlink: 'TronLink bağla', disconnect: 'Bağlantıyı kes', wallet: 'Bağlı cüzdan', contract: 'NFT koleksiyon sözleşmesi', scan: 'Cüzdanımdaki NFT’leri getir', empty: 'Bu cüzdanda doğrulanmış NFT bulunamadı.', saved: 'Koleksiyonuma ekle', unsave: 'Koleksiyonumdan çıkar', transfer: 'Cüzdana gönder', recipient: 'Alıcı TRON adresi', send: 'Transferi imzala', cancel: 'İptal', refresh: 'Yenile', loading: 'Blockchain kayıtları okunuyor…', warning: 'Yalnızca Shasta test ağı. Bu görünüm yalnızca kayıtlı koleksiyon sözleşmesindeki NFT’leri tarar. Test TRX gerçek para değildir.', savedTitle: 'Koleksiyonuma eklediklerim', noSaved: 'Henüz kişisel koleksiyonuna eser eklemedin.', details: 'Token ayrıntıları', success: 'İşlem blockchain üzerinde doğrulandı.', noWallet: 'Önce cüzdan bağla.', badAddress: 'Geçerli bir TRON adresi gir.', explorer: 'Shasta TRONSCAN’da görüntüle' },
-  en: { eyebrow: 'PERSONAL NFT INVENTORY', title: 'My NFT Pool', intro: 'View MAVRION CLASSIC NFTs held by your connected wallet on Shasta. Your wallet remains the owner; MAVRION never holds your assets.', connect: 'Connect Trust Wallet', tronlink: 'Connect TronLink', disconnect: 'Disconnect', wallet: 'Connected wallet', contract: 'NFT collection contract', scan: 'Load my NFTs', empty: 'No verified NFTs were found in this wallet.', saved: 'Add to my collection', unsave: 'Remove from my collection', transfer: 'Send to wallet', recipient: 'Recipient TRON address', send: 'Sign transfer', cancel: 'Cancel', refresh: 'Refresh', loading: 'Reading blockchain records…', warning: 'Shasta testnet only. This view scans NFTs in the configured collection contract only. Test TRX has no real value.', savedTitle: 'My saved collection', noSaved: 'You have not added any pieces to your personal collection yet.', details: 'Token details', success: 'Transaction confirmed on-chain.', noWallet: 'Connect a wallet first.', badAddress: 'Enter a valid TRON address.', explorer: 'View on Shasta TRONSCAN' },
+  tr: { eyebrow: 'MAVRION CLASSIC · CÜZDAN', title: 'NFT Havuzum', intro: 'Bağlı cüzdanın MAVRION CLASSIC koleksiyon sözleşmesinde sahip olduğu NFT’leri görüntüle. NFT’lerin sahibi cüzdanındır; MAVRION varlıklarını saklamaz.', trust: 'Trust Wallet bağla', tronlink: 'TronLink bağla', disconnect: 'Bağlantıyı kes', wallet: 'Bağlı cüzdan', contract: 'NFT koleksiyon sözleşme adresi', scan: 'NFT’lerimi tara', empty: 'Bu sözleşmede bağlı cüzdana ait NFT bulunamadı.', connectFirst: 'Önce cüzdanını bağla.', badContract: 'Geçerli bir Shasta NFT sözleşme adresi gir.', refresh: 'Tarama tamamlandı.', scanning: 'Zincir taranıyor…', add: 'Koleksiyonuma ekle', remove: 'Koleksiyonumdan çıkar', saved: 'Kişisel koleksiyonuna kaydedildi.', to: 'Alıcı cüzdan adresi', transfer: 'Cüzdana gönder', sent: 'Transfer zincirde onaylandı:', limit: 'Bu sözleşmede 500’den fazla token var. Güvenli tarama sınırı nedeniyle ilk 500 token kontrol edildi.', note: 'Sınır: Yalnızca girilen tek MAVRION CLASSIC Shasta sözleşmesi taranır; bu, tüm cüzdan NFT’lerini gösteren evrensel bir tarayıcı değildir. Kişisel koleksiyon seçimi yalnızca bu cihazda saklanır.', collectors: 'Koleksiyoncular', market: 'Pazar Yeri', explorer: 'TRONSCAN’de aç', share: 'Toplulukta paylaş', sell: 'Satışa çıkar', failed: 'İşlem başarısız.' },
+  en: { eyebrow: 'MAVRION CLASSIC · WALLET', title: 'My NFT Pool', intro: 'View NFTs owned by your connected wallet in the MAVRION CLASSIC collection contract. Your wallet remains the owner; MAVRION does not custody assets.', trust: 'Connect Trust Wallet', tronlink: 'Connect TronLink', disconnect: 'Disconnect', wallet: 'Connected wallet', contract: 'NFT collection contract address', scan: 'Scan my NFTs', empty: 'No NFTs owned by this wallet were found in this contract.', connectFirst: 'Connect your wallet first.', badContract: 'Enter a valid Shasta NFT contract address.', refresh: 'Scan complete.', scanning: 'Scanning the chain…', add: 'Add to my collection', remove: 'Remove from my collection', saved: 'Saved to your personal collection.', to: 'Recipient wallet address', transfer: 'Send to wallet', sent: 'Transfer confirmed on-chain:', limit: 'This contract has over 500 tokens. Only the first 500 were checked for safe scanning.', note: 'Scope: Only the single MAVRION CLASSIC Shasta contract entered here is scanned; this is not a universal wallet NFT index. Personal collection selections are stored on this device only.', collectors: 'Collectors', market: 'Marketplace', explorer: 'Open in TRONSCAN', share: 'Share with Collectors', sell: 'List for sale', failed: 'Transaction failed.' },
 }
 export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { language: Language; onOpenMarketplace: () => void; onOpenCollectors: () => void }) {
   const t = words[language]
-  const trust = useMemo(() => new TrustAdapter(), [])
-  const tronlink = useMemo(() => new TronLinkAdapter(), [])
   const tw = useMemo(() => new TronWeb({ fullHost: NODE }), [])
+  const trust = useMemo(() => new TrustAdapter({ checkTimeout: 15000, openAppWithDeeplink: false, openUrlWhenWalletNotFound: false }), [])
+  const tronlink = useMemo(() => new TronLinkAdapter(), [])
   const [adapter, setAdapter] = useState<Adapter | null>(null)
   const [wallet, setWallet] = useState('')
   const [contractAddress, setContractAddress] = useState(() => { try { return localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' } })
-  const [items, setItems] = useState<OwnedNft[]>([])
-  const [savedIds, setSavedIds] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1') || '[]') } catch { return [] } })
+  const [items, setItems] = useState<NFTItem[]>([])
+  const [saved, setSaved] = useState<string[]>([])
   const [recipient, setRecipient] = useState('')
-  const [transferId, setTransferId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const contract = () => tw.contract(ABI as any, contractAddress)
   async function connect(next: Adapter) {
     setBusy(true); setError(''); setMessage('')
-    try { await next.connect(); if (!next.address) throw new Error('Wallet address unavailable.'); setAdapter(next); setWallet(next.address) }
-    catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
+    try { await next.connect(); if (!next.address) throw new Error('Wallet returned no address.'); const nextWallet = next.address; setAdapter(next); setWallet(nextWallet); setItems([]); setMessage(''); try { setSaved(JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1:' + nextWallet.toLowerCase()) || '[]') as string[]) } catch { setSaved([]) } }
+    catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    finally { setBusy(false) }
   }
-  async function disconnect() { if (adapter) try { await adapter.disconnect() } catch {} setAdapter(null); setWallet(''); setItems([]) }
-  async function load() {
-    if (!wallet) { setError(t.noWallet); return }
-    if (!TronWeb.isAddress(contractAddress)) { setError(t.badAddress); return }
-    setBusy(true); setError(''); setMessage('')
+  async function scan() {
+    if (!wallet) { setError(t.connectFirst); return }
+    if (!TronWeb.isAddress(contractAddress)) { setError(t.badContract); return }
+    setBusy(true); setError(''); setMessage(t.scanning); setItems([])
     try {
-      const c = await contract()
-      const count = Number(await c.nextTokenId().call())
-      if (!Number.isSafeInteger(count) || count < 0 || count > 500) throw new Error('Collection exceeds the safe scan limit of 500 token IDs.')
-      const owned: OwnedNft[] = []
-      for (let i = 0; i < count; i++) {
+      const nft = await tw.contract(ABI as any, contractAddress)
+      const count = Number(await nft.nextTokenId().call())
+      if (!Number.isSafeInteger(count) || count < 0) throw new Error('Invalid token count.')
+      const end = Math.min(count, 500)
+      const found: NFTItem[] = []
+      const expected = tw.address.toHex(wallet).toLowerCase()
+      for (let id = 0; id < end; id++) {
         try {
-          const owner = await c.ownerOf(i).call()
-          if (tw.address.toHex(owner).toLowerCase() !== tw.address.toHex(wallet).toLowerCase()) continue
-          const uri = String(await c.tokenURI(i).call())
+          const owner = tw.address.toHex(await nft.ownerOf(id).call()).toLowerCase()
+          if (owner !== expected) continue
+          const uri = String(await nft.tokenURI(id).call())
           let name = 'MAVRION CLASSIC NFT', description = '', image = ''
           if (uri.startsWith('https://')) {
             try { const response = await fetch(uri); if (response.ok) { const meta = await response.json(); if (typeof meta.name === 'string') name = meta.name; if (typeof meta.description === 'string') description = meta.description; if (typeof meta.image === 'string' && meta.image.startsWith('https://')) image = meta.image } } catch {}
           }
-          owned.push({ tokenId: String(i), name, description, image, uri, saved: savedIds.includes(String(i)) })
+          found.push({ id: String(id), uri, name, description, image })
         } catch {}
       }
-      setItems(owned)
-      setMessage(owned.length ? String(owned.length) + (language === 'tr' ? ' NFT doğrulandı.' : ' NFTs verified.') : t.empty)
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
+      setItems(found)
+      setMessage(count > 500 ? t.limit : t.refresh)
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)); setMessage('') }
+    finally { setBusy(false) }
   }
+  function openCommunity(item: NFTItem) { try { localStorage.setItem('mavrion-classic-pending-nft-contract', contractAddress); localStorage.setItem('mavrion-classic-pending-nft-token', item.id) } catch {} onOpenCollectors() }
+  function openMarket(item: NFTItem) { try { localStorage.setItem('mavrion-classic-pending-nft-contract', contractAddress); localStorage.setItem('mavrion-classic-pending-nft-token', item.id) } catch {} onOpenMarketplace() }
+  function collectionKey(id: string) { return contractAddress + ':' + id }
   function toggleSaved(id: string) {
-    const next = savedIds.includes(id) ? savedIds.filter(x => x !== id) : [...savedIds, id]
-    setSavedIds(next); try { localStorage.setItem('mavrion-classic-my-collection-v1', JSON.stringify(next)) } catch {}
-    setItems(old => old.map(item => item.tokenId === id ? { ...item, saved: next.includes(id) } : item))
+    if (!wallet) return
+    const key = collectionKey(id)
+    const next = saved.includes(key) ? saved.filter(x => x !== key) : [...saved, key]
+    setSaved(next)
+    try { localStorage.setItem('mavrion-classic-my-collection-v1:' + wallet.toLowerCase(), JSON.stringify(next)) } catch {}
+    setMessage(t.saved)
   }
-  async function transfer(item: OwnedNft) {
-    if (!adapter || !wallet) { setError(t.noWallet); return }
-    if (!TronWeb.isAddress(recipient)) { setError(t.badAddress); return }
+  async function transfer(item: NFTItem) {
+    if (!adapter || !wallet) { setError(t.connectFirst); return }
+    if (!TronWeb.isAddress(recipient)) { setError(t.badContract); return }
     setBusy(true); setError(''); setMessage('')
     try {
-      const tx = await tw.transactionBuilder.triggerSmartContract(contractAddress, 'safeTransferFrom(address,address,uint256)', { feeLimit: 100_000_000, callValue: 0 }, [{ type: 'address', value: wallet }, { type: 'address', value: recipient.trim() }, { type: 'uint256', value: item.tokenId }], wallet)
-      if (!tx.result?.result || !tx.transaction) throw new Error('Could not prepare NFT transfer.')
+      const tx = await tw.transactionBuilder.triggerSmartContract(contractAddress, 'safeTransferFrom(address,address,uint256)', { feeLimit: 100000000, callValue: 0 }, [{ type: 'address', value: wallet }, { type: 'address', value: recipient }, { type: 'uint256', value: item.id }], wallet)
+      if (!tx.result?.result || !tx.transaction) throw new Error('Could not prepare transfer transaction.')
       const signed = await adapter.signTransaction(tx.transaction)
       const txId = signed.txID || tx.transaction.txID
-      if (!txId) throw new Error('Wallet returned no transaction ID.')
+      if (!txId) throw new Error('Wallet did not return a transaction ID.')
       const sent = await tw.trx.sendRawTransaction(signed)
-      if (!sent.result) throw new Error('Shasta rejected the signed transaction.')
-      let receipt: any = null
-      for (let i = 0; i < 60; i++) { receipt = await tw.trx.getTransactionInfo(txId); if (receipt?.id) break; await new Promise(resolve => setTimeout(resolve, 1000)) }
-      if (!receipt?.id || receipt.result === 'FAILED' || receipt.receipt?.result !== 'SUCCESS') throw new Error('Transfer was not confirmed. Check TRONSCAN before retrying.')
-      setMessage(t.success + ' ' + txId); setTransferId(null); setRecipient(''); await load()
-    } catch (e) { setError(e instanceof Error ? e.message : String(e)) } finally { setBusy(false) }
+      if (!sent.result) throw new Error('Shasta rejected transaction.')
+      let confirmed = false
+      for (let i = 0; i < 60; i++) {
+        const receipt = await tw.trx.getTransactionInfo(txId)
+        if (receipt?.id) { if (receipt.result === 'FAILED' || receipt.receipt?.result !== 'SUCCESS') throw new Error(t.failed); confirmed = true; break }
+        await new Promise(resolve => setTimeout(resolve, 1000))
+      }
+      if (!confirmed) throw new Error('Transaction confirmation timed out.')
+      setMessage(t.sent + ' ' + txId)
+      await scan()
+    } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    finally { setBusy(false) }
   }
-  const savedItems = items.filter(item => savedIds.includes(item.tokenId))
   return <section className="nft-pool-page">
     <header className="nft-pool-heading"><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
     <div className="nft-pool-panel">
       <div className="marketplace-wallet-actions">
-        <button className="button button-primary" disabled={busy} onClick={() => void connect(trust)}>{t.connect}</button>
+        <button className="button button-primary" disabled={busy} onClick={() => void connect(trust)}>{t.trust}</button>
         <button className="button button-quiet" disabled={busy} onClick={() => void connect(tronlink)}>{t.tronlink}</button>
-        {adapter && <button className="button button-quiet" disabled={busy} onClick={() => void disconnect()}>{t.disconnect}</button>}
+        {adapter && <button className="button button-quiet" disabled={busy} onClick={() => { void adapter.disconnect(); setAdapter(null); setWallet(''); setItems([]) }}>{t.disconnect}</button>}
       </div>
       {wallet && <p className="marketplace-wallet">{t.wallet}: {wallet}</p>}
-      <label>{t.contract}<input value={contractAddress} onChange={e => { setContractAddress(e.target.value.trim()); try { localStorage.setItem('mavrion-classic-shasta-contract', e.target.value.trim()) } catch {} }} placeholder="T…" spellCheck={false}/></label>
-      <div className="marketplace-wallet-actions"><button className="button button-primary" disabled={busy || !wallet} onClick={() => void load()}>{busy ? t.loading : t.scan}</button><button className="button button-quiet" disabled={busy || !wallet} onClick={() => void load()}>{t.refresh}</button></div>
-      {message && <p className="marketplace-help" role="status">{message}</p>}{error && <p className="testnet-error" role="alert">{error}</p>}
-      <p className="marketplace-help">{t.warning}</p>
+      <label>{t.contract}<input value={contractAddress} onChange={e => { setContractAddress(e.target.value.trim()); setItems([]); setMessage(''); try { localStorage.setItem('mavrion-classic-shasta-contract', e.target.value.trim()) } catch {} }} placeholder="T…"/></label>
+      <button className="button button-primary" disabled={busy || !wallet} onClick={() => void scan()}>{busy ? t.scanning : t.scan}</button>
+      <p className="marketplace-help">{t.note}</p>
     </div>
+    {message && <p className="marketplace-notice" role="status">{message}</p>}
+    {error && <p className="testnet-error" role="alert">{error}</p>}
     <section className="marketplace-section"><div className="marketplace-section-heading"><h2>{language === 'tr' ? 'Cüzdanımdaki NFT’ler' : 'NFTs in my wallet'}</h2><span>{items.length}</span></div>
-      {items.length === 0 ? <p className="marketplace-empty">{t.empty}</p> : <div className="marketplace-grid">{items.map(item => <article className="marketplace-card" key={item.tokenId}>{item.image ? <img src={item.image} alt={item.name}/> : <div className="marketplace-art-placeholder">M</div>}<div className="marketplace-card-copy"><span className="marketplace-card-status">TRON SHASTA · TOKEN #{item.tokenId}</span><h3>{item.name}</h3><p>{item.description}</p><dl><div><dt>Token ID</dt><dd>{item.tokenId}</dd></div><div><dt>Contract</dt><dd>{contractAddress.slice(0,8)}…{contractAddress.slice(-5)}</dd></div></dl><div className="marketplace-card-actions"><a href={`${EXPLORER}/#/contract/${contractAddress}`} target="_blank" rel="noreferrer">{t.explorer}</a><button className="button button-quiet" onClick={() => toggleSaved(item.tokenId)}>{item.saved ? t.unsave : t.saved}</button><button className="button button-quiet" onClick={() => { setTransferId(transferId === item.tokenId ? null : item.tokenId); setError('') }}>{t.transfer}</button></div>{transferId === item.tokenId && <div className="founder-offer-form"><label>{t.recipient}<input value={recipient} onChange={e => setRecipient(e.target.value)} placeholder="T…" autoComplete="off"/></label><div className="marketplace-wallet-actions"><button className="button button-primary" disabled={busy} onClick={() => void transfer(item)}>{t.send}</button><button className="button button-quiet" onClick={() => setTransferId(null)}>{t.cancel}</button></div></div>}</div></article>)}</div>}
+      {!items.length ? <p className="marketplace-empty">{t.empty}</p> : <div className="marketplace-grid">{items.map(item => <article className="marketplace-card" key={item.id}>{item.image ? <img src={item.image} alt={item.name}/> : <div className="marketplace-art-placeholder">M</div>}<div className="marketplace-card-copy"><span className="marketplace-card-status">SHASTA · ON-CHAIN OWNER</span><h3>{item.name}</h3><p>{item.description || 'Token ID: ' + item.id}</p><dl><div><dt>Token ID</dt><dd>{item.id}</dd></div><div><dt>{language === 'tr' ? 'Sahiplik' : 'Ownership'}</dt><dd>{wallet.slice(0, 8)}…{wallet.slice(-5)}</dd></div></dl><div className="marketplace-card-actions"><button className="button button-quiet" disabled={busy} onClick={() => toggleSaved(item.id)}>{saved.includes(collectionKey(item.id)) ? t.remove : t.add}</button><button className="button button-quiet" disabled={busy} onClick={() => openCommunity(item)}>{t.share}</button><button className="button button-quiet" disabled={busy} onClick={() => openMarket(item)}>{t.sell}</button><a href={EXPLORER + '/#/contract/' + contractAddress} target="_blank" rel="noreferrer">{t.explorer}</a></div><label>{t.to}<input value={recipient} onChange={e => setRecipient(e.target.value)} placeholder="T…"/></label><button className="button button-primary" disabled={busy} onClick={() => void transfer(item)}>{t.transfer}</button></div></article>)}</div>}
     </section>
-    <section className="marketplace-section"><div className="marketplace-section-heading"><h2>{t.savedTitle}</h2></div>{savedItems.length ? <div className="marketplace-grid">{savedItems.map(item => <article className="marketplace-card" key={item.tokenId}><div className="marketplace-card-copy"><h3>{item.name}</h3><p>Token #{item.tokenId}</p></div></article>)}</div> : <p className="marketplace-empty">{t.noSaved}</p>}</section>
-    <div className="marketplace-actions"><button className="button button-quiet" onClick={onOpenCollectors}>{language === 'tr' ? 'Koleksiyoncular bölümüne geç' : 'Open Collectors'}</button><button className="button button-quiet" onClick={onOpenMarketplace}>{language === 'tr' ? 'Pazar Yeri bölümüne geç' : 'Open Marketplace'}</button></div>
+    <div className="marketplace-actions"><button className="button button-quiet" onClick={onOpenCollectors}>{t.collectors}</button><button className="button button-quiet" onClick={onOpenMarketplace}>{t.market}</button></div>
   </section>
 }
