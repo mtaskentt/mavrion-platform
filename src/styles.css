@@ -1258,3 +1258,13 @@ body{
 @keyframes mavrionSignatureReveal{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes mavrionMarkReveal{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.original-mavrion-signature,.mavrion-orbit-mark{animation:none!important}}
+
+
+/* Use the exact original MAVRION NETWORK artwork in the CLASSIC brand area. */
+.mavrion-network-original-logo{
+  position:relative;z-index:1;display:block;width:min(100%,410px);height:auto;
+  max-height:245px;object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.24));
+}
+@media(max-width:760px){
+  .mavrion-network-original-logo{width:min(100%,300px);max-height:190px}
+}
