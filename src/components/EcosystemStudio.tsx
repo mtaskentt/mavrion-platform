@@ -273,6 +273,10 @@ export function EcosystemStudio({ language }: { language: Language }) {
   function vehicleName(id:string) { const vehicle=vehicles.find(item=>item.id===id);return vehicle?vehicle.year+' '+vehicle.make+' '+vehicle.model:t.notLinked }
   return <section className="ecosystem-studio section-wrap" id="studio" aria-labelledby="ecosystem-studio-title">
     <div className="ecosystem-studio-heading"><div><p className="eyebrow">{t.eyebrow}</p><h2 id="ecosystem-studio-title">{t.title}</h2><p>{t.intro}</p></div><span>{t.status}</span></div>
+    <section className="studio-integrated-mint" aria-label={language==='tr'?'Stüdyo NFT basım alanı':'Studio NFT minting area'}>
+      {mintCollectible && <button type="button" className="collection-open-button" onClick={() => setMintCollectible(null)}>{language==='tr'?'Seçili eseri kaldır':'Clear selected artwork'}</button>}
+      <StudioMintPanel language={language} collectible={mintCollectible} />
+    </section>
     <div className="ecosystem-studio-grid">
       <form className="ecosystem-form" onSubmit={addVehicle}><h3>{t.vehicle}</h3>
         <label>{t.make}<input required maxLength={50} value={make} onChange={e=>setMake(e.target.value)} placeholder={t.vehicleHint}/></label>
@@ -313,10 +317,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
         <button className="button button-primary" type="submit" disabled={!vehicles.length}>{t.createEvidence}</button>
       </form>
     </div>
-    {mintCollectible && <section className="studio-integrated-mint" aria-label={language==='tr'?'Stüdyo NFT basım alanı':'Studio NFT minting area'}>
-      <button type="button" className="collection-open-button" onClick={() => setMintCollectible(null)}>{language==='tr'?'Stüdyo eserlerine dön':'Back to Studio works'}</button>
-      <StudioMintPanel language={language} collectible={mintCollectible} />
-    </section>}
+
     {notice&&<p className="ecosystem-notice" role="status">{notice}</p>}
     <section className="collection-gallery" aria-labelledby="collection-gallery-title">
       <div className="ecosystem-records-heading"><div><p className="eyebrow">{t.gallery}</p><h3 id="collection-gallery-title">{t.galleryTitle}</h3></div></div>
