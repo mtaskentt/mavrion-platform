@@ -7,6 +7,26 @@ export const demoVehicle: VehiclePassport = {
   recordLabel: 'MAVRION VEHICLE PASSPORT · DEMO 001',
   description: 'A sample classic-vehicle profile created to demonstrate the MAVRION CLASSIC passport experience.',
   verificationLevel: 'owner_supplied',
+  claims: [
+    {
+      id: 'claim-year',
+      label: 'Model year',
+      value: '1967',
+      source: 'Demonstration profile',
+      verificationLevel: 'owner_supplied',
+      evidenceIds: ['evidence-description'],
+    },
+  ],
+  evidence: [
+    {
+      id: 'evidence-description',
+      title: 'Owner-provided vehicle description',
+      submittedBy: 'Demo profile owner',
+      submittedAt: '2026-12-13',
+      status: 'submitted',
+      note: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
+    },
+  ],
   isDemo: true,
 };
 
