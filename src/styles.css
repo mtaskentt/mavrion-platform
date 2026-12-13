@@ -778,3 +778,40 @@ body{
 @media(max-width:420px){
  .studio-entry-button{width:100%;justify-content:center;min-height:64px}
 }
+
+
+/* Studio entry — compact, right-aligned balance */
+.studio-entry-button{
+  display:flex;
+  width:max-content;
+  max-width:100%;
+  min-height:42px;
+  margin:8px 0 0 auto;
+  padding:9px 14px;
+  gap:8px;
+  font-size:12px;
+  border-radius:3px 11px 3px 11px;
+  box-shadow:0 5px 16px rgba(87,144,213,.13),inset 0 1px rgba(255,255,255,.75);
+}
+.studio-entry-car{width:32px;height:20px}
+.studio-entry-arrow{font-size:15px}
+.studio-entry-button:hover{transform:translateY(-1px)}
+@media(max-width:760px){
+  .studio-entry-button{
+    width:max-content;
+    min-height:40px;
+    margin:6px 0 0 auto;
+    padding:8px 12px;
+    gap:7px;
+    font-size:11px;
+  }
+  .studio-entry-car{width:29px;height:18px}
+}
+@media(max-width:420px){
+  .studio-entry-button{
+    width:max-content;
+    min-height:40px;
+    justify-content:center;
+    padding:8px 12px;
+  }
+}
