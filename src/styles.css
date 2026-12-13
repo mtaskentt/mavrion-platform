@@ -120,3 +120,45 @@ button{font:inherit}
 .history-event p,.history-event small{display:block;margin:6px 0 0;color:#9ba8b9;font-size:10px;line-height:1.6}
 .history-event small:last-child{color:#c0a77e}
 @media(max-width:420px){.identity-panel dl>div{grid-template-columns:1fr;gap:3px}.expert-panel>div{flex-direction:column}}
+
+
+.discovery{padding:30px 0 90px;border-top:1px solid var(--line)}
+.discovery-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.discovery-heading h2{font:600 clamp(30px,4vw,44px)/1.1 Manrope,sans-serif;letter-spacing:-.04em;margin:12px 0}
+.discovery-heading>div>p:last-child{max-width:620px;color:var(--muted);font-size:13px;line-height:1.7}
+.discovery-tools{display:grid;gap:14px;margin:26px 0}
+.search-field input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:#0d1522;color:#edf2f8;font:inherit;font-size:13px;outline-offset:3px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter-chip,.favorite-button{border:1px solid var(--line);border-radius:22px;padding:9px 13px;background:#101a29;color:#bdcad9;font-size:11px;cursor:pointer}
+.filter-chip.active{background:#dbeaff;color:#081321;border-color:#dbeaff}
+.discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.discovery-card{display:grid;grid-template-columns: minmax(110px,.8fr) 1.2fr;gap:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1522;min-width:0}
+.discovery-art{min-height:190px;border-radius:8px;background:radial-gradient(circle,rgba(80,137,206,.3),transparent 62%),linear-gradient(145deg,#1c3048,#0b111b);display:grid;place-items:center;position:relative}
+.discovery-art span{font-size:54px;font-weight:800;color:#dce9f8}
+.discovery-art small{position:absolute;bottom:10px;right:10px;color:#91a9c8;font-size:9px}
+.creator-art{background:radial-gradient(circle,rgba(113,105,177,.34),transparent 62%),linear-gradient(145deg,#28243e,#0c111c)}
+.discovery-card-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.discovery-type,.garage-item small{font-size:9px;letter-spacing:.12em;color:#76a9ef;text-transform:uppercase}
+.discovery-card h3{font:600 16px Manrope,sans-serif;margin:8px 0}
+.discovery-card-copy>p{font-size:10px;color:var(--muted);line-height:1.5;margin:0 0 9px}
+.concept-tag{font-size:9px;color:#e8bf79}
+.linked-vehicle{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;width:100%}
+.linked-vehicle span{font-size:9px;color:#8798ad}.linked-vehicle strong{font-size:10px;color:#d7e1ed}
+.favorite-button{margin-top:12px;border-radius:7px;padding:9px 12px}
+.favorite-button.is-saved{border-color:rgba(232,191,121,.45);color:#f0cf98}
+.garage-panel{margin-top:35px;padding:22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,rgba(29,53,83,.28),rgba(13,21,34,.8))}
+.garage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.garage-heading h3{font:600 22px Manrope,sans-serif;margin:8px 0 0}
+.garage-count{font-size:11px;color:#91a9c8}
+.garage-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.garage-item{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.12)}
+.garage-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:8px;background:#1a2a40;color:#dce9f8;font-weight:700}
+.garage-item>div{display:grid;gap:5px;min-width:0;flex:1}
+.garage-item strong{font-size:11px;overflow-wrap:anywhere}
+.garage-item a{font-size:10px;color:#91b9ed}
+.garage-item>button{border:0;background:transparent;color:#aab6c6;font-size:20px;cursor:pointer}
+.empty-state{padding:18px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:12px;line-height:1.6}
+.local-storage-note{font-size:10px;line-height:1.6;color:#8292a7;margin:18px 0 0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){.discovery{padding:28px 0 65px}.discovery-grid{grid-template-columns:1fr}.discovery-card{grid-template-columns:minmax(105px,.7fr) 1.3fr}.discovery-art{min-height:170px}.garage-items{grid-template-columns:1fr}}
+@media(max-width:420px){.discovery-heading{align-items:center}.discovery-card{grid-template-columns:1fr}.discovery-art{min-height:145px}.discovery-card-copy{min-height:190px}.filter-chip{font-size:10px;padding:8px 10px}}
