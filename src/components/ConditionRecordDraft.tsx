@@ -20,6 +20,9 @@ const copy = {
     list: 'Draft records on this screen',
     export: 'Download drafts as JSON',
     exportEmpty: 'Add at least one draft before exporting.',
+    import: 'Restore drafts from JSON',
+    importError: 'This file is not a valid MAVRION condition-draft export.',
+    importSuccess: 'Draft records restored.',
     empty: 'No draft records added yet.',
     draft: 'LOCAL DRAFT · NOT VERIFIED',
     remove: 'Remove',
@@ -41,6 +44,9 @@ const copy = {
     list: 'Bu ekrandaki taslak kayıtlar',
     export: 'Taslakları JSON olarak indir',
     exportEmpty: 'Dışa aktarmadan önce en az bir taslak ekleyin.',
+    import: 'JSON dosyasından taslakları geri yükle',
+    importError: 'Bu dosya geçerli bir MAVRION araç durum taslağı dışa aktarımı değil.',
+    importSuccess: 'Taslak kayıtlar geri yüklendi.',
     empty: 'Henüz taslak kayıt eklenmedi.',
     draft: 'YEREL TASLAK · DOĞRULANMADI',
     remove: 'Kaldır',
@@ -48,7 +54,7 @@ const copy = {
     privacy: 'Tam VIN/şasi numarası, ev adresi, kimlik bilgisi veya özel belge içeriği girmeyin. Bu prototip taslakları hesaba veya sunucuya kaydetmez.',
   },
 } satisfies Record<Language, {
-  title: string; intro: string; category: string; date: string; area: string; areaHint: string; details: string; detailsHint: string; evidence: string; evidenceHint: string; add: string; list: string; export: string; exportEmpty: string; empty: string; draft: string; remove: string; categories: Record<Category, string>; privacy: string
+  title: string; intro: string; category: string; date: string; area: string; areaHint: string; details: string; detailsHint: string; evidence: string; evidenceHint: string; add: string; list: string; export: string; exportEmpty: string; import: string; importError: string; importSuccess: string; empty: string; draft: string; remove: string; categories: Record<Category, string>; privacy: string
 }>
 
 export function ConditionRecordDraft({ language }: { language: Language }) {
@@ -82,6 +88,35 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
     link.click()
     link.remove()
     URL.revokeObjectURL(url)
+  }
+
+  async function handleImport(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 1_000_000) throw new Error('File too large')
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid data')
+      const payload = parsed as { format?: unknown; version?: unknown; records?: unknown }
+      if (payload.format !== 'mavrion-classic-condition-draft' || payload.version !== 1 || !Array.isArray(payload.records) || payload.records.length > 200) throw new Error('Invalid format')
+      const allowed = new Set<Category>(['bodywork', 'paint', 'design', 'mechanical', 'interior'])
+      const restored = payload.records.map((item, index): DraftRecord => {
+        if (!item || typeof item !== 'object') throw new Error('Invalid record')
+        const record = item as Record<string, unknown>
+        if (!allowed.has(record.category as Category)
+          || typeof record.area !== 'string' || record.area.length > 100
+          || typeof record.details !== 'string' || record.details.length > 1200
+          || typeof record.date !== 'string' || record.date.length > 10
+          || typeof record.evidence !== 'string' || record.evidence.length > 160) throw new Error('Invalid record')
+        return { id: index + 1, category: record.category as Category, date: record.date, area: record.area, details: record.details, evidence: record.evidence }
+      })
+      setRecords(restored)
+      setNextId(restored.length + 1)
+      window.alert(t.importSuccess)
+    } catch {
+      window.alert(t.importError)
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -126,7 +161,10 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
       <div className="condition-draft-records">
         <div className="condition-draft-list-heading">
           <h4>{t.list} ({records.length})</h4>
-          <button type="button" onClick={handleExport} disabled={records.length === 0}>{t.export}</button>
+          <div className="condition-draft-actions">
+            <button type="button" onClick={handleExport} disabled={records.length === 0}>{t.export}</button>
+            <label className="condition-draft-import">{t.import}<input type="file" accept="application/json,.json" onChange={handleImport} /></label>
+          </div>
         </div>
         {records.length === 0 ? <p className="condition-draft-empty">{t.empty}</p> : records.map(record => (
           <article className="condition-draft-record" key={record.id}>
