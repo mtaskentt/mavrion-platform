@@ -4,6 +4,7 @@ import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
 import { CollectorProfileDraft } from './components/CollectorProfileDraft'
+import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
 
@@ -91,6 +92,7 @@ const copy = {
     navPassport: 'Vehicle passport',
     navCollectibles: 'Collectibles',
     navCollectors: 'Collectors',
+    navStudio: 'Studio',
     navTrust: 'Our principles',
     languageLabel: 'Change language',
   },
@@ -177,6 +179,7 @@ const copy = {
     navPassport: 'Araç pasaportu',
     navCollectibles: 'Koleksiyonlar',
     navCollectors: 'Koleksiyonerler',
+    navStudio: 'Stüdyo',
     navTrust: 'İlkelerimiz',
     languageLabel: 'Dili değiştir',
   },
@@ -219,6 +222,7 @@ function App() {
           <a href="#passport">{t.navPassport}</a>
           <a href="#collectibles">{t.navCollectibles}</a>
           <a href="#collectors">{t.navCollectors}</a>
+          <a href="#studio">{t.navStudio}</a>
           <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -370,6 +374,7 @@ function App() {
 
         <DiscoveryGarage language={language} />
         <CollectorProfileDraft language={language} />
+        <EcosystemStudio language={language} />
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
