@@ -1247,3 +1247,14 @@ body{
  .original-mavrion-signature strong{font-size:15px}
  .original-mavrion-signature span{font-size:9px;letter-spacing:.22em}
 }
+
+/* Premium MAVRION identity lockup */
+.original-mavrion-signature{gap:9px!important;margin:2px 0 12px!important;animation:mavrionSignatureReveal 1.05s cubic-bezier(.2,.7,.2,1) both}
+.original-mavrion-signature strong{font-size:clamp(21px,3vw,27px)!important;font-weight:800!important;letter-spacing:.42em!important;padding-left:.42em;background:linear-gradient(180deg,#fff 0%,#d9e7f4 38%,#8daac7 72%,#e9f3fc 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 8px 24px rgba(81,157,218,.18)!important}
+.original-mavrion-signature span{font-size:11px!important;font-weight:700!important;letter-spacing:.34em!important;padding-left:.34em;color:#c0d9ee!important}
+.original-mavrion-signature span i{color:#5fc2ff!important;padding:0 8px!important;text-shadow:0 0 12px rgba(65,173,242,.65)}
+.original-mavrion-signature small{margin-top:5px;color:#a9c9e4;font:700 9px/1.4 Manrope,ui-sans-serif,sans-serif;letter-spacing:.24em;text-transform:uppercase;padding:7px 13px;border-top:1px solid rgba(121,183,229,.25);border-bottom:1px solid rgba(121,183,229,.16);background:linear-gradient(90deg,transparent,rgba(74,142,196,.09),transparent)}
+.mavrion-orbit-mark{filter:drop-shadow(0 12px 26px rgba(67,148,211,.17));animation:mavrionMarkReveal 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes mavrionSignatureReveal{from{opacity:0;transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes mavrionMarkReveal{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.original-mavrion-signature,.mavrion-orbit-mark{animation:none!important}}
