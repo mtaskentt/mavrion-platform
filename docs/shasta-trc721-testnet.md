@@ -44,7 +44,7 @@ The MAVRION CLASSIC screen uses only `https://api.shasta.trongrid.io` and Shasta
 6. Paste the metadata URI and mint. Only the collection owner can mint.
 7. The app waits for the receipt, then independently reads back `ownerOf(tokenId)` and `tokenURI(tokenId)` before reporting success.
 
-Trust Wallet's external-browser jump may not inject its TRON provider. Open the site directly inside Trust Wallet's in-app browser. If Trust Wallet cannot sign a Shasta transaction, use a dedicated TronLink Shasta test account. Trust Wallet's adapter does not implement programmatic chain switching, so the testnet flow must be verified in the actual wallet environment.
+BTFS storage may require BTT/WBTT funding and renewal; a BTFS CID alone does not guarantee long-term availability. Verify retrieval before minting. Trust Wallet's external-browser jump may not inject its TRON provider. Open the site directly inside Trust Wallet's in-app browser. If Trust Wallet cannot sign a Shasta transaction, use a dedicated TronLink Shasta test account. Trust Wallet's adapter does not implement programmatic chain switching, so the testnet flow must be verified in the actual wallet environment.
 
 ## Fees and keys
 
