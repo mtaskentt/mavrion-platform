@@ -19,7 +19,11 @@ const copy = {
     status: 'Verification status',
     owner: 'Owner supplied',
     evidence: 'Evidence timeline',
-    evidenceText: 'Documents and expert attestations will appear here when submitted and reviewed.',
+    evidenceText: 'Each item shows who submitted it, when it was added and whether it has been reviewed.',
+    submitted: 'Submitted · not verified',
+    submittedBy: 'Submitted by',
+    sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
+    claimLabel: 'Sample claim',
     collections: 'DIGITAL COLLECTIBLES',
     collectionTitle: 'Collect the stories. Celebrate the design.',
     collectionText: 'Discover original digital art and licensed creator collections inspired by automotive culture.',
@@ -49,7 +53,11 @@ const copy = {
     status: 'Doğrulama durumu',
     owner: 'Araç sahibi beyanı',
     evidence: 'Kanıt geçmişi',
-    evidenceText: 'Belgeler ve uzman onayları gönderilip incelendiğinde burada gösterilecek.',
+    evidenceText: 'Her kayıt; kimin gönderdiğini, ne zaman eklendiğini ve incelenip incelenmediğini gösterir.',
+    submitted: 'Gönderildi · doğrulanmadı',
+    submittedBy: 'Gönderen',
+    sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
+    claimLabel: 'Örnek iddia',
     collections: 'DİJİTAL KOLEKSİYONLAR',
     collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
     collectionText: 'Otomotiv kültüründen ilham alan özgün dijital sanatları ve lisanslı üretici koleksiyonlarını keşfet.',
@@ -124,6 +132,23 @@ function App() {
               <p>{t.vehicleText}</p>
               <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
               <div className="evidence-box"><span className="evidence-dot" /><div><strong>{t.evidence}</strong><p>{t.evidenceText}</p></div></div>
+              <div className="passport-claims">
+                <p className="eyebrow">{t.claimLabel}</p>
+                {demoVehicle.claims.map((claim) => (
+                  <div className="claim-row" key={claim.id}>
+                    <span>{claim.label}</span><strong>{claim.value}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="evidence-list">
+                {demoVehicle.evidence.map((item) => (
+                  <article className="evidence-item" key={item.id}>
+                    <div className="evidence-item-heading"><strong>{item.title}</strong><span>{t.submitted}</span></div>
+                    <p>{t.submittedBy}: {item.submittedBy} · {item.submittedAt}</p>
+                    <small>{language === 'en' ? item.note : t.sampleNote}</small>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </section>
