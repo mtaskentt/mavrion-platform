@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
 import { CollectorProfileDraft } from './components/CollectorProfileDraft'
 import { EcosystemStudio } from './components/EcosystemStudio'
-import { TestnetMintPanel } from './components/TestnetMintPanel'
 
 type Language = 'en' | 'tr'
+
+const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then(module => ({ default: module.TestnetMintPanel })))
 
 const copy = {
   en: {
@@ -379,7 +380,7 @@ function App() {
         <DiscoveryGarage language={language} />
         <CollectorProfileDraft language={language} />
         <EcosystemStudio language={language} />
-        <TestnetMintPanel language={language} />
+        <Suspense fallback={<section className="testnet-mint-panel section-wrap"><p>Loading Shasta testnet tools…</p></section>}><TestnetMintPanel language={language} /></Suspense>
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
