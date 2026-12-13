@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mavrion.network/schemas/classic/metadata-draft-v1.schema.json",
+  "title": "MAVRION CLASSIC local NFT metadata draft v1",
+  "description": "Schema for locally exported metadata drafts. This is not a final token metadata document: it intentionally has no public image URI and cannot be treated as minted NFT metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "description",
+    "attributes",
+    "mavrion"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "attributes": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "trait_type",
+          "value"
+        ],
+        "properties": {
+          "trait_type": {
+            "type": "string",
+            "enum": [
+              "Collection",
+              "Creator",
+              "Category",
+              "Edition",
+              "Planned edition size",
+              "Rights review",
+              "Blockchain status",
+              "Sale status"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "mavrion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "version",
+        "status",
+        "imageStatus",
+        "localArtworkFileName",
+        "linkedVehicleDraft",
+        "exportedAt",
+        "disclaimer"
+      ],
+      "properties": {
+        "format": {
+          "const": "mavrion-classic-metadata-draft"
+        },
+        "version": {
+          "const": 1
+        },
+        "status": {
+          "const": "local_draft_not_verified"
+        },
+        "imageStatus": {
+          "enum": [
+            "local_device_only_not_hosted",
+            "not_available"
+          ]
+        },
+        "localArtworkFileName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "linkedVehicleDraft": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "disclaimer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}
