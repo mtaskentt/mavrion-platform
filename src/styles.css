@@ -269,3 +269,5 @@ button{font:inherit}
 .ecosystem-privacy{margin-top:13px;color:#8292a7}
 @media(max-width:760px){.ecosystem-studio-grid,.ecosystem-record-list{grid-template-columns:1fr}}
 @media(max-width:520px){.ecosystem-studio-heading{display:grid}.ecosystem-form{grid-template-columns:1fr;padding:14px}.ecosystem-form h3,.ecosystem-full{grid-column:auto}.ecosystem-records-heading{align-items:flex-end}}
+
+.ecosystem-backup-actions{display:flex;gap:8px;flex-wrap:wrap}.ecosystem-import{display:inline-flex;align-items:center;cursor:pointer}.ecosystem-import input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
