@@ -78,7 +78,7 @@ function App() {
         </a>
         <nav className="classic-tabs" aria-label={t.tabLabel} role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'is-active' : ''} onClick={() => selectTab('overview')}>{t.home}</button>
-          <button type="button" role="tab" aria-selected={tab === 'studio'} className={tab === 'studio' ? 'is-active' : ''} onClick={() => selectTab('studio')}>{t.studio}</button>
+          <button type="button" role="tab" aria-selected={tab === 'studio'} className={tab === 'studio' ? 'is-active studio-tab' : 'studio-tab'} onClick={() => selectTab('studio')}><svg className="studio-tab-car" viewBox="0 0 48 30" aria-hidden="true"><path d="M4 20.5 7 14c.7-1.5 2-2.5 3.7-2.8l4.1-.7 4.4-5.1c.8-.9 1.8-1.4 3-1.4h8.2c1.4 0 2.7.7 3.5 1.8l3.7 4.8 4.1 1c1.8.4 3.1 2 3.1 3.8v5.1H4Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="m15 11 4.2-5c.7-.8 1.7-1.2 2.8-1.2h8.2c1.2 0 2.3.6 3.1 1.6l3.7 4.8M7 15.2h34" fill="none" stroke="#8bb9f1" strokeWidth="1.3" strokeLinecap="round"/><circle cx="13" cy="21" r="3.2" fill="#0b1420" stroke="currentColor" strokeWidth="1.5"/><circle cx="35" cy="21" r="3.2" fill="#0b1420" stroke="currentColor" strokeWidth="1.5"/></svg><span>{t.studio}</span></button>
           <button type="button" role="tab" aria-selected={tab === 'testnet'} className={tab === 'testnet' ? 'is-active' : ''} onClick={() => selectTab('testnet')}>{t.testnet}</button>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
