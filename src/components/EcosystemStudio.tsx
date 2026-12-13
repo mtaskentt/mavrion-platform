@@ -1,0 +1,102 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import type { LocalEcosystemDraft, LocalVehiclePassportDraft, LocalCollectibleDraft } from '../types/domain'
+
+type Language = 'en' | 'tr'
+const STORAGE_KEY = 'mavrion-classic-ecosystem-drafts-v1'
+const copy = {
+  en: {
+    eyebrow:'MAVRION CLASSIC STUDIO', title:'Build your collection universe.', intro:'Create a vehicle passport draft, then connect a digital collectible concept to that vehicle. Both stay on this device.',
+    vehicle:'Create vehicle passport', collectible:'Create digital collectible', make:'Make / marque', model:'Model', year:'Model year', region:'Country / broad region', description:'Description and known history',
+    alias:'Creator / collector alias', titleField:'Collectible title', linkedVehicle:'Link to a vehicle (optional)', noVehicle:'No linked vehicle', vehicleHint:'e.g. Mercedes-Benz', modelHint:'e.g. 280 SL', regionHint:'e.g. Türkiye',
+    descriptionHint:'Write only information you are entitled to share. Separate documented facts from personal statements.', aliasHint:'Display alias only', collectibleHint:'Name this digital artwork or collectible concept', collectibleDescription:'Concept description', collectibleDescriptionHint:'Describe the idea. Do not use artwork without the necessary rights.',
+    createVehicle:'Save vehicle draft', createCollectible:'Save collectible draft', saved:'Saved locally on this device.', records:'Your local ecosystem drafts', empty:'No local drafts yet. Start by creating a vehicle passport.',
+    vehicleTag:'VEHICLE PASSPORT', collectibleTag:'DIGITAL COLLECTIBLE', status:'LOCAL DRAFT · NOT VERIFIED', delete:'Delete', export:'Export backup (JSON)',
+    privacy:'Privacy: drafts are stored only in this browser on this device. No account, cloud sync, public listing or server upload is active. Avoid full VINs, personal identity data and private documents.',
+    rwaTitle:'RWA layer — preparation only', rwaText:'Physical ownership, fractional rights, investment or revenue claims are not created by this prototype. Any future RWA feature requires verified title, legal agreements, custody arrangements and jurisdiction-specific compliance before it can be offered.',
+    linkVehicle:'Linked vehicle', notLinked:'Not linked', rights:'Rights review: not completed', chain:'Blockchain: not minted', sale:'Availability: not for sale', yearError:'Enter a valid year between 1886 and 2100.', noEvidence:'Evidence: not submitted',
+  },
+  tr: {
+    eyebrow:'MAVRION CLASSIC STÜDYO', title:'Koleksiyon evrenini oluştur.', intro:'Bir araç pasaportu taslağı oluştur, ardından o araca dijital koleksiyon konsepti bağla. İkisi de bu cihazda kalır.',
+    vehicle:'Araç pasaportu oluştur', collectible:'Dijital koleksiyon oluştur', make:'Marka', model:'Model', year:'Model yılı', region:'Ülke / genel bölge', description:'Açıklama ve bilinen geçmiş',
+    alias:'Üretici / koleksiyoner takma adı', titleField:'Koleksiyon adı', linkedVehicle:'Bir araca bağla (isteğe bağlı)', noVehicle:'Bağlantılı araç yok', vehicleHint:'Örn. Mercedes-Benz', modelHint:'Örn. 280 SL', regionHint:'Örn. Türkiye',
+    descriptionHint:'Yalnızca paylaşma hakkın olan bilgileri yaz. Belgeli gerçekleri kişisel beyanlardan ayır.', aliasHint:'Yalnızca görünen takma ad', collectibleHint:'Dijital eser veya koleksiyon konseptine ad ver', collectibleDescription:'Konsept açıklaması', collectibleDescriptionHint:'Fikri açıkla. Gerekli haklar olmadan eser kullanma.',
+    createVehicle:'Araç taslağını kaydet', createCollectible:'Koleksiyon taslağını kaydet', saved:'Bu cihaza yerel olarak kaydedildi.', records:'Yerel ekosistem taslakların', empty:'Henüz yerel taslak yok. Bir araç pasaportu oluşturarak başla.',
+    vehicleTag:'ARAÇ PASAPORTU', collectibleTag:'DİJİTAL KOLEKSİYON', status:'YEREL TASLAK · DOĞRULANMADI', delete:'Sil', export:'Yedek dışa aktar (JSON)',
+    privacy:'Gizlilik: taslaklar yalnızca bu cihazdaki tarayıcıda saklanır. Hesap, bulut senkronizasyonu, herkese açık liste veya sunucuya yükleme yoktur. Tam VIN/şasi numarası, kişisel kimlik bilgisi veya özel belge ekleme.',
+    rwaTitle:'RWA katmanı — yalnızca hazırlık', rwaText:'Bu prototip gerçek mülkiyet, paylı hak, yatırım veya gelir hakkı oluşturmaz. Gelecekteki bir RWA özelliği sunulmadan önce mülkiyetin doğrulanması, hukuki sözleşmeler, saklama düzenlemeleri ve ilgili ülkelerin mevzuatına uyum gerekir.',
+    linkVehicle:'Bağlantılı araç', notLinked:'Bağlantı yok', rights:'Hak incelemesi: yapılmadı', chain:'Blockchain: mint edilmedi', sale:'Durum: satışta değil', yearError:'1886 ile 2100 arasında geçerli bir yıl gir.', noEvidence:'Kanıt: henüz sunulmadı',
+  },
+} satisfies Record<Language, Record<string,string>>
+
+function loadDrafts(): LocalEcosystemDraft[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]')
+    if (!Array.isArray(value) || value.length > 500) return []
+    return value.filter((item): item is LocalEcosystemDraft => {
+      if (!item || typeof item !== 'object') return false
+      const r = item as Record<string, unknown>
+      if (typeof r.id !== 'string' || typeof r.createdAt !== 'string' || r.status !== 'local_draft_not_verified') return false
+      if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && typeof r.model === 'string' && typeof r.year === 'number' && Number.isInteger(r.year) && typeof r.region === 'string' && typeof r.description === 'string' && r.evidenceStatus === 'not_submitted'
+      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
+      return false
+    })
+  } catch { return [] }
+}
+function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
+
+export function EcosystemStudio({ language }: { language: Language }) {
+  const t = copy[language]
+  const [drafts,setDrafts] = useState<LocalEcosystemDraft[]>(loadDrafts)
+  const [make,setMake] = useState(''); const [model,setModel] = useState(''); const [year,setYear] = useState('1967'); const [region,setRegion] = useState(''); const [vehicleDescription,setVehicleDescription] = useState('')
+  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
+  useEffect(() => { try { window.localStorage.setItem(STORAGE_KEY,JSON.stringify(drafts)) } catch { /* JSON export remains available. */ } },[drafts])
+  const vehicles = drafts.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport')
+  function addVehicle(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const numericYear=Number(year)
+    if (!Number.isInteger(numericYear)||numericYear<1886||numericYear>2100) { setNotice(t.yearError); return }
+    const record: LocalVehiclePassportDraft={id:createId(),recordType:'vehicle_passport',make:make.trim(),model:model.trim(),year:numericYear,region:region.trim(),description:vehicleDescription.trim(),createdAt:new Date().toISOString(),status:'local_draft_not_verified',evidenceStatus:'not_submitted'}
+    setDrafts(current=>[record,...current]); setMake('');setModel('');setRegion('');setVehicleDescription('');setNotice(t.saved)
+  }
+  function addCollectible(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
+    setDrafts(current=>[record,...current]);setCollectibleTitle('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setNotice(t.saved)
+  }
+  function exportBackup() {
+    const payload={format:'mavrion-classic-ecosystem-drafts',version:1,exportedAt:new Date().toISOString(),records:drafts}
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const anchor=document.createElement('a')
+    anchor.href=url;anchor.download='mavrion-classic-ecosystem-backup.json';document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url)
+  }
+  function vehicleName(id:string) { const vehicle=vehicles.find(item=>item.id===id);return vehicle?vehicle.year+' '+vehicle.make+' '+vehicle.model:t.notLinked }
+  return <section className="ecosystem-studio section-wrap" id="studio" aria-labelledby="ecosystem-studio-title">
+    <div className="ecosystem-studio-heading"><div><p className="eyebrow">{t.eyebrow}</p><h2 id="ecosystem-studio-title">{t.title}</h2><p>{t.intro}</p></div><span>{t.status}</span></div>
+    <div className="ecosystem-studio-grid">
+      <form className="ecosystem-form" onSubmit={addVehicle}><h3>{t.vehicle}</h3>
+        <label>{t.make}<input required maxLength={50} value={make} onChange={e=>setMake(e.target.value)} placeholder={t.vehicleHint}/></label>
+        <label>{t.model}<input required maxLength={50} value={model} onChange={e=>setModel(e.target.value)} placeholder={t.modelHint}/></label>
+        <label>{t.year}<input required type="number" min="1886" max="2100" value={year} onChange={e=>setYear(e.target.value)}/></label>
+        <label>{t.region}<input maxLength={60} value={region} onChange={e=>setRegion(e.target.value)} placeholder={t.regionHint}/></label>
+        <label className="ecosystem-full">{t.description}<textarea required rows={3} maxLength={1200} value={vehicleDescription} onChange={e=>setVehicleDescription(e.target.value)} placeholder={t.descriptionHint}/></label>
+        <button className="button button-primary" type="submit">{t.createVehicle}</button>
+      </form>
+      <form className="ecosystem-form" onSubmit={addCollectible}><h3>{t.collectible}</h3>
+        <label>{t.titleField}<input required maxLength={80} value={collectibleTitle} onChange={e=>setCollectibleTitle(e.target.value)} placeholder={t.collectibleHint}/></label>
+        <label>{t.alias}<input required maxLength={40} value={creatorAlias} onChange={e=>setCreatorAlias(e.target.value)} placeholder={t.aliasHint}/></label>
+        <label className="ecosystem-full">{t.linkedVehicle}<select value={linkedVehicleId} onChange={e=>setLinkedVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
+        <label className="ecosystem-full">{t.collectibleDescription}<textarea required rows={3} maxLength={1200} value={collectibleDescription} onChange={e=>setCollectibleDescription(e.target.value)} placeholder={t.collectibleDescriptionHint}/></label>
+        <button className="button button-primary" type="submit">{t.createCollectible}</button>
+      </form>
+    </div>
+    {notice&&<p className="ecosystem-notice" role="status">{notice}</p>}
+    <section className="ecosystem-records" aria-labelledby="ecosystem-records-title"><div className="ecosystem-records-heading"><div><p className="eyebrow">{t.records}</p><h3 id="ecosystem-records-title">{drafts.length}</h3></div><button type="button" className="ecosystem-export" onClick={exportBackup} disabled={!drafts.length}>{t.export}</button></div>
+      {!drafts.length?<p className="empty-state">{t.empty}</p>:<div className="ecosystem-record-list">{drafts.map(record=><article className="ecosystem-record" key={record.id}>
+        <div className="ecosystem-record-top"><span>{record.recordType==='vehicle_passport'?t.vehicleTag:t.collectibleTag}</span><small>{t.status}</small></div>
+        <h4>{record.recordType==='vehicle_passport'?record.year+' '+record.make+' '+record.model:record.title}</h4><p>{record.description}</p>
+        {record.recordType==='digital_collectible'&&<div className="ecosystem-record-meta"><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{t.rights}</span><span>{t.chain}</span><span>{t.sale}</span></div>}
+        {record.recordType==='vehicle_passport'&&<div className="ecosystem-record-meta"><span>{record.region||'—'}</span><span>{t.noEvidence}</span></div>}
+        <button type="button" onClick={()=>setDrafts(current=>current.filter(item=>item.id!==record.id))}>{t.delete}</button>
+      </article>)}</div>}
+    </section>
+    <aside className="rwa-boundary"><h3>{t.rwaTitle}</h3><p>{t.rwaText}</p></aside><p className="ecosystem-privacy">{t.privacy}</p>
+  </section>
+}
