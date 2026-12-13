@@ -10,7 +10,7 @@ const copy = {
     alias:'Creator / collector alias', titleField:'Collectible title', linkedVehicle:'Link to a vehicle (optional)', noVehicle:'No linked vehicle', vehicleHint:'e.g. Mercedes-Benz', modelHint:'e.g. 280 SL', regionHint:'e.g. Türkiye',
     descriptionHint:'Write only information you are entitled to share. Separate documented facts from personal statements.', aliasHint:'Display alias only', collectibleHint:'Name this digital artwork or collectible concept', collectibleDescription:'Concept description', collectibleDescriptionHint:'Describe the idea. Do not use artwork without the necessary rights.',
     createVehicle:'Save vehicle draft', createCollectible:'Save collectible draft', saved:'Saved locally on this device.', records:'Your local ecosystem drafts', empty:'No local drafts yet. Start by creating a vehicle passport.',
-    vehicleTag:'VEHICLE PASSPORT', collectibleTag:'DIGITAL COLLECTIBLE', status:'LOCAL DRAFT · NOT VERIFIED', delete:'Delete', export:'Export backup (JSON)', import:'Import backup', importError:'Backup could not be imported. Check that it is a valid MAVRION CLASSIC backup.', imported:'Backup imported. Existing drafts were kept; duplicate records were skipped.',
+    vehicleTag:'VEHICLE PASSPORT', collectibleTag:'DIGITAL COLLECTIBLE', status:'LOCAL DRAFT · NOT VERIFIED', delete:'Delete', export:'Export backup (JSON)', import:'Import backup', importError:'Backup could not be imported. Check that it is a valid MAVRION CLASSIC backup.', imported:'Backup imported. Existing drafts were kept; duplicate records were skipped.', linkedDelete:'This vehicle has linked records. Delete its evidence and collectibles first.',
     privacy:'Privacy: drafts are stored only in this browser on this device. No account, cloud sync, public listing or server upload is active. Avoid full VINs, personal identity data and private documents.',
     rwaTitle:'RWA layer — preparation only', rwaText:'Physical ownership, fractional rights, investment or revenue claims are not created by this prototype. Any future RWA feature requires verified title, legal agreements, custody arrangements and jurisdiction-specific compliance before it can be offered.',
     linkVehicle:'Linked vehicle', notLinked:'Not linked', rights:'Rights review: not completed', chain:'Blockchain: not minted', sale:'Availability: not for sale', yearError:'Enter a valid year between 1886 and 2100.', noEvidence:'Evidence: not submitted', evidence:'Add evidence reference', evidenceKind:'Evidence type', evidenceSource:'Source reference / filename', evidenceDescription:'What does this evidence relate to?', createEvidence:'Save evidence reference', evidenceTag:'EVIDENCE REFERENCE', evidencePending:'Submitted · not verified',
@@ -21,7 +21,7 @@ const copy = {
     alias:'Üretici / koleksiyoner takma adı', titleField:'Koleksiyon adı', linkedVehicle:'Bir araca bağla (isteğe bağlı)', noVehicle:'Bağlantılı araç yok', vehicleHint:'Örn. Mercedes-Benz', modelHint:'Örn. 280 SL', regionHint:'Örn. Türkiye',
     descriptionHint:'Yalnızca paylaşma hakkın olan bilgileri yaz. Belgeli gerçekleri kişisel beyanlardan ayır.', aliasHint:'Yalnızca görünen takma ad', collectibleHint:'Dijital eser veya koleksiyon konseptine ad ver', collectibleDescription:'Konsept açıklaması', collectibleDescriptionHint:'Fikri açıkla. Gerekli haklar olmadan eser kullanma.',
     createVehicle:'Araç taslağını kaydet', createCollectible:'Koleksiyon taslağını kaydet', saved:'Bu cihaza yerel olarak kaydedildi.', records:'Yerel ekosistem taslakların', empty:'Henüz yerel taslak yok. Bir araç pasaportu oluşturarak başla.',
-    vehicleTag:'ARAÇ PASAPORTU', collectibleTag:'DİJİTAL KOLEKSİYON', status:'YEREL TASLAK · DOĞRULANMADI', delete:'Sil', export:'Yedek dışa aktar (JSON)', import:'Yedeği içe aktar', importError:'Yedek içe aktarılamadı. Geçerli bir MAVRION CLASSIC yedeği olduğundan emin ol.', imported:'Yedek içe aktarıldı. Mevcut taslaklar korundu; yinelenen kayıtlar atlandı.',
+    vehicleTag:'ARAÇ PASAPORTU', collectibleTag:'DİJİTAL KOLEKSİYON', status:'YEREL TASLAK · DOĞRULANMADI', delete:'Sil', export:'Yedek dışa aktar (JSON)', import:'Yedeği içe aktar', importError:'Yedek içe aktarılamadı. Geçerli bir MAVRION CLASSIC yedeği olduğundan emin ol.', imported:'Yedek içe aktarıldı. Mevcut taslaklar korundu; yinelenen kayıtlar atlandı.', linkedDelete:'Bu araca bağlı kayıtlar var. Önce kanıt ve koleksiyon kayıtlarını sil.',
     privacy:'Gizlilik: taslaklar yalnızca bu cihazdaki tarayıcıda saklanır. Hesap, bulut senkronizasyonu, herkese açık liste veya sunucuya yükleme yoktur. Tam VIN/şasi numarası, kişisel kimlik bilgisi veya özel belge ekleme.',
     rwaTitle:'RWA katmanı — yalnızca hazırlık', rwaText:'Bu prototip gerçek mülkiyet, paylı hak, yatırım veya gelir hakkı oluşturmaz. Gelecekteki bir RWA özelliği sunulmadan önce mülkiyetin doğrulanması, hukuki sözleşmeler, saklama düzenlemeleri ve ilgili ülkelerin mevzuatına uyum gerekir.',
     linkVehicle:'Bağlantılı araç', notLinked:'Bağlantı yok', rights:'Hak incelemesi: yapılmadı', chain:'Blockchain: mint edilmedi', sale:'Durum: satışta değil', yearError:'1886 ile 2100 arasında geçerli bir yıl gir.', noEvidence:'Kanıt: henüz sunulmadı', evidence:'Kanıt referansı ekle', evidenceKind:'Kanıt türü', evidenceSource:'Kaynak referansı / dosya adı', evidenceDescription:'Bu kanıt neyle ilgili?', createEvidence:'Kanıt referansını kaydet', evidenceTag:'KANIT REFERANSI', evidencePending:'Gönderildi · doğrulanmadı',
@@ -32,7 +32,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
   try {
     const value: unknown = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]')
     if (!Array.isArray(value) || value.length > 500) return []
-    return value.filter((item): item is LocalEcosystemDraft => {
+    const valid = value.filter((item): item is LocalEcosystemDraft => {
       if (!item || typeof item !== 'object') return false
       const r = item as Record<string, unknown>
       if (typeof r.id !== 'string' || typeof r.createdAt !== 'string' || r.status !== 'local_draft_not_verified') return false
@@ -41,6 +41,8 @@ function loadDrafts(): LocalEcosystemDraft[] {
       if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
       return false
     })
+    const vehicleIds = new Set(valid.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
+    return valid.filter(item => item.recordType === 'vehicle_passport' || (item.linkedVehicleId === '' && item.recordType === 'digital_collectible') || (item.recordType !== 'digital_collectible' && item.recordType !== 'vehicle_passport' && vehicleIds.has(item.linkedVehicleId)) || (item.recordType === 'digital_collectible' && vehicleIds.has(item.linkedVehicleId)))
   } catch { return [] }
 }
 function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
@@ -95,6 +97,9 @@ export function EcosystemStudio({ language }: { language: Language }) {
           return false
         })
         if (valid.length !== data.records.length) throw new Error('Invalid records')
+        const availableVehicleIds = new Set([...drafts, ...valid].filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
+        const hasBrokenLink = valid.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
+        if (hasBrokenLink) throw new Error('Broken vehicle reference')
         setDrafts(current => {
           const known = new Set(current.map(item => item.id))
           return [...current, ...valid.filter(item => !known.has(item.id))]
@@ -106,6 +111,13 @@ export function EcosystemStudio({ language }: { language: Language }) {
     }
     reader.onerror = () => setNotice(t.importError)
     reader.readAsText(file)
+  }
+  function deleteRecord(record: LocalEcosystemDraft) {
+    if (record.recordType === 'vehicle_passport' && drafts.some(item => item.recordType !== 'vehicle_passport' && item.linkedVehicleId === record.id)) {
+      setNotice(t.linkedDelete)
+      return
+    }
+    setDrafts(current => current.filter(item => item.id !== record.id))
   }
   function vehicleName(id:string) { const vehicle=vehicles.find(item=>item.id===id);return vehicle?vehicle.year+' '+vehicle.make+' '+vehicle.model:t.notLinked }
   return <section className="ecosystem-studio section-wrap" id="studio" aria-labelledby="ecosystem-studio-title">
@@ -150,7 +162,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
         {record.recordType==='digital_collectible'&&<div className="ecosystem-record-meta"><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{t.rights}</span><span>{t.chain}</span><span>{t.sale}</span></div>}
         {record.recordType==='vehicle_passport'&&<div className="ecosystem-record-meta"><span>{record.region||'—'}</span><span>{t.noEvidence}</span></div>}
         {record.recordType==='evidence_reference'&&<div className="ecosystem-record-meta"><span>{t.linkVehicle}: {vehicleName(record.linkedVehicleId)}</span><span>{record.kind}</span><span>{record.verificationStatus}</span></div>}
-        <button type="button" onClick={()=>setDrafts(current=>current.filter(item=>item.id!==record.id))}>{t.delete}</button>
+        <button type="button" onClick={()=>deleteRecord(record)}>{t.delete}</button>
       </article>)}</div>}
     </section>
     <aside className="rwa-boundary"><h3>{t.rwaTitle}</h3><p>{t.rwaText}</p></aside><p className="ecosystem-privacy">{t.privacy}</p>
