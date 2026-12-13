@@ -1187,3 +1187,40 @@ body{
  .classic-hero-art.original-mavrion-art{min-height:250px;padding:18px}
  .original-mavrion-emblem{width:min(100%,300px);max-height:225px}
 }
+
+
+/* MAVRION brand lockup: preserve the original NETWORK emblem */
+.classic-hero-art.original-mavrion-art{
+  flex-direction:column;gap:18px;
+  background:
+    radial-gradient(ellipse at 50% 38%,rgba(40,133,210,.16),transparent 52%),
+    linear-gradient(145deg,#071426 0%,#0b1b30 48%,#040a14 100%);
+}
+.classic-hero-art.original-mavrion-art:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.22;
+  background-image:
+    linear-gradient(rgba(126,190,235,.11) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,190,235,.11) 1px,transparent 1px);
+  background-size:46px 46px;
+  mask-image:radial-gradient(ellipse at center,#000 0%,transparent 78%);
+}
+.original-mavrion-emblem{position:relative;z-index:1;width:min(100%,350px);max-height:245px;object-fit:contain}
+.original-mavrion-signature{
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;
+  text-align:center;margin:0 0 8px;
+}
+.original-mavrion-signature strong{
+  color:#f0f6ff;font:700 17px/1.1 Manrope,ui-sans-serif,sans-serif;
+  letter-spacing:.34em;text-shadow:0 0 22px rgba(100,181,240,.18);
+}
+.original-mavrion-signature span{
+  color:#91b4d2;font:600 10px/1.2 Manrope,ui-sans-serif,sans-serif;
+  letter-spacing:.28em;
+}
+.original-mavrion-signature i{font-style:normal;color:#55b8ff;padding:0 5px}
+@media(max-width:760px){
+ .classic-hero-art.original-mavrion-art{min-height:250px;gap:12px}
+ .original-mavrion-emblem{width:min(100%,275px);max-height:185px}
+ .original-mavrion-signature strong{font-size:15px}
+ .original-mavrion-signature span{font-size:9px;letter-spacing:.22em}
+}
