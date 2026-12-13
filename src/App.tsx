@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
+import type { LocalCollectibleDraft } from './types/domain'
 
 type Language = 'en' | 'tr'
 type Tab = 'overview' | 'studio' | 'marketplace' | 'founder' | 'collectors' | 'testnet'
@@ -26,7 +27,7 @@ const words = {
     footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
     tabLabel: 'Main sections', languageLabel: 'Change language',
     testnetTitle: 'Testnet tools',
-    testnetIntro: 'Technical tools for test transactions only. Nothing is deployed to mainnet from this section.',
+    testnetIntro: 'Technical information only. NFT creation and minting are completed inside the Studio.',
     back: 'Back to overview',
   },
   tr: {
@@ -45,7 +46,7 @@ const words = {
     footer: 'Bağımsız bir dijital miras projesi. Araç mülkiyeti, yatırım veya satış vaadi içermez.',
     tabLabel: 'Ana bölümler', languageLabel: 'Dili değiştir',
     testnetTitle: 'Test ağı araçları',
-    testnetIntro: 'Yalnızca test işlemleri için teknik araçlar. Bu bölümden ana ağa dağıtım yapılmaz.',
+    testnetIntro: 'Yalnızca teknik bilgilendirme alanıdır. NFT hazırlama ve basım işlemleri Stüdyo içinde tamamlanır.',
     back: 'Genel bakışa dön',
   },
 } as const
@@ -69,6 +70,7 @@ function App() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>(getTabFromHash)
   const [showStudioMint, setShowStudioMint] = useState(false)
+  const [selectedMintCollectible, setSelectedMintCollectible] = useState<LocalCollectibleDraft | null>(null)
   const t = words[language]
 
   useEffect(() => {
@@ -148,12 +150,11 @@ function App() {
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
-            <EcosystemStudio language={language} onMintCollectible={(item) => { try { window.localStorage.setItem('mavrion-classic-pending-mint', JSON.stringify({ title: item.title, description: item.description, collectionName: item.collectionName || item.title, creatorAlias: item.creatorAlias })); } catch { /* Enter metadata manually if local storage is unavailable. */ } setShowStudioMint(true) }} />
+            <EcosystemStudio language={language} onMintCollectible={(item) => { setSelectedMintCollectible(item); setShowStudioMint(true) }} />
             {showStudioMint && (
               <div className="studio-integrated-mint">
-                <button className="classic-back" type="button" onClick={() => setShowStudioMint(false)}>{language === 'tr' ? '← Stüdyo eserlerine dön' : '← Back to Studio works'}</button>
                 <Suspense fallback={<p className="tool-loading">Loading…</p>}>
-                  <TestnetMintPanel language={language} />
+                  {selectedMintCollectible && <TestnetMintPanel language={language} collectible={selectedMintCollectible} />}
                 </Suspense>
               </div>
             )}
@@ -177,9 +178,7 @@ function App() {
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
             <div className="classic-testnet-intro"><p className="eyebrow">{t.testnet}</p><h1>{t.testnetTitle}</h1><p>{t.testnetIntro}</p></div>
-            <Suspense fallback={<p className="tool-loading">Loading…</p>}>
-              <TestnetMintPanel language={language} />
-            </Suspense>
+            <p className="testnet-note">{language === 'tr' ? 'NFT basımı için Stüdyo bölümüne dön. Eserini açıp “Shasta Test Ağı’nda NFT basımını başlat” düğmesini kullan. NFT işlemi başka bir sekmede yapılmaz.' : 'Return to Studio to mint an NFT. Open your artwork and choose “Mint NFT on Shasta Testnet”. NFT minting is not performed in a separate tab.'}</p>
           </section>
         )}
       </main>
