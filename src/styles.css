@@ -182,3 +182,27 @@ button{font:inherit}
 .condition-evidence-row span{font-size:9px;color:#91b9ed}
 .condition-evidence-row small{font-size:9px;line-height:1.5;color:#8493a7}
 @media(max-width:760px){.condition-grid{grid-template-columns:1fr}.condition-card>p{min-height:0}}
+
+.condition-draft-panel{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.018)}
+.condition-draft-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.condition-draft-heading h3{font:600 16px Manrope,sans-serif;color:#e5edf7;margin:0 0 7px}
+.condition-draft-heading p{font-size:10px;line-height:1.6;color:#8f9db0;margin:0}
+.condition-draft-heading>span{flex:none;font-size:8px;letter-spacing:.06em;color:#e8bf79;border:1px solid rgba(232,191,121,.3);padding:6px 8px;border-radius:20px}
+.condition-draft-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.condition-draft-form label{display:grid;gap:6px;font-size:10px;color:#aab6c6}
+.condition-draft-form input,.condition-draft-form select,.condition-draft-form textarea{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0a121f;color:#e5edf7;font:inherit;font-size:11px}
+.condition-draft-form textarea{resize:vertical;line-height:1.6}
+.condition-draft-full{grid-column:1/-1}
+.condition-draft-submit{justify-self:start;border:0;border-radius:7px;padding:11px 15px;background:#dbeaff;color:#081321;font-size:11px;font-weight:700;cursor:pointer}
+.condition-draft-records{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}
+.condition-draft-records h4{margin:0 0 10px;font-size:11px;color:#dce6f2}
+.condition-draft-empty{font-size:10px;color:#8f9db0}
+.condition-draft-record{padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:rgba(0,0,0,.12)}
+.condition-draft-record>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.condition-draft-record strong{font-size:10px;color:#dce6f2}
+.condition-draft-record span,.condition-draft-record small{font-size:9px;color:#e8bf79}
+.condition-draft-record p{font-size:10px;line-height:1.6;color:#aab6c6}
+.condition-draft-record p b{color:#e5edf7}
+.condition-draft-record button{border:0;background:transparent;color:#91b9ed;font-size:10px;padding:4px 0;cursor:pointer}
+.condition-draft-privacy{font-size:9px;line-height:1.6;color:#8292a7;margin:14px 0 0}
+@media(max-width:520px){.condition-draft-form{grid-template-columns:1fr}.condition-draft-full{grid-column:auto}.condition-draft-heading{display:grid}}
