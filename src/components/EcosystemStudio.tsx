@@ -314,10 +314,7 @@ export function EcosystemStudio({ language }: { language: Language }) {
       </form>
     </div>
 
-    <section className="studio-integrated-mint" aria-label={language==='tr'?'Stüdyo NFT basım alanı':'Studio NFT minting area'}>
-      {mintCollectible && <button type="button" className="collection-open-button" onClick={() => setMintCollectible(null)}>{language==='tr'?'Stüdyo eserlerine dön':'Back to Studio works}</button>}
-      <StudioMintPanel language={language} collectible={mintCollectible} />
-    </section>
+
 
     {notice&&<p className="ecosystem-notice" role="status">{notice}</p>}
     <section className="collection-gallery" aria-labelledby="collection-gallery-title">
@@ -346,6 +343,11 @@ export function EcosystemStudio({ language }: { language: Language }) {
         </div>
         <div className="collection-detail-works" aria-label={t.items}>{items.map(item => <button type="button" className={item.id === active.id ? 'is-active' : ''} key={item.id} onClick={() => setSelectedArtworkId(item.id)}>{item.artworkDataUrl && <img src={item.artworkDataUrl} alt=""/>}<span>{item.editionNumber || '—'}. {item.title}</span></button>)}</div>
       </section> })()}
+    </section>
+
+    <section className="studio-integrated-mint" aria-label={language==='tr'?'Stüdyo NFT basım alanı':'Studio NFT minting area'}>
+      {mintCollectible && <button type="button" className="collection-open-button" onClick={() => setMintCollectible(null)}>{language==='tr'?'Stüdyo eserlerine dön':'Back to Studio works'}</button>}
+      <StudioMintPanel language={language} collectible={mintCollectible} />
     </section>
     <section className="ecosystem-records" aria-labelledby="ecosystem-records-title"><div className="ecosystem-records-heading"><div><p className="eyebrow">{t.records}</p><h3 id="ecosystem-records-title">{drafts.length}</h3></div><div className="ecosystem-backup-actions"><button type="button" className="ecosystem-export" onClick={exportBackup} disabled={!drafts.length}>{t.export}</button><label className="ecosystem-export ecosystem-import">{t.import}<input type="file" accept="application/json,.json" onChange={importBackup}/></label></div></div>
       {!drafts.length?<p className="empty-state">{t.empty}</p>:<div className="ecosystem-record-list">{drafts.map(record=><article className="ecosystem-record" key={record.id}>
