@@ -112,12 +112,8 @@ function App() {
                 <button className="button button-primary studio-entry-button" type="button" onClick={() => selectTab('studio')}><svg className="studio-entry-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M3 22c1-3 3-5 6-5h4l5-7c2-2 4-3 8-3h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H3z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m16 17 5-7c1-1 3-2 5-2h8c3 0 5 1 7 4l3 5M5 22h46" fill="none" stroke="#8bb9f1" strokeWidth="1.5" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/></svg><span>{t.openStudio}</span><span className="studio-entry-arrow" aria-hidden="true">↗</span></button>
                 <p className="parent-brand">{t.network}</p>
               </div>
-              <div className="classic-hero-art original-mavrion-art token-emblem-art" aria-label="MAVRION TOKEN M emblem with orbit rings">
-                <div className="token-mark classic-token-mark" aria-hidden="true">
-                  <div className="token-orbit orbit-one"></div>
-                  <div className="token-orbit orbit-two"></div>
-                  <div className="token-core">M</div>
-                </div>
+              <div className="classic-hero-art original-mavrion-art token-emblem-art" aria-label="MAVRION TOKEN emblem">
+                <div className="token-mark" aria-hidden="true"><div className="token-orbit orbit-one"></div><div className="token-orbit orbit-two"></div><div className="token-core">M</div></div>
                 <div className="original-mavrion-signature">
                   <strong>MAVRION</strong>
                   <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
