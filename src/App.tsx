@@ -1,0 +1,166 @@
+import { useState } from 'react'
+
+type Language = 'en' | 'tr'
+
+const copy = {
+  en: {
+    eyebrow: 'A MAVRION NETWORK EXPERIENCE',
+    headline: 'Where automotive heritage meets the digital world.',
+    intro: 'Discover remarkable vehicles, preserve their stories and explore digital collectibles — in one trusted destination.',
+    explore: 'Explore the collection',
+    passport: 'Explore a vehicle passport',
+    featured: 'FEATURED VEHICLE',
+    demo: 'DEMONSTRATION RECORD',
+    vehicle: '1967 Heritage Coupe',
+    vehicleText: 'A sample classic-vehicle profile created to demonstrate the MAVRION CLASSIC passport experience.',
+    passportTitle: 'A story worth preserving.',
+    passportText: 'Explore a vehicle profile designed to bring its history, documents and expert reviews together. Every claim will show its evidence and verification status.',
+    status: 'Verification status',
+    owner: 'Owner supplied',
+    evidence: 'Evidence timeline',
+    evidenceText: 'Documents and expert attestations will appear here when submitted and reviewed.',
+    collections: 'DIGITAL COLLECTIBLES',
+    collectionTitle: 'Collect the stories. Celebrate the design.',
+    collectionText: 'Discover original digital art and licensed creator collections inspired by automotive culture.',
+    original: 'MAVRION ORIGINALS',
+    creators: 'CREATOR MARKET',
+    originalText: 'Original collections created for MAVRION, with rights and provenance documented.',
+    creatorsText: 'A future home for independent artists and automotive designers.',
+    trust: 'BUILT ON TRUST',
+    trustTitle: 'Evidence first. Transparency always.',
+    trustText: 'A blockchain record can help make a record tamper-evident. It cannot prove that an off-chain claim is true. MAVRION keeps evidence, review and verification status visible as separate things.',
+    network: 'Part of MAVRION NETWORK',
+    footer: 'An evolving product concept. Demonstration content only — no live vehicle ownership, NFT sale or investment offer.',
+    menu: 'Menu',
+  },
+  tr: {
+    eyebrow: 'MAVRION NETWORK DENEYİMİ',
+    headline: 'Otomotiv mirasının dijital dünyayla buluştuğu yer.',
+    intro: 'Özel araçları keşfet, hikâyelerini koru ve dijital koleksiyonları tek bir güvenilir merkezde incele.',
+    explore: 'Koleksiyonu keşfet',
+    passport: 'Araç pasaportunu incele',
+    featured: 'ÖNE ÇIKAN ARAÇ',
+    demo: 'ÖRNEK KAYIT',
+    vehicle: '1967 Heritage Coupe',
+    vehicleText: 'MAVRION CLASSIC araç pasaportu deneyimini göstermek için hazırlanmış örnek bir klasik araç profili.',
+    passportTitle: 'Korunmaya değer bir hikâye.',
+    passportText: 'Araç geçmişini, belgeleri ve uzman incelemelerini bir araya getiren profil yapısını keşfet. Her iddianın kanıtı ve doğrulama durumu ayrı gösterilecek.',
+    status: 'Doğrulama durumu',
+    owner: 'Araç sahibi beyanı',
+    evidence: 'Kanıt geçmişi',
+    evidenceText: 'Belgeler ve uzman onayları gönderilip incelendiğinde burada gösterilecek.',
+    collections: 'DİJİTAL KOLEKSİYONLAR',
+    collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
+    collectionText: 'Otomotiv kültüründen ilham alan özgün dijital sanatları ve lisanslı üretici koleksiyonlarını keşfet.',
+    original: 'MAVRION ORIGINALS',
+    creators: 'CREATOR MARKET',
+    originalText: 'Hakları ve kökeni belgelenmiş, MAVRION için oluşturulan özgün koleksiyonlar.',
+    creatorsText: 'Bağımsız sanatçılar ve otomotiv tasarımcıları için gelecekte açılacak alan.',
+    trust: 'GÜVEN ÜZERİNE KURULU',
+    trustTitle: 'Önce kanıt. Her zaman şeffaflık.',
+    trustText: 'Blockchain kaydı, verilerin sonradan değiştirilmesini fark etmeye yardımcı olabilir; zincir dışındaki bir iddianın doğru olduğunu tek başına kanıtlamaz. MAVRION kanıtı, incelemeyi ve doğrulama durumunu ayrı ayrı gösterir.',
+    network: 'MAVRION NETWORK çatısı altında',
+    footer: 'Geliştirme aşamasındaki ürün konsepti. Yalnızca örnek içerik — gerçek araç sahipliği, NFT satışı veya yatırım teklifi değildir.',
+    menu: 'Menü',
+  },
+} satisfies Record<Language, Record<string, string>>
+
+function App() {
+  const [language, setLanguage] = useState<Language>('en')
+  const t = copy[language]
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="MAVRION NETWORK home">
+          <span className="brand-mark">M</span>
+          <span className="brand-copy"><strong>MAVRION</strong><small>NETWORK</small></span>
+        </a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          <a href="#passport">Vehicle passport</a>
+          <a href="#collectibles">Collectibles</a>
+          <a href="#trust">Our principles</a>
+        </nav>
+        <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label="Change language">
+          {language === 'en' ? 'TR' : 'EN'}
+        </button>
+      </header>
+
+      <main id="top">
+        <section className="hero section-wrap">
+          <div className="hero-copy">
+            <p className="eyebrow">{t.eyebrow}</p>
+            <h1>{t.headline}</h1>
+            <p className="lead">{t.intro}</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#collectibles">{t.explore}</a>
+              <a className="button button-quiet" href="#passport">{t.passport}</a>
+            </div>
+            <p className="parent-brand">{t.network}</p>
+          </div>
+          <div className="hero-art" aria-label="Abstract silver classic-car inspired line artwork">
+            <div className="orbit orbit-one" />
+            <div className="orbit orbit-two" />
+            <div className="car-shape"><span /><i /><b /></div>
+            <div className="art-caption">HERITAGE · DESIGN · PROVENANCE</div>
+          </div>
+        </section>
+
+        <section className="feature section-wrap" id="passport">
+          <div className="section-heading">
+            <p className="eyebrow">{t.featured}</p>
+            <span className="demo-label">{t.demo}</span>
+          </div>
+          <div className="vehicle-card">
+            <div className="vehicle-visual">
+              <div className="vehicle-glow" />
+              <div className="vehicle-silhouette"><span /><i /><b /></div>
+              <span className="visual-year">1967</span>
+            </div>
+            <div className="vehicle-info">
+              <p className="eyebrow">MAVRION VEHICLE PASSPORT · DEMO 001</p>
+              <h2>{t.vehicle}</h2>
+              <p>{t.vehicleText}</p>
+              <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
+              <div className="evidence-box"><span className="evidence-dot" /><div><strong>{t.evidence}</strong><p>{t.evidenceText}</p></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="collectibles section-wrap" id="collectibles">
+          <p className="eyebrow">{t.collections}</p>
+          <h2>{t.collectionTitle}</h2>
+          <p className="section-intro">{t.collectionText}</p>
+          <div className="collection-grid">
+            <article className="collection-tile tile-original">
+              <div className="tile-art"><span>MC</span><i>01</i></div>
+              <p className="eyebrow">{t.original}</p>
+              <h3>Designed to become heritage.</h3>
+              <p>{t.originalText}</p>
+            </article>
+            <article className="collection-tile tile-creator">
+              <div className="tile-art"><span>✳</span><i>02</i></div>
+              <p className="eyebrow">{t.creators}</p>
+              <h3>Independent vision. Shared passion.</h3>
+              <p>{t.creatorsText}</p>
+            </article>
+          </div>
+        </section>
+
+        <section className="trust-section section-wrap" id="trust">
+          <p className="eyebrow">{t.trust}</p>
+          <h2>{t.trustTitle}</h2>
+          <p>{t.trustText}</p>
+        </section>
+      </main>
+
+      <footer className="footer section-wrap">
+        <div className="footer-brand"><span className="brand-mark">M</span><strong>MAVRION NETWORK</strong></div>
+        <p>{t.footer}</p>
+        <small>BEYOND EVERY NETWORK</small>
+      </footer>
+    </div>
+  )
+}
+
+export default App
