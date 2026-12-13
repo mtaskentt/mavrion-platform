@@ -271,3 +271,33 @@ button{font:inherit}
 @media(max-width:520px){.ecosystem-studio-heading{display:grid}.ecosystem-form{grid-template-columns:1fr;padding:14px}.ecosystem-form h3,.ecosystem-full{grid-column:auto}.ecosystem-records-heading{align-items:flex-end}}
 
 .ecosystem-backup-actions{display:flex;gap:8px;flex-wrap:wrap}.ecosystem-import{display:inline-flex;align-items:center;cursor:pointer}.ecosystem-import input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+
+/* Keep every primary destination reachable on narrow screens. */
+@media(max-width:760px){
+  .topbar{
+    height:auto;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px 12px;
+    padding:12px 0 0;
+  }
+  .desktop-nav{
+    display:flex;
+    grid-column:1/-1;
+    width:100%;
+    min-width:0;
+    gap:18px;
+    overflow-x:auto;
+    padding:0 0 12px;
+    white-space:nowrap;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  .desktop-nav a{
+    display:inline-flex;
+    align-items:center;
+    min-height:34px;
+    flex:none;
+  }
+}
