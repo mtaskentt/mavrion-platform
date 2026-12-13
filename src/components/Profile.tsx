@@ -28,6 +28,7 @@ export function Profile({ language }: { language: Language }) {
   const trust = useMemo(() => new TrustAdapter({ checkTimeout: 15000, openAppWithDeeplink: false, openUrlWhenWalletNotFound: false }), [])
   const tronlink = useMemo(() => new TronLinkAdapter(), [])
   const [wallet, setWallet] = useState('')
+  const [activeAdapter, setActiveAdapter] = useState<Adapter | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -38,6 +39,7 @@ export function Profile({ language }: { language: Language }) {
       await adapter.connect()
       if (!adapter.address) throw new Error('Wallet returned no address.')
       setWallet(adapter.address)
+      setActiveAdapter(adapter)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
     } finally {
@@ -55,7 +57,7 @@ export function Profile({ language }: { language: Language }) {
       <div className="marketplace-wallet-actions">
         <button className="button button-primary" disabled={busy} onClick={() => void connect(trust)}>{busy ? t.busy : t.connectTrust}</button>
         <button className="button button-quiet" disabled={busy} onClick={() => void connect(tronlink)}>{t.connectTron}</button>
-        {wallet && <button className="button button-quiet" disabled={busy} onClick={() => setWallet('')}>{t.disconnect}</button>}
+        {wallet && <button className="button button-quiet" disabled={busy} onClick={() => { void activeAdapter?.disconnect(); setActiveAdapter(null); setWallet('') }}>{t.disconnect}</button>}
       </div>
       {wallet && <p className="marketplace-wallet">{t.wallet}: {wallet}</p>}
       <p className="marketplace-help">{t.authPending}</p>
