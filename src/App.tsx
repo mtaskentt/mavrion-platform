@@ -44,7 +44,7 @@ const copy = {
     historyText: 'Events are shown with their source and evidence status. A timeline entry is not proof unless independently checked.',
     noEvidence: 'No evidence attached',
     historyKind: 'Record type',
-    kindLabels: { identity: 'Identity', restoration: 'Restoration', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
+
     collections: 'DIGITAL COLLECTIBLES',
     collectionTitle: 'Collect the stories. Celebrate the design.',
     collectionText: 'Discover original digital art and licensed creator collections inspired by automotive culture.',
@@ -103,7 +103,7 @@ const copy = {
     historyText: 'Kayıtlar kaynağı ve kanıt durumuyla gösterilir. Bağımsız olarak kontrol edilmedikçe zaman çizelgesindeki bir kayıt tek başına kanıt değildir.',
     noEvidence: 'Ekli kanıt yok',
     historyKind: 'Kayıt türü',
-    kindLabels: { identity: 'Kimlik', restoration: 'Restorasyon', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
+
     collections: 'DİJİTAL KOLEKSİYONLAR',
     collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
     collectionText: 'Otomotiv kültüründen ilham alan özgün dijital sanatları ve lisanslı üretici koleksiyonlarını keşfet.',
@@ -125,6 +125,11 @@ const copy = {
   },
  } satisfies Record<Language, Record<string, string>>
 
+const historyKindCopy: Record<Language, Record<HistoryEventKind, string>> = {
+  en: { identity: 'Identity', restoration: 'Restoration', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
+  tr: { identity: 'Kimlik', restoration: 'Restorasyon', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
+}
+
 const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
   en: {
     submitted: 'Submitted · not verified',
@@ -143,7 +148,7 @@ const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const t = copy[language]
-  const evidenceStatusLabel = evidenceStatusCopy[language]
+  const evidenceStatusLabel = evidenceStatusCopy[language]\n  const historyKindLabel = historyKindCopy[language]
 
   return (
     <div className="app-shell">
@@ -217,7 +222,7 @@ function App() {
                 <div className="history-list">
                   {demoVehicle.history.map((event) => (
                     <article className="history-event" key={event.id}>
-                      <div className="history-event-top"><span>{t.kindLabels[event.kind]}</span><time>{event.dateLabel}</time></div>
+                      <div className="history-event-top"><span>{historyKindLabel[event.kind]}</span><time>{event.dateLabel}</time></div>
                       <strong>{event.title}</strong>
                       <p>{event.description}</p>
                       <small>{t.submittedBy}: {event.submittedBy} · {evidenceStatusLabel.submitted}</small>
