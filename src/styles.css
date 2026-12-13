@@ -713,3 +713,21 @@ body{
  .classic-tabs button{padding-inline:6px;font-size:9px}
  .language-switch{padding:7px 8px}
 }
+
+
+/* MAVRION CLASSIC — dedicated automotive identity mark */
+.brand-mark.car-brand-mark{
+  width:42px;height:42px;flex:none;display:grid;place-items:center;
+  border:1px solid rgba(184,207,235,.48);border-radius:11px;
+  color:#dce8f6;
+  background:linear-gradient(145deg,rgba(220,234,250,.10),rgba(46,82,127,.13));
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 20px rgba(0,0,0,.16);
+}
+.car-brand-mark:after{content:none}
+.car-brand-mark svg{display:block;width:34px;height:24px;overflow:visible}
+.footer-brand .brand-mark.car-brand-mark{width:34px;height:34px;border-radius:9px}
+.footer-brand .car-brand-mark svg{width:28px;height:20px}
+@media(max-width:390px){
+  .brand-mark.car-brand-mark{width:34px;height:34px}
+  .car-brand-mark svg{width:29px;height:21px}
+}
