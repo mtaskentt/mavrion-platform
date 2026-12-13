@@ -1300,3 +1300,11 @@ body{
   .classic-token-mark .token-orbit{width:190px;height:190px}
   .classic-token-mark .orbit-two{width:225px;height:225px}
 }
+
+
+/* Exact MAVRION NETWORK token-mark styling copied from the main index */
+.classic-hero-art.token-emblem-art .token-mark{min-height:280px;position:relative;display:flex;align-items:center;justify-content:center;width:100%}
+.classic-hero-art.token-emblem-art .token-core{width:150px;height:150px;border-radius:34px;display:flex;align-items:center;justify-content:center;font-size:92px;font-weight:900;color:#eaf5ff;border:1px solid rgba(90,180,255,.65);background:linear-gradient(145deg,#172d48,#050b17);box-shadow:0 0 90px rgba(38,156,255,.3),inset 0 0 30px rgba(120,190,255,.08);transform:rotate(-12deg);text-shadow:0 0 24px rgba(38,156,255,.8)}
+.classic-hero-art.token-emblem-art .token-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(38,156,255,.24);border-radius:50%;transform:rotate(-28deg) scaleY(.55)}
+.classic-hero-art.token-emblem-art .orbit-two{width:290px;height:290px;transform:rotate(45deg) scaleY(.55);border-color:rgba(160,190,220,.17)}
+@media(max-width:760px){.classic-hero-art.token-emblem-art .token-mark{min-height:210px}}
