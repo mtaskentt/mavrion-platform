@@ -114,4 +114,16 @@ export interface LocalCollectibleDraft {
   createdAt: string;
   status: LocalRecordStatus;
 }
-export type LocalEcosystemDraft = LocalVehiclePassportDraft | LocalCollectibleDraft;
+export type LocalEcosystemDraft = LocalVehiclePassportDraft | LocalCollectibleDraft | LocalEvidenceDraft;
+
+export type LocalEvidenceKind = 'invoice_reference' | 'inspection_reference' | 'photo_reference' | 'restoration_reference' | 'ownership_reference' | 'other_reference';
+export interface LocalEvidenceDraft {
+  id: string;
+  recordType: 'evidence_reference';
+  linkedVehicleId: string;
+  kind: LocalEvidenceKind;
+  sourceLabel: string;
+  description: string;
+  createdAt: string;
+  status: 'submitted_not_verified';
+}
