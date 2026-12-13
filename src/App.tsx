@@ -54,6 +54,23 @@ const copy = {
     historyText: 'Events are shown with their source and evidence status. A timeline entry is not proof unless independently checked.',
     noEvidence: 'No evidence attached',
     historyKind: 'Record type',
+    conditionTitle: 'Vehicle condition & restoration areas',
+    conditionIntro: 'A complete classic-car record covers appearance, structure and cabin as well as mechanical condition.',
+    conditionStatus: 'No evidence supplied in this demo',
+    conditionBodywork: 'Bodywork & structure',
+    conditionBodyworkText: 'Panels, rust, corrosion, dents, welding, structural repairs and replaced sections.',
+    conditionPaint: 'Paint & finish',
+    conditionPaintText: 'Original colour (if evidenced), repainting, colour changes, paint type, finish and paint-thickness readings.',
+    conditionDesign: 'Design & exterior details',
+    conditionDesignText: 'Body lines, trim, lights, glass, bumpers, wheels and period-correct or modified details.',
+    conditionMechanical: 'Engine & mechanics',
+    conditionMechanicalText: 'Engine, gearbox, brakes, suspension, steering, cooling and drivetrain records.',
+    conditionInterior: 'Interior & cabin',
+    conditionInteriorText: 'Seats, upholstery, dashboard, instruments, carpets, headliner and interior originality.',
+    conditionPhotoLabel: 'Photo record',
+    conditionPhotoText: 'Before / during / after photos can be attached when supplied.',
+    conditionEvidenceLabel: 'Supporting evidence',
+    conditionEvidenceText: 'Workshop invoices, parts records, inspection reports and dated photographs.',
 
     collections: 'DIGITAL COLLECTIBLES',
     collectionTitle: 'Collect the stories. Celebrate the design.',
@@ -122,6 +139,23 @@ const copy = {
     historyText: 'Motor-mekanik, kaporta, boya, tasarım ve restorasyon kayıtları kaynakları ve kanıt durumlarıyla gösterilir. Bağımsız kontrol edilmedikçe tek başına kanıt sayılmaz.',
     noEvidence: 'Ekli kanıt yok',
     historyKind: 'Kayıt türü',
+    conditionTitle: 'Araç durumu ve restorasyon alanları',
+    conditionIntro: 'Eksiksiz bir klasik otomobil kaydı; mekanik durumun yanında görünümü, gövdeyi ve iç mekânı da kapsar.',
+    conditionStatus: 'Bu örnekte henüz kanıt sunulmadı',
+    conditionBodywork: 'Kaporta ve gövde',
+    conditionBodyworkText: 'Paneller, pas, korozyon, göçük, kaynak, yapısal onarım ve değişen parçalar.',
+    conditionPaint: 'Boya ve yüzey',
+    conditionPaintText: 'Kanıtlanabiliyorsa fabrika rengi, yeniden boya, renk değişimi, boya türü, yüzey durumu ve boya kalınlığı ölçümleri.',
+    conditionDesign: 'Tasarım ve dış detaylar',
+    conditionDesignText: 'Gövde çizgileri, çıtalar, farlar, camlar, tamponlar, jantlar ve döneme uygun veya değiştirilmiş detaylar.',
+    conditionMechanical: 'Motor ve mekanik',
+    conditionMechanicalText: 'Motor, şanzıman, fren, süspansiyon, direksiyon, soğutma ve aktarma organları kayıtları.',
+    conditionInterior: 'İç mekân ve döşeme',
+    conditionInteriorText: 'Koltuklar, döşeme, gösterge paneli, göstergeler, halı, tavan döşemesi ve iç mekân orijinalliği.',
+    conditionPhotoLabel: 'Fotoğraf kaydı',
+    conditionPhotoText: 'Varsa işlem öncesi / sırası / sonrası fotoğraflar eklenebilir.',
+    conditionEvidenceLabel: 'Destekleyici kanıt',
+    conditionEvidenceText: 'Servis faturaları, parça kayıtları, ekspertiz raporları ve tarihli fotoğraflar.',
 
     collections: 'DİJİTAL KOLEKSİYONLAR',
     collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
@@ -232,6 +266,30 @@ function App() {
                   <div><dt>{t.regionLabel}</dt><dd>{demoVehicle.identity.region}</dd></div>
                 </dl>
                 <p>{t.privacyLabel}: {demoVehicle.identity.privacyNote}</p>
+              </section>
+              <section className="condition-panel" aria-labelledby="condition-heading">
+                <h3 id="condition-heading">{t.conditionTitle}</h3>
+                <p>{t.conditionIntro}</p>
+                <div className="condition-grid">
+                  {([
+                    ['bodywork', t.conditionBodywork, t.conditionBodyworkText],
+                    ['paint', t.conditionPaint, t.conditionPaintText],
+                    ['design', t.conditionDesign, t.conditionDesignText],
+                    ['mechanical', t.conditionMechanical, t.conditionMechanicalText],
+                    ['interior', t.conditionInterior, t.conditionInteriorText],
+                  ] as const).map(([key, title, description]) => (
+                    <article className="condition-card" key={key}>
+                      <div className="condition-card-top"><strong>{title}</strong><span>{t.conditionStatus}</span></div>
+                      <p>{description}</p>
+                      <div className="condition-evidence-row">
+                        <span>{t.conditionPhotoLabel}</span><small>{t.conditionPhotoText}</small>
+                      </div>
+                      <div className="condition-evidence-row">
+                        <span>{t.conditionEvidenceLabel}</span><small>{t.conditionEvidenceText}</small>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </section>
               <section className="expert-panel">
                 <div><strong>{t.expertTitle}</strong><span>{t.notReviewed}</span></div>
