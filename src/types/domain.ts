@@ -55,7 +55,7 @@ export interface DigitalCollection {
 }
 
 
-export type HistoryEventKind = 'identity' | 'restoration' | 'maintenance' | 'ownership' | 'exhibition';
+export type HistoryEventKind = 'identity' | 'restoration' | 'bodywork' | 'paint' | 'design' | 'maintenance' | 'ownership' | 'exhibition';
 
 export interface VehicleHistoryEvent {
   id: string;
