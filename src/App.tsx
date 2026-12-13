@@ -8,7 +8,6 @@ type Tab = 'overview' | 'studio' | 'marketplace' | 'founder' | 'collectors' | 't
 const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
 const FounderCollection = lazy(() => import('./components/FounderCollection').then(module => ({ default: module.FounderCollection })))
 const Collectors = lazy(() => import('./components/Collectors').then(module => ({ default: module.Collectors })))
-const StudioMintPanel = lazy(() => import('./components/StudioMintPanel').then(module => ({ default: module.StudioMintPanel })))
 
 const words = {
   en: {
@@ -69,8 +68,6 @@ function getTabFromHash(): Tab {
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>(getTabFromHash)
-  const [showStudioMint, setShowStudioMint] = useState(false)
-  const [selectedMintCollectible, setSelectedMintCollectible] = useState<LocalCollectibleDraft | null>(null)
   const t = words[language]
 
   useEffect(() => {
@@ -150,14 +147,7 @@ function App() {
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
-            <EcosystemStudio language={language} onMintCollectible={(item) => { setSelectedMintCollectible(item); setShowStudioMint(true) }} />
-            {showStudioMint && (
-              <div className="studio-integrated-mint">
-                <Suspense fallback={<p className="tool-loading">Loading…</p>}>
-                  {selectedMintCollectible && <StudioMintPanel language={language} collectible={selectedMintCollectible} />}
-                </Suspense>
-              </div>
-            )}
+            <EcosystemStudio language={language} />
           </section>
         )}
 
