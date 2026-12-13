@@ -22,7 +22,6 @@ const copy = {
     evidence: 'Evidence timeline',
     evidenceText: 'Each item shows who submitted it, when it was added and whether it has been reviewed.',
     submitted: 'Submitted · not verified',
-    evidenceStatuses: { submitted: 'Submitted · not verified', under_review: 'Under review', accepted: 'Accepted after review', rejected: 'Rejected' },
     rightsNotice: 'Rights matter: collections must use original or properly licensed artwork. Owning an NFT does not automatically transfer copyright or ownership of a physical vehicle.',
     submittedBy: 'Submitted by',
     sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
@@ -58,7 +57,6 @@ const copy = {
     evidence: 'Kanıt geçmişi',
     evidenceText: 'Her kayıt; kimin gönderdiğini, ne zaman eklendiğini ve incelenip incelenmediğini gösterir.',
     submitted: 'Gönderildi · doğrulanmadı',
-    evidenceStatuses: { submitted: 'Gönderildi · doğrulanmadı', under_review: 'İncelemede', accepted: 'İnceleme sonrası kabul edildi', rejected: 'Reddedildi' },
     rightsNotice: 'Telif hakları önemlidir: koleksiyonlarda özgün veya usulüne uygun lisanslanmış eserler kullanılmalıdır. NFT sahibi olmak, telif hakkını veya gerçek aracın mülkiyetini kendiliğinden devretmez.',
     submittedBy: 'Gönderen',
     sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
@@ -77,12 +75,27 @@ const copy = {
     footer: 'Geliştirme aşamasındaki ürün konsepti. Yalnızca örnek içerik — gerçek araç sahipliği, NFT satışı veya yatırım teklifi değildir.',
     menu: 'Menü',
   },
-} satisfies Record<Language, Record<string, string>>
+ } satisfies Record<Language, Record<string, string>>
+
+const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
+  en: {
+    submitted: 'Submitted · not verified',
+    under_review: 'Under review',
+    accepted: 'Accepted after review',
+    rejected: 'Rejected',
+  },
+  tr: {
+    submitted: 'Gönderildi · doğrulanmadı',
+    under_review: 'İncelemede',
+    accepted: 'İnceleme sonrası kabul edildi',
+    rejected: 'Reddedildi',
+  },
+}
 
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const t = copy[language]
-  const evidenceStatusLabel: Record<EvidenceStatus, string> = t.evidenceStatuses
+  const evidenceStatusLabel = evidenceStatusCopy[language]
 
   return (
     <div className="app-shell">
