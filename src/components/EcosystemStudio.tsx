@@ -37,7 +37,8 @@ function loadDrafts(): LocalEcosystemDraft[] {
       const r = item as Record<string, unknown>
       if (typeof r.id !== 'string' || typeof r.createdAt !== 'string' || r.status !== 'local_draft_not_verified') return false
       if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && typeof r.model === 'string' && typeof r.year === 'number' && Number.isInteger(r.year) && typeof r.region === 'string' && typeof r.description === 'string' && r.evidenceStatus === 'not_submitted'
-      if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && typeof r.description === 'string' && r.verificationStatus === 'submitted_not_verified'\n      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
+      if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && typeof r.description === 'string' && r.verificationStatus === 'submitted_not_verified'
+      if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && typeof r.creatorAlias === 'string' && typeof r.linkedVehicleId === 'string' && typeof r.description === 'string' && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale'
       return false
     })
   } catch { return [] }
@@ -48,7 +49,8 @@ export function EcosystemStudio({ language }: { language: Language }) {
   const t = copy[language]
   const [drafts,setDrafts] = useState<LocalEcosystemDraft[]>(loadDrafts)
   const [make,setMake] = useState(''); const [model,setModel] = useState(''); const [year,setYear] = useState('1967'); const [region,setRegion] = useState(''); const [vehicleDescription,setVehicleDescription] = useState('')
-  const [evidenceVehicleId,setEvidenceVehicleId] = useState(''); const [evidenceKind,setEvidenceKind] = useState<LocalEvidenceKind>('invoice_reference'); const [evidenceSource,setEvidenceSource] = useState(''); const [evidenceDescription,setEvidenceDescription] = useState('')\n  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
+  const [evidenceVehicleId,setEvidenceVehicleId] = useState(''); const [evidenceKind,setEvidenceKind] = useState<LocalEvidenceKind>('invoice_reference'); const [evidenceSource,setEvidenceSource] = useState(''); const [evidenceDescription,setEvidenceDescription] = useState('')
+  const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEY,JSON.stringify(drafts)) } catch { /* JSON export remains available. */ } },[drafts])
   const vehicles = drafts.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport')
   function addVehicle(event: FormEvent<HTMLFormElement>) {
@@ -62,7 +64,12 @@ export function EcosystemStudio({ language }: { language: Language }) {
     const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
     setDrafts(current=>[record,...current]);setCollectibleTitle('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setNotice(t.saved)
   }
-  function addEvidence(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const record: LocalEvidenceDraft={id:createId(),recordType:'evidence_reference',linkedVehicleId:evidenceVehicleId,kind:evidenceKind,sourceLabel:evidenceSource.trim(),description:evidenceDescription.trim(),createdAt:new Date().toISOString(),status:'local_draft_not_verified',verificationStatus:'submitted_not_verified'}\n    setDrafts(current=>[record,...current]);setEvidenceSource('');setEvidenceDescription('');setNotice(t.saved)\n  }\n  function exportBackup() {
+  function addEvidence(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const record: LocalEvidenceDraft={id:createId(),recordType:'evidence_reference',linkedVehicleId:evidenceVehicleId,kind:evidenceKind,sourceLabel:evidenceSource.trim(),description:evidenceDescription.trim(),createdAt:new Date().toISOString(),status:'local_draft_not_verified',verificationStatus:'submitted_not_verified'}
+    setDrafts(current=>[record,...current]);setEvidenceSource('');setEvidenceDescription('');setNotice(t.saved)
+  }
+  function exportBackup() {
     const payload={format:'mavrion-classic-ecosystem-drafts',version:1,exportedAt:new Date().toISOString(),records:drafts}
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const anchor=document.createElement('a')
     anchor.href=url;anchor.download='mavrion-classic-ecosystem-backup.json';document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url)
