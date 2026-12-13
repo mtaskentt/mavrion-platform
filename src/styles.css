@@ -1169,3 +1169,21 @@ body{
 @media(prefers-reduced-motion:reduce){
  .eos-emblem-disc,.network-lines,.network-points{animation:none!important}
 }
+
+
+/* Use the exact original MAVRION NETWORK artwork in the CLASSIC hero */
+.classic-hero-art.original-mavrion-art{
+  display:flex;align-items:center;justify-content:center;position:relative;
+  min-height:330px;padding:24px;overflow:hidden;
+  border:1px solid rgba(126,174,226,.16);border-radius:4px 20px 4px 20px;
+  background:radial-gradient(ellipse at 50% 48%,rgba(32,116,197,.12),transparent 62%),linear-gradient(145deg,#0b1930,#050b16);
+  box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.04);
+}
+.original-mavrion-emblem{
+  display:block;width:min(100%,390px);height:auto;max-height:300px;
+  object-fit:contain;filter:drop-shadow(0 14px 30px rgba(0,0,0,.24));
+}
+@media(max-width:760px){
+ .classic-hero-art.original-mavrion-art{min-height:250px;padding:18px}
+ .original-mavrion-emblem{width:min(100%,300px);max-height:225px}
+}
