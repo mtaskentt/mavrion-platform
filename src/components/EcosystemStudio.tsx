@@ -138,13 +138,14 @@ export function EcosystemStudio({ language }: { language: Language }) {
           if (incomingIds.has(item.id)) throw new Error('Duplicate record ID')
           incomingIds.add(item.id)
         }
-        const availableVehicleIds = new Set([...drafts, ...valid].filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
-        const hasBrokenLink = valid.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
+        const knownIds = new Set(drafts.map(item => item.id))
+        const newRecords = valid.filter(item => !knownIds.has(item.id))
+        const availableVehicleIds = new Set([...drafts, ...newRecords].filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
+        const hasBrokenLink = newRecords.some(item => item.recordType === 'evidence_reference' ? !availableVehicleIds.has(item.linkedVehicleId) : item.recordType === 'digital_collectible' ? item.linkedVehicleId !== '' && !availableVehicleIds.has(item.linkedVehicleId) : false)
         if (hasBrokenLink) throw new Error('Broken vehicle reference')
         setDrafts(current => {
-          const known = new Set(current.map(item => item.id))
-          if (valid.some(item => known.has(item.id))) throw new Error('Record already exists')
-          return [...current, ...valid]
+          const currentIds = new Set(current.map(item => item.id))
+          return [...current, ...newRecords.filter(item => !currentIds.has(item.id))]
         })
         setNotice(t.imported)
       } catch {
