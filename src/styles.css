@@ -1305,3 +1305,40 @@ body{
 .classic-hero-art.token-emblem-art .token-orbit{position:absolute;width:240px;height:240px;border:1px solid rgba(38,156,255,.24);border-radius:50%;transform:rotate(-28deg) scaleY(.55)}
 .classic-hero-art.token-emblem-art .orbit-two{width:290px;height:290px;transform:rotate(45deg) scaleY(.55);border-color:rgba(160,190,220,.17)}
 @media(max-width:760px){.classic-hero-art.token-emblem-art .token-mark{min-height:210px}}
+
+
+/* Original MAVRION NETWORK token emblem — enhanced for CLASSIC header visibility */
+.brand-mark.mavrion-brand-mark{
+  position:relative;isolation:isolate;flex:none;
+  width:50px;height:50px;display:grid;place-items:center;
+  overflow:visible;border:1px solid rgba(190,211,237,.72);border-radius:50%;
+  color:#f2f7ff;
+  background:radial-gradient(circle at 34% 28%,rgba(221,237,255,.22),rgba(27,53,84,.72) 52%,rgba(5,12,23,.98) 100%);
+  box-shadow:0 0 0 1px rgba(91,157,231,.18),0 0 30px rgba(54,137,232,.34),inset 0 0 17px rgba(119,180,247,.2);
+}
+.mavrion-brand-mark:after{content:none}
+.mavrion-emblem{
+  position:relative;z-index:2;display:grid;place-items:center;
+  width:29px;height:29px;border:1px solid rgba(149,199,255,.9);border-radius:8px;
+  transform:rotate(-12deg);
+  color:#f1f7ff;font:900 24px/1 Manrope,sans-serif;
+  text-shadow:0 0 13px rgba(88,166,255,.95);
+  background:linear-gradient(145deg,#203c5d,#071321);
+  box-shadow:0 0 18px rgba(49,143,255,.38),inset 0 0 9px rgba(176,215,255,.13);
+}
+.mavrion-orbit{
+  position:absolute;z-index:1;pointer-events:none;
+  width:62px;height:28px;border:1.5px solid rgba(76,165,255,.95);
+  border-radius:50%;transform:rotate(-32deg);
+  filter:drop-shadow(0 0 4px rgba(52,145,255,.72));
+}
+.mavrion-orbit-two{
+  width:66px;height:31px;border-color:rgba(205,220,239,.72);
+  transform:rotate(42deg);
+}
+@media(max-width:390px){
+  .brand-mark.mavrion-brand-mark{width:46px;height:46px}
+  .mavrion-emblem{width:27px;height:27px;font-size:22px}
+  .mavrion-orbit{width:57px;height:25px}
+  .mavrion-orbit-two{width:61px;height:28px}
+}
