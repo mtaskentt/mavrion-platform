@@ -30,7 +30,7 @@ const copy = {
     metadataDescription: 'NFT description',
     imageUri: 'Public artwork image URI (HTTPS/IPFS/BTFS)',
     downloadMetadata: 'Download metadata JSON',
-    storageNote: 'Download the artwork from the Studio, publish the image and this JSON to a public HTTPS/IPFS host, then paste the JSON URI below.',
+    storageNote: 'Studio artwork details are prefilled. Download the artwork from Studio, publish the image and metadata JSON to a public HTTPS/IPFS host, then paste the JSON URI below.',
     metadata: 'Public metadata JSON URI',
     metadataHint: 'https://…/metadata.json, ipfs://… or btfs://…',
     mint: 'Mint test NFT',
@@ -75,7 +75,7 @@ const copy = {
     metadataDescription: 'NFT açıklaması',
     imageUri: 'Herkese açık eser görseli adresi (HTTPS/IPFS/BTFS)',
     downloadMetadata: 'Metadata JSON indir',
-    storageNote: 'Görseli Stüdyo bölümünden indir; görseli ve bu JSON dosyasını herkese açık HTTPS/IPFS depolamaya yükle, sonra JSON adresini aşağıya yapıştır.',
+    storageNote: 'Stüdyo eser bilgileri otomatik aktarıldı. Görseli Stüdyo’dan indir; görseli ve metadata JSON dosyasını herkese açık HTTPS/IPFS depolamaya yükle, sonra JSON adresini aşağıya yapıştır.',
     metadata: 'Herkese açık metadata JSON adresi',
     metadataHint: 'https://…/metadata.json, ipfs://… veya btfs://…',
     mint: 'Test NFT bas',
@@ -148,8 +148,8 @@ export function TestnetMintPanel({ language }: { language: Language }) {
     try { return window.localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' }
   })
   const [metadataUri, setMetadataUri] = useState('')
-  const [metadataName, setMetadataName] = useState('')
-  const [metadataDescription, setMetadataDescription] = useState('')
+  const [metadataName, setMetadataName] = useState(() => { try { const item = JSON.parse(window.localStorage.getItem('mavrion-classic-pending-mint') || 'null'); return typeof item?.title === 'string' ? item.title : '' } catch { return '' } })
+  const [metadataDescription, setMetadataDescription] = useState(() => { try { const item = JSON.parse(window.localStorage.getItem('mavrion-classic-pending-mint') || 'null'); return typeof item?.description === 'string' ? item.description : '' } catch { return '' } })
   const [imageUri, setImageUri] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
