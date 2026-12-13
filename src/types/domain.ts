@@ -112,6 +112,7 @@ export interface LocalCollectibleDraft {
   collectionName?: string;
   category?: 'heritage_vehicle' | 'automotive_detail' | 'restoration_story' | 'design_study' | 'archive_poster' | 'original_art';
   editionSize?: number;
+  editionNumber?: number;
   artworkDataUrl?: string;
   artworkFileName?: string;
   rightsConfirmed?: boolean;
