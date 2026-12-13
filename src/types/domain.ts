@@ -85,3 +85,33 @@ export interface ExpertReview {
   method?: string;
 }
 
+
+
+// User-created records in the prototype are device-local drafts, never verified by default.
+export type LocalRecordStatus = 'local_draft_not_verified';
+export interface LocalVehiclePassportDraft {
+  id: string;
+  recordType: 'vehicle_passport';
+  make: string;
+  model: string;
+  year: number;
+  region: string;
+  description: string;
+  createdAt: string;
+  status: LocalRecordStatus;
+  evidenceStatus: 'not_submitted';
+}
+export interface LocalCollectibleDraft {
+  id: string;
+  recordType: 'digital_collectible';
+  title: string;
+  creatorAlias: string;
+  linkedVehicleId: string;
+  description: string;
+  rightsStatus: 'not_reviewed';
+  blockchainStatus: 'not_minted';
+  saleStatus: 'not_for_sale';
+  createdAt: string;
+  status: LocalRecordStatus;
+}
+export type LocalEcosystemDraft = LocalVehiclePassportDraft | LocalCollectibleDraft;
