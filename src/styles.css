@@ -1414,3 +1414,21 @@ body{
 .collectors-profile-form label{display:grid;gap:7px;color:#aebdd0;font-size:11px}
 .collectors-profile-form input{width:100%;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
 @media(max-width:760px){.collectors-profile-form{grid-template-columns:1fr}.collectors-profile-form .button{width:100%}}
+
+
+/* Founder rare collector showcase teaser on the homepage */
+.founder-showcase-teaser{
+  display:flex;align-items:center;justify-content:space-between;gap:28px;
+  margin-top:8px;margin-bottom:78px;padding:30px 34px;
+  border:1px solid rgba(126,174,226,.2);border-radius:14px;
+  background:radial-gradient(ellipse at 82% 45%,rgba(54,121,190,.14),transparent 42%),linear-gradient(135deg,#0d1b2d,#09111d);
+  box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.founder-showcase-copy{max-width:700px}
+.founder-showcase-copy h2{font:600 clamp(25px,3.5vw,38px)/1.12 Manrope,sans-serif;letter-spacing:-.035em;margin:12px 0}
+.founder-showcase-copy>p:not(.eyebrow){max-width:640px;color:#aab6c6;font-size:13px;line-height:1.8;margin:0 0 20px}
+.founder-showcase-copy .button{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:0}
+.founder-showcase-seal{width:132px;height:132px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(151,190,229,.35);border-radius:50%;background:radial-gradient(circle at 38% 28%,rgba(76,145,214,.2),rgba(5,12,22,.95) 70%);box-shadow:0 0 34px rgba(50,120,195,.12),inset 0 0 20px rgba(115,174,232,.08)}
+.founder-showcase-seal span{font:700 36px/1 Manrope,sans-serif;letter-spacing:-.08em;color:#dcecff;text-shadow:0 0 18px rgba(102,170,238,.35)}
+.founder-showcase-seal small{text-align:center;font:700 7px/1.5 Manrope,sans-serif;letter-spacing:.18em;color:#8faac7}
+@media(max-width:760px){.founder-showcase-teaser{margin-bottom:54px;padding:23px 20px;gap:14px}.founder-showcase-seal{width:82px;height:82px}.founder-showcase-seal span{font-size:25px}.founder-showcase-seal small{font-size:5px;letter-spacing:.12em}.founder-showcase-copy h2{font-size:25px}.founder-showcase-copy>p:not(.eyebrow){font-size:12px}}
