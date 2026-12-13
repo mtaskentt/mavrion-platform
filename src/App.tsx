@@ -3,7 +3,6 @@ import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
 import { ConditionRecordDraft } from './components/ConditionRecordDraft'
-import { CollectorProfileDraft } from './components/CollectorProfileDraft'
 import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
