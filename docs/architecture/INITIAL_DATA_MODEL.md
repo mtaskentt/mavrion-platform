@@ -66,7 +66,7 @@ Do not expose this table through public API responses. Access should be logged a
 One factual assertion about a vehicle.
 - id
 - vehicle_id
-- claim_type (identity, model_year, originality, ownership_event, restoration, competition_history, provenance, specification, other)
+- claim_type (identity, model_year, originality, ownership_event, restoration, bodywork, paintwork, design_detail, mechanical, competition_history, provenance, specification, other)
 - claim_text
 - submitted_by
 - submitted_at
@@ -109,7 +109,7 @@ A review applies only to the specified claim and evidence set. It must not imply
 A timeline entry for a vehicle.
 - id
 - vehicle_id
-- event_type
+- event_type (identity, restoration, bodywork, paintwork, design, mechanical_maintenance, ownership, exhibition, competition)
 - event_date (nullable / approximate allowed)
 - event_description
 - related_claim_id (optional)
