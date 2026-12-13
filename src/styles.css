@@ -498,3 +498,164 @@ body{
   .hero-actions{gap:8px}
   .button{padding:12px 15px;font-size:11px}
 }
+
+
+/* MAVRION CLASSIC — original editorial system, December 2026 */
+:root{
+  --ink:#080d15;
+  --panel:#0d1724;
+  --panel-soft:#101d2c;
+  --silver:#d9e4f1;
+  --muted:#9eacbd;
+  --blue:#8bb9f1;
+  --line:rgba(188,207,232,.14);
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 2%,rgba(54,100,158,.18),transparent 32%),
+    linear-gradient(180deg,#080d15 0%,#0a111b 48%,#080d15 100%);
+}
+.topbar{width:min(1280px,calc(100% - 64px));}
+.brand-mark{border-radius:12px}
+.brand-mark:after{width:44px;height:15px;opacity:.7}
+.desktop-nav{gap:clamp(18px,2.8vw,38px);font-size:12px}
+.desktop-nav a{position:relative;padding:9px 0}
+.desktop-nav a:after{
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;
+  background:var(--blue);transition:right .22s ease;
+}
+.desktop-nav a:hover:after{right:0}
+.hero{
+  min-height:620px;
+  grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);
+  gap:clamp(28px,5vw,72px);
+  padding-block:100px 86px;
+}
+.hero-copy{max-width:650px}
+.hero .eyebrow{margin-bottom:22px}
+.hero h1{
+  max-width:640px;
+  font-size:clamp(46px,6vw,76px);
+  line-height:1.015;
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+.lead{max-width:470px;font-size:15px;line-height:1.85}
+.hero-art{
+  min-height:380px;
+  border-radius:4px 30px 4px 30px;
+  border-color:rgba(174,201,232,.2);
+  background:
+    radial-gradient(ellipse at 52% 62%,rgba(91,148,210,.22),transparent 54%),
+    linear-gradient(145deg,rgba(25,44,68,.88),rgba(8,14,23,.9));
+  box-shadow:0 28px 80px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.07);
+}
+.orbit-one{width:min(430px,92%);height:190px}
+.orbit-two{width:min(345px,76%);height:150px}
+.car-shape{width:78%;transform:skewX(-12deg) scale(1.04)}
+.art-caption{letter-spacing:.3em}
+.feature{padding-top:12px;padding-bottom:82px}
+.section-heading{margin-bottom:18px}
+.demo-label{border-radius:3px}
+.vehicle-card{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  border-radius:4px 22px 4px 22px;
+  background:linear-gradient(135deg,rgba(17,29,45,.96),rgba(9,15,24,.98));
+  box-shadow:0 24px 70px rgba(0,0,0,.16);
+}
+.vehicle-visual{min-height:420px}
+.vehicle-info{padding:clamp(24px,4vw,48px)}
+.vehicle-info>p:not(.eyebrow){max-width:490px;line-height:1.8}
+.status-row{padding:18px 0}
+.evidence-box{padding:14px 0 0}
+.passport-details{
+  margin-top:24px;
+  border-top:1px solid var(--line);
+}
+.passport-details>summary,.collection-details>summary,.technical-tools>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:15px 0;color:#c7d8ec;font-size:11px;letter-spacing:.04em;
+}
+.passport-details>summary::-webkit-details-marker,
+.collection-details>summary::-webkit-details-marker,
+.technical-tools>summary::-webkit-details-marker{display:none}
+.passport-details>summary:after,.collection-details>summary:after,.technical-tools>summary:after{
+  content:"+";font-size:18px;font-weight:300;color:var(--blue);line-height:1;
+}
+.passport-details[open]>summary:after,
+.collection-details[open]>summary:after,
+.technical-tools[open]>summary:after{content:"−"}
+.passport-details[open]{padding-bottom:8px}
+.identity-panel,.condition-panel,.condition-draft-panel,.expert-panel,.history-panel{margin-top:18px}
+.collectibles{padding-top:45px;padding-bottom:88px}
+.collectibles h2,.trust-section h2{max-width:760px;line-height:1.08}
+.section-intro{max-width:620px}
+.rights-notice{
+  max-width:740px;margin:16px 0 24px;padding:12px 15px;
+  border-radius:3px;border-left:2px solid rgba(139,185,241,.55);
+  border-top:0;border-right:0;border-bottom:0;background:rgba(255,255,255,.018);
+  font-size:11px;line-height:1.7;
+}
+.collection-grid{gap:20px}
+.collection-tile{
+  border-radius:4px 18px 4px 18px;padding:18px;
+  background:linear-gradient(150deg,rgba(17,29,45,.96),rgba(9,15,24,.98));
+}
+.tile-art{height:210px;border-radius:3px}
+.collection-tile h3{font-size:20px;letter-spacing:-.02em}
+.collection-tile>p:last-of-type{max-width:430px;line-height:1.75}
+.collection-details{margin-top:17px;padding-top:0;border-top:1px solid var(--line)}
+.collection-details>summary{padding:13px 0 4px}
+.collection-details dl{padding:6px 0 4px}
+.collection-details dl>div{grid-template-columns:112px 1fr}
+.discovery{padding-top:28px;padding-bottom:78px}
+.discovery-heading h2{font-size:clamp(32px,4vw,48px)}
+.discovery-grid{gap:18px}
+.discovery-card{border-radius:4px 16px 4px 16px;padding:15px}
+.discovery-art{border-radius:3px}
+.garage-panel{border-radius:4px 18px 4px 18px;padding:24px}
+.ecosystem-studio{padding-top:38px}
+.ecosystem-studio-heading h2{font-size:clamp(28px,4vw,40px)}
+.ecosystem-form,.collector-profile-form{border-radius:4px 16px 4px 16px;background:rgba(14,24,37,.72)}
+.ecosystem-form input,.ecosystem-form select,.ecosystem-form textarea,
+.collector-profile-form>label input,.condition-draft-form input,
+.condition-draft-form select,.condition-draft-form textarea{
+  border-radius:4px;background:#09121e;
+}
+.collection-gallery-card{border-radius:4px 14px 4px 14px}
+.collection-detail{border-radius:4px 16px 4px 16px}
+.technical-tools{
+  margin:0 auto 56px;padding:0 20px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.technical-tools>summary{padding:17px 0}
+.technical-tools .testnet-open-button{margin:0 0 18px}
+.technical-tools .testnet-mint-panel{width:100%;padding-top:12px;border-top:0}
+.tool-loading{color:var(--muted);font-size:12px}
+.trust-section{padding-top:38px;padding-bottom:70px}
+.trust-section>p:last-child{max-width:680px;font-size:12px;line-height:1.8}
+.footer{padding-block:26px 34px}
+.button-primary{background:linear-gradient(135deg,#edf4fc,#b7d2f0);color:#081321}
+.button-quiet{border-radius:3px}
+.button-primary{border-radius:3px}
+@media(max-width:760px){
+  .topbar{width:calc(100% - 30px);height:auto;min-height:66px;padding-top:10px}
+  .desktop-nav{gap:24px;padding-bottom:10px}
+  .hero{grid-template-columns:1fr;min-height:auto;padding-block:58px 42px;gap:28px}
+  .hero h1{font-size:clamp(42px,11vw,56px);max-width:560px}
+  .hero-art{min-height:245px}
+  .vehicle-card{grid-template-columns:1fr}
+  .vehicle-visual{min-height:240px}
+  .vehicle-info{padding:24px 20px}
+  .collectibles{padding-top:34px;padding-bottom:64px}
+  .tile-art{height:170px}
+  .technical-tools{padding-inline:14px}
+}
+@media(max-width:420px){
+  .section-wrap{width:calc(100% - 30px)}
+  .hero h1{font-size:40px}
+  .hero-actions{display:grid;grid-template-columns:1fr}
+  .hero-actions .button{text-align:center}
+  .vehicle-visual{min-height:205px}
+  .collection-details dl>div{grid-template-columns:1fr;gap:4px}
+}
