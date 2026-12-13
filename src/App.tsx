@@ -133,36 +133,44 @@ function App() {
                     <circle cx="193" cy="273" r="1.4"/><circle cx="331" cy="274" r="1.5"/>
                   </g>
                 </svg>
-                <svg className="classic-monogram-mark" viewBox="0 0 220 170" role="img" focusable="false">
+                <svg className="classic-monogram-mark" viewBox="0 0 520 360" role="img" focusable="false">
                   <defs>
-                    <linearGradient id="mChrome" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="22%" stopColor="#dce8f5" />
-                      <stop offset="48%" stopColor="#829bb8" />
-                      <stop offset="66%" stopColor="#f4f8ff" />
-                      <stop offset="100%" stopColor="#7189a8" />
+                    <linearGradient id="mMetalFace" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#ffffff"/><stop offset="16%" stopColor="#b9d8f4"/><stop offset="31%" stopColor="#f8fdff"/><stop offset="48%" stopColor="#647f9f"/><stop offset="63%" stopColor="#e9f6ff"/><stop offset="82%" stopColor="#8da9c7"/><stop offset="100%" stopColor="#f5fbff"/>
                     </linearGradient>
-                    <linearGradient id="mFace" x1="0" y1="0" x2="0.9" y2="1">
-                      <stop offset="0%" stopColor="#f8fbff" />
-                      <stop offset="38%" stopColor="#c7d7e9" />
-                      <stop offset="72%" stopColor="#8fa8c5" />
-                      <stop offset="100%" stopColor="#dce8f5" />
+                    <linearGradient id="mMetalSide" x1="0" y1="0" x2="0.9" y2="1">
+                      <stop offset="0%" stopColor="#162a42"/><stop offset="42%" stopColor="#6e91b6"/><stop offset="100%" stopColor="#07111e"/>
                     </linearGradient>
-                    <linearGradient id="mBlueEdge" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#8fc6ff" />
-                      <stop offset="100%" stopColor="#315f98" />
+                    <linearGradient id="mNeon" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#e4fbff"/><stop offset="35%" stopColor="#4ddcff"/><stop offset="70%" stopColor="#168bff"/><stop offset="100%" stopColor="#a7eaff"/>
                     </linearGradient>
-                    <filter id="mGlow" x="-40%" y="-40%" width="180%" height="180%">
-                      <feGaussianBlur stdDeviation="5" />
+                    <filter id="mNeonGlow" x="-70%" y="-70%" width="240%" height="240%">
+                      <feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                    <filter id="mDrop" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="shadow"/><feOffset dy="13" dx="8"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
                     </filter>
                   </defs>
-                  <path d="M25 135V27H58L110 88L162 27H195V135H161V79L110 137L59 79V135Z" transform="translate(7 8)" fill="#050a12" stroke="#28496d" strokeWidth="2"/>
-                  <path d="M25 135V27H58L110 88L162 27H195V135H161V79L110 137L59 79V135Z" fill="url(#mChrome)" stroke="url(#mBlueEdge)" strokeWidth="2.5" strokeLinejoin="bevel"/>
-                  <path d="M34 125V37H53L110 104L167 37H186V125H171V68L110 139L49 68V125Z" fill="url(#mFace)" opacity=".98"/>
-                  <path d="M29 31H56L110 94L164 31H191" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" opacity=".8"/>
-                  <path d="M31 42V127M189 42V127" fill="none" stroke="#6f9bc9" strokeWidth="2" opacity=".7"/>
-                  <path d="M110 94L110 137" fill="none" stroke="#ffffff" strokeWidth="1.5" opacity=".55"/>
-                  <path d="M25 135V27H58L110 88L162 27H195" fill="none" stroke="#f8fbff" strokeWidth="1.5" opacity=".9"/>
+                  <g className="m-circuit-lines" fill="none" stroke="#258bd0" strokeWidth="2" opacity=".42">
+                    <path d="M22 92H112L142 122M20 268H105L139 234M498 84H414L385 113M500 270H414L382 237"/>
+                    <path d="M70 48H132L158 74M450 48H388L362 74M72 315H137L160 290M448 315H383L360 290"/>
+                    <path d="M22 92l-10-8m10 8l-10 8M498 84l10-8m-10 8l10 8"/>
+                    <path d="M22 268l-10-8m10 8l-10 8M498 270l10-8m-10 8l10 8"/>
+                  </g>
+                  <g fill="#74dfff" opacity=".8">
+                    <circle cx="112" cy="92" r="4"/><circle cx="105" cy="268" r="4"/><circle cx="414" cy="84" r="4"/><circle cx="414" cy="270" r="4"/>
+                  </g>
+                  <g fill="none" stroke="#36bfff" strokeWidth="4" opacity=".8" filter="url(#mNeonGlow)">
+                    <path d="M119 55l-24 55 25-7-14 40 52-66-27 7 18-29"/>
+                    <path d="M401 54l-20 43 23-5-13 31 42-51-23 5 14-23"/>
+                  </g>
+                  <path d="M125 279V91Q125 73 143 73H177L260 178L343 73H377Q395 73 395 91V279H337V160L279 234Q260 258 241 234L183 160V279Z" transform="translate(10 14)" fill="#020811" stroke="#102b47" strokeWidth="12" strokeLinejoin="round" filter="url(#mDrop)"/>
+                  <path d="M125 279V91Q125 73 143 73H177L260 178L343 73H377Q395 73 395 91V279H337V160L279 234Q260 258 241 234L183 160V279Z" fill="url(#mMetalSide)" stroke="url(#mNeon)" strokeWidth="9" strokeLinejoin="round"/>
+                  <path d="M133 270V96Q133 82 147 82H172L260 194L348 82H373Q387 82 387 96V270H346V137L273 226Q260 242 247 226L174 137V270Z" fill="url(#mMetalFace)" stroke="#d8f4ff" strokeWidth="2.5" strokeLinejoin="round"/>
+                  <path d="M139 96Q139 89 149 89H168L260 207L352 89H371Q380 89 380 98" fill="none" stroke="#ffffff" strokeWidth="5" opacity=".95" strokeLinecap="round"/>
+                  <path d="M143 263V151L174 191V263M377 263V151L346 191V263" fill="none" stroke="#3baeff" strokeWidth="5" opacity=".88" filter="url(#mNeonGlow)"/>
+                  <path d="M260 208l-18 27m18-27l18 27" fill="none" stroke="#eafaff" strokeWidth="3" opacity=".9"/>
+                  <path d="M126 279H181M339 279H394" stroke="#d9f5ff" strokeWidth="3" opacity=".8"/>
                 </svg>
                 <div className="classic-ecosystem-label">
                   <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
