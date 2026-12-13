@@ -313,3 +313,26 @@ button{font:inherit}
 .artwork-rights span{font-size:10px;color:#bdcad9}
 .ecosystem-record-artwork{max-width:100%;max-height:260px;aspect-ratio:16/9;object-fit:contain;margin:12px 0;background:#070d16}
 @media(max-width:520px){.artwork-preview-wrap{align-items:flex-start}.ecosystem-artwork-preview{max-width:116px;flex:none}}
+
+
+/* Local NFT collection gallery */
+.collection-gallery{margin-top:28px;padding:20px 0 24px;border-top:1px solid var(--line)}
+.collection-gallery h3{font:600 22px Manrope,sans-serif;margin:5px 0;color:#e8eef7}
+.collection-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.collection-gallery-card{display:grid;grid-template-columns:minmax(110px,.78fr) 1.22fr;gap:14px;min-width:0;padding:13px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.018)}
+.collection-gallery-cover{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#0a121f;border:1px solid var(--line)}
+.collection-gallery-placeholder{display:grid;place-items:center;color:#91b9ed;font:700 54px Manrope,sans-serif;background:radial-gradient(circle,rgba(80,137,206,.3),transparent 62%),linear-gradient(145deg,#1c3048,#0b111b)}
+.collection-gallery-copy{min-width:0}
+.collection-gallery-status{font-size:8px;line-height:1.5;color:#e8bf79;letter-spacing:.04em}
+.collection-gallery-copy h4{font:600 15px Manrope,sans-serif;color:#e5edf7;margin:7px 0}
+.collection-gallery-copy>p{font-size:10px;color:#9ba8b9;margin:0 0 9px}
+.collection-gallery-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#91b9ed;font-size:9px}
+.collection-progress{height:5px;margin:12px 0 5px;border-radius:8px;background:#202c3b;overflow:hidden}
+.collection-progress span{display:block;height:100%;border-radius:8px;background:#91b9ed}
+.collection-gallery-copy>small{font-size:9px;color:#8292a7}
+.collection-gallery-works{display:grid;gap:6px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line)}
+.collection-gallery-work{display:flex;align-items:center;gap:7px;min-width:0;color:#bdcad9;font-size:9px}
+.collection-gallery-work img{width:25px;height:25px;flex:none;object-fit:cover;border-radius:4px}
+.collection-gallery-work span{overflow-wrap:anywhere}
+@media(max-width:760px){.collection-gallery-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.collection-gallery-card{grid-template-columns:94px minmax(0,1fr);gap:10px;padding:10px}.collection-gallery-copy h4{font-size:13px}}
