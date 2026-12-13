@@ -136,6 +136,7 @@ function App() {
                 <div className="original-mavrion-signature">
                   <strong>MAVRION</strong>
                   <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
+                  <small>THREE TECHNOLOGIES. ONE ECOSYSTEM.</small>
                 </div>
               </div>         </div>
             </section>
