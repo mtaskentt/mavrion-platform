@@ -211,6 +211,7 @@ const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
 
 function App() {
   const [language, setLanguage] = useState<Language>('en')
+  const [showTestnetTools, setShowTestnetTools] = useState(false)
   const t = copy[language]
   const evidenceStatusLabel = evidenceStatusCopy[language]
   const historyKindLabel = historyKindCopy[language]
@@ -227,7 +228,7 @@ function App() {
           <a href="#collectibles">{t.navCollectibles}</a>
           <a href="#collectors">{t.navCollectors}</a>
           <a href="#studio">{t.navStudio}</a>
-          <a href="#nft-testnet">{t.navTestnet}</a>
+          <a href="#nft-testnet" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</a>
           <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
@@ -380,7 +381,7 @@ function App() {
         <DiscoveryGarage language={language} />
         <CollectorProfileDraft language={language} />
         <EcosystemStudio language={language} />
-        <Suspense fallback={<section className="testnet-mint-panel section-wrap"><p>Loading Shasta testnet tools…</p></section>}><TestnetMintPanel language={language} /></Suspense>
+        {showTestnetTools ? <Suspense fallback={<section className="testnet-mint-panel section-wrap"><p>Loading Shasta testnet tools…</p></section>}><TestnetMintPanel language={language} /></Suspense> : <section className="testnet-mint-panel section-wrap" id="nft-testnet"><button className="testnet-open-button" type="button" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</button></section>}
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
