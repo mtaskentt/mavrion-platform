@@ -113,6 +113,26 @@ function App() {
                 <p className="parent-brand">{t.network}</p>
               </div>
               <div className="classic-hero-art" aria-hidden="true">
+                <svg className="classic-energy-field" viewBox="0 0 520 360" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <radialGradient id="energyCore"><stop offset="0%" stopColor="#4f9fff" stopOpacity=".34"/><stop offset="100%" stopColor="#4f9fff" stopOpacity="0"/></radialGradient>
+                    <filter id="energyBlur"><feGaussianBlur stdDeviation="5"/></filter>
+                  </defs>
+                  <ellipse cx="260" cy="166" rx="185" ry="118" fill="none" stroke="#4d91ff" strokeOpacity=".24" strokeWidth="1.2" transform="rotate(-17 260 166)"/>
+                  <ellipse cx="260" cy="166" rx="150" ry="94" fill="none" stroke="#9bcaff" strokeOpacity=".16" strokeWidth="1" transform="rotate(24 260 166)"/>
+                  <ellipse cx="260" cy="150" rx="160" ry="115" fill="url(#energyCore)" filter="url(#energyBlur)"/>
+                  <g fill="none" stroke="#72b8ff" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M96 103l22-17-5 25 20-13-12 34" strokeWidth="2.5" opacity=".85"/>
+                    <path d="M414 86l-18 24 18-2-15 27" strokeWidth="2.3" opacity=".8"/>
+                    <path d="M145 246l15-17-2 19 17-9" strokeWidth="1.7" opacity=".55"/>
+                    <path d="M365 239l-14-16 3 19-16-8" strokeWidth="1.7" opacity=".55"/>
+                  </g>
+                  <g fill="#b9dcff">
+                    <circle cx="111" cy="177" r="2.2"/><circle cx="403" cy="176" r="2"/>
+                    <circle cx="163" cy="66" r="1.5"/><circle cx="353" cy="62" r="1.7"/>
+                    <circle cx="193" cy="273" r="1.4"/><circle cx="331" cy="274" r="1.5"/>
+                  </g>
+                </svg>
                 <svg className="classic-monogram-mark" viewBox="0 0 220 170" role="img" focusable="false">
                   <defs>
                     <linearGradient id="mChrome" x1="0" y1="0" x2="1" y2="1">
