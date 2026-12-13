@@ -118,6 +118,10 @@ function App() {
                   src="https://mtaskentt.github.io/mavrion/file_00000000e04481f4a962823da07d392e.webp"
                   alt="MAVRION NETWORK original M emblem"
                 />
+                <div className="original-mavrion-signature">
+                  <strong>MAVRION</strong>
+                  <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
+                </div>
               </div>
             </section>
 
