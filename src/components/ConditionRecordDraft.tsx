@@ -1,8 +1,32 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 
 type Language = 'en' | 'tr'
 type Category = 'bodywork' | 'paint' | 'design' | 'mechanical' | 'interior'
 type DraftRecord = { id: number; category: Category; date: string; area: string; details: string; evidence: string }
+
+const STORAGE_KEY = 'mavrion-classic-condition-drafts-v1'
+const allowedCategories = new Set<Category>(['bodywork', 'paint', 'design', 'mechanical', 'interior'])
+
+function loadSavedRecords(): DraftRecord[] {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY)
+    if (!stored) return []
+    const parsed: unknown = JSON.parse(stored)
+    if (!Array.isArray(parsed) || parsed.length > 200) return []
+    return parsed.filter((item): item is DraftRecord => {
+      if (!item || typeof item !== 'object') return false
+      const record = item as Record<string, unknown>
+      return Number.isSafeInteger(record.id) && typeof record.id === 'number'
+        && allowedCategories.has(record.category as Category)
+        && typeof record.date === 'string' && record.date.length <= 10
+        && typeof record.area === 'string' && record.area.length <= 100
+        && typeof record.details === 'string' && record.details.length <= 1200
+        && typeof record.evidence === 'string' && record.evidence.length <= 160
+    })
+  } catch {
+    return []
+  }
+}
 
 const copy = {
   en: {
@@ -64,8 +88,16 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
   const [area, setArea] = useState('')
   const [details, setDetails] = useState('')
   const [evidence, setEvidence] = useState('')
-  const [records, setRecords] = useState<DraftRecord[]>([])
-  const [nextId, setNextId] = useState(1)
+  const [records, setRecords] = useState<DraftRecord[]>(loadSavedRecords)
+  const [nextId, setNextId] = useState(() => Math.max(0, ...loadSavedRecords().map(record => record.id)) + 1)
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
+    } catch {
+      // Local storage may be unavailable or full; JSON export remains available.
+    }
+  }, [records])
 
   function handleExport() {
     if (records.length === 0) {
@@ -100,11 +132,10 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
       if (!parsed || typeof parsed !== 'object') throw new Error('Invalid data')
       const payload = parsed as { format?: unknown; version?: unknown; records?: unknown }
       if (payload.format !== 'mavrion-classic-condition-draft' || payload.version !== 1 || !Array.isArray(payload.records) || payload.records.length > 200) throw new Error('Invalid format')
-      const allowed = new Set<Category>(['bodywork', 'paint', 'design', 'mechanical', 'interior'])
       const restored = payload.records.map((item, index): DraftRecord => {
         if (!item || typeof item !== 'object') throw new Error('Invalid record')
         const record = item as Record<string, unknown>
-        if (!allowed.has(record.category as Category)
+        if (!allowedCategories.has(record.category as Category)
           || typeof record.area !== 'string' || record.area.length > 100
           || typeof record.details !== 'string' || record.details.length > 1200
           || typeof record.date !== 'string' || record.date.length > 10
