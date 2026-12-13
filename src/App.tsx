@@ -304,7 +304,7 @@ function App() {
           </div>
         </section>
 
-        <DiscoveryGarage />
+        <DiscoveryGarage language={language} />
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
