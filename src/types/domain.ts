@@ -125,5 +125,6 @@ export interface LocalEvidenceDraft {
   sourceLabel: string;
   description: string;
   createdAt: string;
-  status: 'submitted_not_verified';
+  status: 'local_draft_not_verified';
+  verificationStatus: 'submitted_not_verified';
 }
