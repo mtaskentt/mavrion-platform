@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
-import type { EvidenceStatus } from './types/domain'
+import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 
 type Language = 'en' | 'tr'
 
@@ -33,6 +33,18 @@ const copy = {
     submittedBy: 'Submitted by',
     sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
     claimLabel: 'Sample claim',
+    identityTitle: 'Vehicle identity',
+    makeModel: 'Make / model',
+    maskedRef: 'Chassis / VIN reference',
+    regionLabel: 'Region',
+    privacyLabel: 'Privacy by design',
+    expertTitle: 'Expert review',
+    notReviewed: 'Not reviewed',
+    historyTitle: 'Vehicle history timeline',
+    historyText: 'Events are shown with their source and evidence status. A timeline entry is not proof unless independently checked.',
+    noEvidence: 'No evidence attached',
+    historyKind: 'Record type',
+    kindLabels: { identity: 'Identity', restoration: 'Restoration', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
     collections: 'DIGITAL COLLECTIBLES',
     collectionTitle: 'Collect the stories. Celebrate the design.',
     collectionText: 'Discover original digital art and licensed creator collections inspired by automotive culture.',
@@ -80,6 +92,18 @@ const copy = {
     submittedBy: 'Gönderen',
     sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
     claimLabel: 'Örnek iddia',
+    identityTitle: 'Araç kimliği',
+    makeModel: 'Marka / model',
+    maskedRef: 'Şasi / VIN referansı',
+    regionLabel: 'Bölge',
+    privacyLabel: 'Gizlilik yaklaşımı',
+    expertTitle: 'Uzman incelemesi',
+    notReviewed: 'İncelenmedi',
+    historyTitle: 'Araç geçmişi zaman çizelgesi',
+    historyText: 'Kayıtlar kaynağı ve kanıt durumuyla gösterilir. Bağımsız olarak kontrol edilmedikçe zaman çizelgesindeki bir kayıt tek başına kanıt değildir.',
+    noEvidence: 'Ekli kanıt yok',
+    historyKind: 'Kayıt türü',
+    kindLabels: { identity: 'Kimlik', restoration: 'Restorasyon', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
     collections: 'DİJİTAL KOLEKSİYONLAR',
     collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
     collectionText: 'Otomotiv kültüründen ilham alan özgün dijital sanatları ve lisanslı üretici koleksiyonlarını keşfet.',
@@ -175,6 +199,33 @@ function App() {
               <p>{t.vehicleText}</p>
               <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
               <div className="evidence-box"><span className="evidence-dot" /><div><strong>{t.evidence}</strong><p>{t.evidenceText}</p></div></div>
+              <section className="identity-panel" aria-labelledby="identity-heading">
+                <h3 id="identity-heading">{t.identityTitle}</h3>
+                <dl>
+                  <div><dt>{t.makeModel}</dt><dd>{demoVehicle.identity.make} · {demoVehicle.identity.model} ({demoVehicle.identity.year})</dd></div>
+                  <div><dt>{t.maskedRef}</dt><dd>{demoVehicle.identity.maskedReference}</dd></div>
+                  <div><dt>{t.regionLabel}</dt><dd>{demoVehicle.identity.region}</dd></div>
+                </dl>
+                <p>{t.privacyLabel}: {demoVehicle.identity.privacyNote}</p>
+              </section>
+              <section className="expert-panel">
+                <div><strong>{t.expertTitle}</strong><span>{t.notReviewed}</span></div>
+              </section>
+              <section className="history-panel">
+                <h3>{t.historyTitle}</h3>
+                <p>{t.historyText}</p>
+                <div className="history-list">
+                  {demoVehicle.history.map((event) => (
+                    <article className="history-event" key={event.id}>
+                      <div className="history-event-top"><span>{t.kindLabels[event.kind]}</span><time>{event.dateLabel}</time></div>
+                      <strong>{event.title}</strong>
+                      <p>{event.description}</p>
+                      <small>{t.submittedBy}: {event.submittedBy} · {evidenceStatusLabel.submitted}</small>
+                      <small>{event.evidenceIds.length ? event.evidenceIds.join(', ') : t.noEvidence}</small>
+                    </article>
+                  ))}
+                </div>
+              </section>
               <div className="passport-claims">
                 <p className="eyebrow">{t.claimLabel}</p>
                 {demoVehicle.claims.map((claim) => (
