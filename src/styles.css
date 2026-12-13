@@ -733,30 +733,27 @@ body{
 }
 
 
-/* Studio navigation — signature automotive accent */
+/* Studio navigation — same neutral tab treatment as every section */
 .classic-tabs .studio-tab{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  min-height:44px;padding:10px 20px;
-  border:1px solid rgba(139,185,241,.32);border-radius:4px 15px 4px 15px;
-  color:#e2ecf8;background:linear-gradient(135deg,rgba(39,67,101,.62),rgba(13,23,36,.42));
-  font-size:13px;font-weight:700;letter-spacing:.035em;
-  box-shadow:inset 0 1px rgba(255,255,255,.07),0 4px 18px rgba(20,48,80,.12);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:0;padding:10px 13px;
+  border:0;border-bottom:1px solid transparent;border-radius:0;
+  color:#9eacbd;background:transparent;
+  font:500 11px Manrope,sans-serif;letter-spacing:normal;
+  box-shadow:none;
 }
 .classic-tabs .studio-tab:hover,.classic-tabs .studio-tab.is-active{
-  color:#f0f6ff;border-color:rgba(139,185,241,.68);
-  background:linear-gradient(135deg,rgba(54,88,130,.58),rgba(17,31,49,.8));
-  box-shadow:0 5px 22px rgba(42,83,133,.16),inset 0 1px rgba(255,255,255,.08);
+  color:#e4edf8;background:transparent;box-shadow:none;
 }
-.classic-tabs .studio-tab:after{display:none}
-.studio-tab-car{width:38px;height:23px;flex:none;opacity:1}
-.classic-tabs .studio-tab.is-active .studio-tab-car{filter:drop-shadow(0 0 5px rgba(139,185,241,.38))}
+.classic-tabs .studio-tab.is-active{border-bottom-color:#8bb9f1}
+.studio-tab-car{width:25px;height:17px;flex:none;opacity:.85}
 @media(max-width:760px){
- .classic-tabs .studio-tab{min-height:39px;padding:7px 10px;gap:6px;font-size:10px}
- .studio-tab-car{width:30px;height:19px}
+ .classic-tabs .studio-tab{min-height:0;padding:9px 8px;gap:5px;font-size:10px}
+ .studio-tab-car{width:24px;height:16px}
 }
 @media(max-width:390px){
- .classic-tabs .studio-tab{padding-inline:7px;gap:4px;font-size:9px}
- .studio-tab-car{width:25px;height:17px}
+ .classic-tabs .studio-tab{padding-inline:6px;gap:4px;font-size:9px}
+ .studio-tab-car{width:21px;height:15px}
 }
 
 /* Prominent hero entry to the Studio */
