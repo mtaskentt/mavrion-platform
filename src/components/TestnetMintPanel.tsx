@@ -99,8 +99,8 @@ async function waitForReceipt(tronWeb: TronWeb, txId: string) {
 }
 
 async function verifyMavrionContract(tronWeb: TronWeb, address: string) {
-  const deployed = await tronWeb.trx.getContract(address)
-  const actualBytecode = String(deployed?.bytecode || '').replace(/^0x/, '').toLowerCase()
+  const deployed = await tronWeb.trx.getContractInfo(address)
+  const actualBytecode = String(deployed?.runtimecode || '').replace(/^0x/, '').toLowerCase()
   const expectedBytecode = mavrionClassicDeployedBytecode.replace(/^0x/, '').toLowerCase()
   if (!actualBytecode || actualBytecode !== expectedBytecode) {
     throw new Error('This address does not contain the exact MAVRION CLASSIC contract compiled for this release.')
