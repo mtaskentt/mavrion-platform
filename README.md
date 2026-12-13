@@ -36,6 +36,16 @@ These layers must not be confused. An NFT image or vehicle passport does **not**
 - No mainnet deployment, token sale, paid minting or RWA offering without explicit founder approval and legal/technical review.
 - The existing MAVRION NETWORK main website remains separate and unchanged until the platform is tested, approved and ready for integration.
 
+## Original artwork and collection studio
+
+The local studio now supports an original-work collection workflow:
+- Create an item inside a named collection with a creator alias, theme, description and planned edition size.
+- Attach one original PNG, JPEG or WebP artwork file (maximum 450 KB); the artwork preview and data are stored locally in the current browser.
+- Confirm that the creator made the work or has permission to use and publish it before saving the artwork draft.
+- Keep collection creator, theme and edition size consistent; automatically number items and prevent the planned edition count from being exceeded.
+- Export and import artwork drafts with the existing JSON backup. Local artwork data is included in the backup.
+- No marketplace, public listing, wallet, token payment, blockchain transaction, minting or sale is active. The artwork remains a local, unverified, unminted draft.
+
 ## Originality, rights and data provenance
 
 MAVRION CLASSIC must be an independently designed product, not a copy of another platform.
