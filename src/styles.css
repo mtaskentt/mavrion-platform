@@ -233,3 +233,39 @@ button{font:inherit}
 .collector-saved{align-self:center;margin:0;color:#9ac9a8;font-size:10px}
 .collector-privacy{max-width:760px;color:#8292a7;font-size:9px;line-height:1.7;margin:14px 0 0}
 @media(max-width:600px){.collector-profile-heading{display:grid}.collector-profile-form{grid-template-columns:1fr;padding:15px}.collector-profile-form fieldset{grid-column:auto}}
+
+.ecosystem-studio{padding-top:42px;padding-bottom:70px;border-top:1px solid var(--line)}
+.ecosystem-studio-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.ecosystem-studio-heading h2{font:600 clamp(25px,4vw,36px) Manrope,sans-serif;letter-spacing:-.035em;color:#e8eef7;margin:8px 0}
+.ecosystem-studio-heading p:not(.eyebrow){max-width:650px;color:#9ba8b9;font-size:12px;line-height:1.7}
+.ecosystem-studio-heading>span{flex:none;border:1px solid rgba(232,191,121,.3);border-radius:20px;padding:7px 10px;color:#e8bf79;font-size:8px;letter-spacing:.06em}
+.ecosystem-studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.ecosystem-form{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:12px;padding:18px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.018)}
+.ecosystem-form h3{grid-column:1/-1;margin:0 0 4px;font:600 15px Manrope,sans-serif;color:#e5edf7}
+.ecosystem-form label{display:grid;gap:6px;font-size:10px;color:#aab6c6}
+.ecosystem-form input,.ecosystem-form select,.ecosystem-form textarea{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0a121f;color:#e5edf7;font:inherit;font-size:11px}
+.ecosystem-form textarea{resize:vertical;line-height:1.6}
+.ecosystem-full{grid-column:1/-1}
+.ecosystem-form>.button{justify-self:start;border:0;cursor:pointer}
+.ecosystem-notice{font-size:10px;color:#9ac9a8;margin:12px 0}
+.ecosystem-records{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.ecosystem-records-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ecosystem-records-heading h3{font:600 22px Manrope,sans-serif;margin:5px 0;color:#e8eef7}
+.ecosystem-export{border:1px solid var(--line);border-radius:7px;padding:9px 12px;background:#101a29;color:#bdcad9;font-size:10px;cursor:pointer}
+.ecosystem-export:disabled{opacity:.4;cursor:not-allowed}
+.ecosystem-record-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ecosystem-record{min-width:0;padding:14px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.018)}
+.ecosystem-record-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ecosystem-record-top span{font-size:9px;color:#91b9ed;letter-spacing:.08em}
+.ecosystem-record-top small{font-size:8px;color:#e8bf79}
+.ecosystem-record h4{font-size:13px;color:#e5edf7;margin:12px 0 7px}
+.ecosystem-record>p{font-size:10px;line-height:1.65;color:#9ba8b9}
+.ecosystem-record-meta{display:grid;gap:5px;margin:10px 0}
+.ecosystem-record-meta span{font-size:9px;color:#aab6c6}
+.ecosystem-record>button{border:0;background:transparent;color:#91b9ed;padding:5px 0;font-size:10px;cursor:pointer}
+.rwa-boundary{margin-top:22px;padding:16px 18px;border:1px solid rgba(232,191,121,.22);border-radius:9px;background:rgba(232,191,121,.035)}
+.rwa-boundary h3{font-size:12px;color:#e8bf79;margin:0 0 8px}
+.rwa-boundary p,.ecosystem-privacy{font-size:10px;line-height:1.7;color:#9ba8b9;margin:0}
+.ecosystem-privacy{margin-top:13px;color:#8292a7}
+@media(max-width:760px){.ecosystem-studio-grid,.ecosystem-record-list{grid-template-columns:1fr}}
+@media(max-width:520px){.ecosystem-studio-heading{display:grid}.ecosystem-form{grid-template-columns:1fr;padding:14px}.ecosystem-form h3,.ecosystem-full{grid-column:auto}.ecosystem-records-heading{align-items:flex-end}}
