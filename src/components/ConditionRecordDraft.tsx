@@ -18,6 +18,8 @@ const copy = {
     evidenceHint: 'e.g. invoice number, photo filename, inspection report',
     add: 'Add draft record',
     list: 'Draft records on this screen',
+    export: 'Download drafts as JSON',
+    exportEmpty: 'Add at least one draft before exporting.',
     empty: 'No draft records added yet.',
     draft: 'LOCAL DRAFT · NOT VERIFIED',
     remove: 'Remove',
@@ -37,6 +39,8 @@ const copy = {
     evidenceHint: 'Örn. fatura numarası, fotoğraf dosya adı, ekspertiz raporu',
     add: 'Taslak kaydı ekle',
     list: 'Bu ekrandaki taslak kayıtlar',
+    export: 'Taslakları JSON olarak indir',
+    exportEmpty: 'Dışa aktarmadan önce en az bir taslak ekleyin.',
     empty: 'Henüz taslak kayıt eklenmedi.',
     draft: 'YEREL TASLAK · DOĞRULANMADI',
     remove: 'Kaldır',
@@ -44,7 +48,7 @@ const copy = {
     privacy: 'Tam VIN/şasi numarası, ev adresi, kimlik bilgisi veya özel belge içeriği girmeyin. Bu prototip taslakları hesaba veya sunucuya kaydetmez.',
   },
 } satisfies Record<Language, {
-  title: string; intro: string; category: string; date: string; area: string; areaHint: string; details: string; detailsHint: string; evidence: string; evidenceHint: string; add: string; list: string; empty: string; draft: string; remove: string; categories: Record<Category, string>; privacy: string
+  title: string; intro: string; category: string; date: string; area: string; areaHint: string; details: string; detailsHint: string; evidence: string; evidenceHint: string; add: string; list: string; export: string; exportEmpty: string; empty: string; draft: string; remove: string; categories: Record<Category, string>; privacy: string
 }>
 
 export function ConditionRecordDraft({ language }: { language: Language }) {
@@ -56,6 +60,29 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
   const [evidence, setEvidence] = useState('')
   const [records, setRecords] = useState<DraftRecord[]>([])
   const [nextId, setNextId] = useState(1)
+
+  function handleExport() {
+    if (records.length === 0) {
+      window.alert(t.exportEmpty)
+      return
+    }
+    const payload = {
+      format: 'mavrion-classic-condition-draft',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      status: 'local_draft_not_verified',
+      records,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'mavrion-classic-condition-drafts.json'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -97,7 +124,10 @@ export function ConditionRecordDraft({ language }: { language: Language }) {
         <button className="condition-draft-submit" type="submit">{t.add}</button>
       </form>
       <div className="condition-draft-records">
-        <h4>{t.list} ({records.length})</h4>
+        <div className="condition-draft-list-heading">
+          <h4>{t.list} ({records.length})</h4>
+          <button type="button" onClick={handleExport} disabled={records.length === 0}>{t.export}</button>
+        </div>
         {records.length === 0 ? <p className="condition-draft-empty">{t.empty}</p> : records.map(record => (
           <article className="condition-draft-record" key={record.id}>
             <div><strong>{t.categories[record.category]}</strong><span>{record.date || '—'} · {t.draft}</span></div>
