@@ -18,18 +18,10 @@ const words = {
     openStudio: 'Enter the studio',
     noteTitle: 'A clearer way to begin',
     note: 'Create a vehicle passport or develop an original digital collectible. Your work stays on this device until you choose to export it.',
+    collectionNote: 'The founder’s collection is curated and managed exclusively by the founder. Visitors can explore the pieces and submit offers; no sale takes place without the founder’s approval.',
     stepOne: '01', stepOneTitle: 'Record', stepOneText: 'Build a structured vehicle passport.',
     stepTwo: '02', stepTwoTitle: 'Create', stepTwoText: 'Prepare an original digital collectible.',
     stepThree: '03', stepThreeTitle: 'Preserve', stepThreeText: 'Keep your records and artwork together.',
-    showcaseEyebrow: 'EXCLUSIVELY THE FOUNDER’S COLLECTION',
-    showcaseTitle: 'Founder’s Private Collection',
-    showcasePoints: [
-      'Only the founder can add, manage or remove pieces.',
-      'A personally curated showcase of rare digital collectibles.',
-      'Visitors can explore the displayed collection.',
-      'Visitors can submit price offers; every sale requires the founder’s approval.',
-    ],
-    showcaseButton: 'Explore the founder collection',
     network: 'A MAVRION NETWORK project',
     footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
     tabLabel: 'Main sections', languageLabel: 'Change language',
@@ -45,6 +37,7 @@ const words = {
     openStudio: 'Stüdyoya geç',
     noteTitle: 'Başlamak artık daha kolay',
     note: 'Bir araç pasaportu oluştur veya özgün bir dijital koleksiyon hazırla. Çalışmaların dışa aktarmayı seçene kadar bu cihazda kalır.',
+    collectionNote: 'Kurucunun özel koleksiyonu yalnızca kurucu tarafından seçilir ve yönetilir. Ziyaretçiler eserleri inceleyip teklif sunabilir; kurucunun onayı olmadan satış yapılmaz.',
     stepOne: '01', stepOneTitle: 'Kaydet', stepOneText: 'Düzenli bir araç pasaportu oluştur.',
     stepTwo: '02', stepTwoTitle: 'Üret', stepTwoText: 'Özgün bir dijital koleksiyon hazırla.',
     stepThree: '03', stepThreeTitle: 'Koru', stepThreeText: 'Kayıtlarını ve eserlerini birlikte sakla.',
@@ -147,6 +140,7 @@ function App() {
                 <p className="eyebrow">{language === 'tr' ? 'MAVRION CLASSIC' : 'THE EXPERIENCE'}</p>
                 <h2>{t.noteTitle}</h2>
                 <p>{t.note}</p>
+                <p>{t.collectionNote}</p>
               </div>
               <div className="classic-steps">
                 <article><span>{t.stepOne}</span><h3>{t.stepOneTitle}</h3><p>{t.stepOneText}</p></article>
@@ -155,17 +149,7 @@ function App() {
               </div>
             </section>
 
-            <section className="founder-showcase-teaser section-wrap">
-              <div className="founder-showcase-copy">
-                <p className="eyebrow">{t.showcaseEyebrow}</p>
-                <h2>{t.showcaseTitle}</h2>
-                <ul className="founder-showcase-points">
-                  {t.showcasePoints.map((point) => <li key={point}>{point}</li>)}
-                </ul>
-                <button className="button button-primary" type="button" onClick={() => selectTab('founder')}>{t.showcaseButton}<span aria-hidden="true"> ↗</span></button>
-              </div>
-              <div className="founder-showcase-seal" aria-hidden="true"><span>MC</span><small>CURATED<br/>COLLECTION</small></div>
-            </section>
+
           </>
         )}
 
