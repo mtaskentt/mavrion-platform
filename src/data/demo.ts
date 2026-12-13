@@ -72,6 +72,10 @@ export const demoCollections: DigitalCollection[] = [
     creator: 'MAVRION NETWORK Creative Studio (planned)',
     rightsStatus: 'original_work_planned',
     availability: 'concept_only',
+    artworkStatus: 'planned',
+    editionPolicy: 'not_defined',
+    blockchainStatus: 'not_minted',
+    saleStatus: 'not_for_sale',
   },
   {
     id: 'creator-market-001',
@@ -83,5 +87,9 @@ export const demoCollections: DigitalCollection[] = [
     creator: 'Independent creator (not onboarded)',
     rightsStatus: 'license_required',
     availability: 'concept_only',
+    artworkStatus: 'not_created',
+    editionPolicy: 'not_defined',
+    blockchainStatus: 'not_minted',
+    saleStatus: 'not_for_sale',
   },
 ];
