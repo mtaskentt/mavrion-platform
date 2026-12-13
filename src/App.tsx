@@ -138,7 +138,7 @@ function App() {
                   <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
                   <small>THREE TECHNOLOGIES. ONE ECOSYSTEM.</small>
                 </div>
-              </div>         </div>
+              </div>
             </section>
 
             <section className="classic-intro section-wrap">
