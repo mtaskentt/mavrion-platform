@@ -33,6 +33,7 @@ export interface VehiclePassport {
 }
 
 export type CollectionKind = 'mavrion_originals' | 'creator_market';
+export type CollectionRightsStatus = 'original_work_planned' | 'license_required';
 
 export interface DigitalCollection {
   id: string;
@@ -41,4 +42,7 @@ export interface DigitalCollection {
   descriptionKey: 'originalText' | 'creatorsText';
   artworkMark: string;
   editionLabel: string;
+  creator: string;
+  rightsStatus: CollectionRightsStatus;
+  availability: 'concept_only';
 }
