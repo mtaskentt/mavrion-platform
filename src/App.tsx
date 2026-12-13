@@ -21,6 +21,10 @@ const words = {
     stepOne: '01', stepOneTitle: 'Record', stepOneText: 'Build a structured vehicle passport.',
     stepTwo: '02', stepTwoTitle: 'Create', stepTwoText: 'Prepare an original digital collectible.',
     stepThree: '03', stepThreeTitle: 'Preserve', stepThreeText: 'Keep your records and artwork together.',
+    showcaseEyebrow: 'FOUNDER CURATED · RARE COLLECTIBLES',
+    showcaseTitle: 'The Founder’s Rare Collector Showcase',
+    showcaseText: 'A curated space for exceptional digital pieces selected by the founder. Verified works will appear here as they are added to the collection.',
+    showcaseButton: 'Explore the founder collection',
     network: 'A MAVRION NETWORK project',
     footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
     tabLabel: 'Main sections', languageLabel: 'Change language',
@@ -39,6 +43,10 @@ const words = {
     stepOne: '01', stepOneTitle: 'Kaydet', stepOneText: 'Düzenli bir araç pasaportu oluştur.',
     stepTwo: '02', stepTwoTitle: 'Üret', stepTwoText: 'Özgün bir dijital koleksiyon hazırla.',
     stepThree: '03', stepThreeTitle: 'Koru', stepThreeText: 'Kayıtlarını ve eserlerini birlikte sakla.',
+    showcaseEyebrow: 'KURUCU SEÇKİSİ · NADİR KOLEKSİYONLAR',
+    showcaseTitle: 'Kurucu Nadir Koleksiyoner Vitrini',
+    showcaseText: 'Kurucunun seçtiği özel dijital eserler için ayrılmış vitrin. Doğrulanmış eserler koleksiyona eklendikçe burada sergilenecek.',
+    showcaseButton: 'Kurucu koleksiyonunu keşfet',
     network: 'MAVRION NETWORK projesi',
     footer: 'Bağımsız bir dijital miras projesi. Araç mülkiyeti, yatırım veya satış vaadi içermez.',
     tabLabel: 'Ana bölümler', languageLabel: 'Dili değiştir',
@@ -136,8 +144,17 @@ function App() {
                 <article><span>{t.stepThree}</span><h3>{t.stepThreeTitle}</h3><p>{t.stepThreeText}</p></article>
               </div>
             </section>
+
+            <section className="founder-showcase-teaser section-wrap">
+              <div className="founder-showcase-copy">
+                <p className="eyebrow">{t.showcaseEyebrow}</p>
+                <h2>{t.showcaseTitle}</h2>
+                <p>{t.showcaseText}</p>
+                <button className="button button-primary" type="button" onClick={() => selectTab('founder')}>{t.showcaseButton}<span aria-hidden="true"> ↗</span></button>
+              </div>
+              <div className="founder-showcase-seal" aria-hidden="true"><span>MC</span><small>CURATED<br/>COLLECTION</small></div>
+            </section>
           </>
-        )}
 
         {tab === 'studio' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
