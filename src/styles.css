@@ -1268,3 +1268,35 @@ body{
 @media(max-width:760px){
   .mavrion-network-original-logo{width:min(100%,300px);max-height:190px}
 }
+
+
+/* Match the M emblem used in the MAVRION TOKEN section on the main site */
+.classic-hero-art.token-emblem-art{
+  min-height:390px;gap:0;padding:22px 18px 18px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(38,156,255,.12),transparent 56%),linear-gradient(145deg,#050914,#081326);
+}
+.classic-token-mark{
+  width:100%;min-height:280px;position:relative;display:flex;align-items:center;justify-content:center;
+}
+.classic-token-mark .token-core{
+  width:150px;height:150px;border-radius:34px;display:flex;align-items:center;justify-content:center;
+  font-size:92px;font-weight:900;color:#eaf5ff;border:1px solid rgba(90,180,255,.65);
+  background:linear-gradient(145deg,#172d48,#050b17);
+  box-shadow:0 0 75px rgba(38,156,255,.25);transform:rotate(-12deg);
+  text-shadow:0 0 24px rgba(38,156,255,.8);
+}
+.classic-token-mark .token-orbit{
+  position:absolute;width:240px;height:240px;border:1px solid rgba(38,156,255,.24);
+  border-radius:50%;transform:rotate(-28deg) scaleY(.55);
+}
+.classic-token-mark .orbit-two{
+  width:290px;height:290px;transform:rotate(45deg) scaleY(.55);
+  border-color:rgba(160,190,220,.17);
+}
+@media(max-width:760px){
+  .classic-hero-art.token-emblem-art{min-height:285px;padding:12px 10px}
+  .classic-token-mark{min-height:210px}
+  .classic-token-mark .token-core{width:120px;height:120px;font-size:74px;border-radius:28px}
+  .classic-token-mark .token-orbit{width:190px;height:190px}
+  .classic-token-mark .orbit-two{width:225px;height:225px}
+}
