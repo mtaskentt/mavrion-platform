@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { LocalEcosystemDraft, LocalVehiclePassportDraft, LocalCollectibleDraft, LocalEvidenceDraft, LocalEvidenceKind } from '../types/domain'
+import { StudioMintPanel } from './StudioMintPanel'
 
 type Language = 'en' | 'tr'
 const STORAGE_KEY = 'mavrion-classic-ecosystem-drafts-v1'
@@ -89,11 +90,12 @@ function invalidCollectionKeys(records: LocalEcosystemDraft[]): Set<string> {
 
 function createId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'draft-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,9) }
 
-export function EcosystemStudio({ language, onMintCollectible }: { language: Language; onMintCollectible: (item: LocalCollectibleDraft) => void }) {
+export function EcosystemStudio({ language }: { language: Language }) {
   const t = copy[language]
   const [drafts,setDrafts] = useState<LocalEcosystemDraft[]>(loadDrafts)
   const [selectedCollectionKey,setSelectedCollectionKey] = useState<string | null>(null)
   const [selectedArtworkId,setSelectedArtworkId] = useState<string | null>(null)
+  const [mintCollectible,setMintCollectible] = useState<LocalCollectibleDraft | null>(null)
   const [make,setMake] = useState(''); const [model,setModel] = useState(''); const [year,setYear] = useState(''); const [region,setRegion] = useState(''); const [vehicleDescription,setVehicleDescription] = useState('')
   const [evidenceVehicleId,setEvidenceVehicleId] = useState(''); const [evidenceKind,setEvidenceKind] = useState<LocalEvidenceKind>('invoice_reference'); const [evidenceSource,setEvidenceSource] = useState(''); const [evidenceDescription,setEvidenceDescription] = useState('')
   const [creatorAlias,setCreatorAlias] = useState(''); const [collectibleTitle,setCollectibleTitle] = useState(''); const [collectionName,setCollectionName] = useState(''); const [category,setCategory] = useState<NonNullable<LocalCollectibleDraft['category']>>('heritage_vehicle'); const [editionSize,setEditionSize] = useState(''); const [artworkDataUrl,setArtworkDataUrl] = useState(''); const [artworkFileName,setArtworkFileName] = useState(''); const [rightsConfirmed,setRightsConfirmed] = useState(false); const [linkedVehicleId,setLinkedVehicleId] = useState(''); const [collectibleDescription,setCollectibleDescription] = useState(''); const [notice,setNotice] = useState('')
@@ -311,6 +313,10 @@ export function EcosystemStudio({ language, onMintCollectible }: { language: Lan
         <button className="button button-primary" type="submit" disabled={!vehicles.length}>{t.createEvidence}</button>
       </form>
     </div>
+    {mintCollectible && <section className="studio-integrated-mint" aria-label={language==='tr'?'Stüdyo NFT basım alanı':'Studio NFT minting area'}>
+      <button type="button" className="collection-open-button" onClick={() => setMintCollectible(null)}>{language==='tr'?'Stüdyo eserlerine dön':'Back to Studio works'}</button>
+      <StudioMintPanel language={language} collectible={mintCollectible} />
+    </section>}
     {notice&&<p className="ecosystem-notice" role="status">{notice}</p>}
     <section className="collection-gallery" aria-labelledby="collection-gallery-title">
       <div className="ecosystem-records-heading"><div><p className="eyebrow">{t.gallery}</p><h3 id="collection-gallery-title">{t.galleryTitle}</h3></div></div>
@@ -322,7 +328,7 @@ export function EcosystemStudio({ language, onMintCollectible }: { language: Lan
             <div className="collection-progress"><span style={{width: Math.min(100, items.length / total * 100) + '%'}}/></div>
             <small>{t.progress}: {items.length} / {total}</small>
             <button type="button" className="collection-open-button" aria-expanded={selected} onClick={() => { setSelectedCollectionKey(selected ? null : key); setSelectedArtworkId(items[0]?.id || null) }}>{selected ? t.closeCollection : t.openCollection}</button>
-            <button type="button" className="button button-primary collection-mint-button" onClick={() => onMintCollectible(first)}>{t.mintOnTestnet}</button>
+            <button type="button" className="button button-primary collection-mint-button" onClick={() => setMintCollectible(first)}>{t.mintOnTestnet}</button>
           </div>
         </article> })}
       </div>}
@@ -331,7 +337,7 @@ export function EcosystemStudio({ language, onMintCollectible }: { language: Lan
         <div className="collection-detail-layout">
           <div className="collection-detail-artwork">{active.artworkDataUrl ? <img src={active.artworkDataUrl} alt={active.title}/> : <div className="collection-gallery-placeholder">M</div>}</div>
           <div className="collection-detail-info"><span className="collection-gallery-status">{t.detailTitle} · {t.chain}</span><h5>{active.title}</h5><p>{active.description}</p>
-            <button type="button" className="button button-primary collection-mint-button" onClick={() => onMintCollectible(active)}>{t.mintOnTestnet}</button><button type="button" className="collection-open-button" onClick={() => exportArtworkMetadata(active)}>{t.exportMetadata}</button>
+            <button type="button" className="button button-primary collection-mint-button" onClick={() => setMintCollectible(active)}>{t.mintOnTestnet}</button><button type="button" className="collection-open-button" onClick={() => exportArtworkMetadata(active)}>{t.exportMetadata}</button>
             {active.artworkDataUrl && <a className="collection-open-button" href={active.artworkDataUrl} download={active.artworkFileName || 'mavrion-artwork'}>{t.downloadArtwork}</a>}
             <dl><div><dt>{t.creatorLabel}</dt><dd>{active.creatorAlias}</dd></div><div><dt>{t.editionLabel}</dt><dd>{active.editionNumber || '—'} / {active.editionSize || items.length}</dd></div><div><dt>{t.category}</dt><dd>{active.category || '—'}</dd></div><div><dt>{t.vehicleLabel}</dt><dd>{vehicleName(active.linkedVehicleId)}</dd></div><div><dt>{t.rights}</dt><dd>{t.sale}</dd></div></dl>
           </div>
