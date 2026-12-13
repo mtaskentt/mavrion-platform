@@ -1388,3 +1388,16 @@ body{
 .marketplace-listing-form{grid-template-columns:2fr 1fr 1fr auto}.marketplace-card-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.marketplace-card-actions a{font-size:10px;color:#9ebce0}
 .marketplace-chain-panel .button,.marketplace-listing-form .button{cursor:pointer}
 @media(max-width:760px){.marketplace-listing-form{grid-template-columns:1fr 1fr}.marketplace-listing-form label:first-child{grid-column:1/-1}.marketplace-listing-form .button{grid-column:1/-1}}
+
+/* Founder private collection and offer vault */
+.founder-page{width:min(1040px,100%);margin:0 auto;padding:24px 0 70px}
+.founder-heading{max-width:780px;margin:10px 0 24px}
+.founder-heading h1{font:600 clamp(32px,5vw,52px)/1.08 Manrope,sans-serif;letter-spacing:-.04em;margin:14px 0}
+.founder-heading>p:not(.eyebrow){max-width:700px;color:#aab6c6;font-size:14px;line-height:1.8}
+.founder-offer-form{display:grid;gap:9px;margin:12px 0}
+.founder-offer-form label{display:grid;gap:7px;color:#aebdd0;font-size:11px}
+.founder-offer-form input{width:100%;padding:12px;border:1px solid rgba(185,205,230,.2);border-radius:7px;background:#08111d;color:#edf2f8;font:inherit}
+.founder-offer-list{display:grid;gap:12px}
+.founder-offer-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:16px;border:1px solid var(--line);border-radius:10px;background:#0c1420}
+.founder-offer-row strong{color:#edf2f8;font-size:13px}.founder-offer-row p{color:#9ba8b9;font-size:10px;overflow-wrap:anywhere}
+@media(max-width:760px){.founder-offer-row{align-items:flex-start}.founder-offer-row .marketplace-wallet-actions{width:100%}.founder-offer-row .button{flex:1}}
