@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
-import type { LocalCollectibleDraft } from './types/domain'
 
 type Language = 'en' | 'tr'
 type Tab = 'overview' | 'studio' | 'marketplace' | 'founder' | 'collectors' | 'testnet'
