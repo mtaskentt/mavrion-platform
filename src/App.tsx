@@ -116,31 +116,34 @@ function App() {
                 <div className="classic-emblem-halo"></div>
                 <svg className="classic-monogram-mark" viewBox="0 0 520 360" role="img" focusable="false">
                   <defs>
-                    <linearGradient id="mChrome" x1="0" y1="0" x2="0.9" y2="1">
-                      <stop offset="0%" stopColor="#f9fcff"/>
-                      <stop offset="22%" stopColor="#9eafc2"/>
-                      <stop offset="43%" stopColor="#f4f8fc"/>
-                      <stop offset="66%" stopColor="#64788e"/>
-                      <stop offset="84%" stopColor="#dce6f0"/>
-                      <stop offset="100%" stopColor="#8799ad"/>
+                    <linearGradient id="mFacet" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#f8fbff"/>
+                      <stop offset="48%" stopColor="#b8c8d8"/>
+                      <stop offset="100%" stopColor="#7f9ab5"/>
                     </linearGradient>
-                    <linearGradient id="mEdge" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#9fe5ff"/>
-                      <stop offset="50%" stopColor="#267bb8"/>
-                      <stop offset="100%" stopColor="#d4f4ff"/>
+                    <linearGradient id="mBlue" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#d9f2ff"/>
+                      <stop offset="100%" stopColor="#4e9bd0"/>
                     </linearGradient>
-                    <filter id="mDepth" x="-30%" y="-30%" width="160%" height="170%">
-                      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
-                      <feOffset dx="0" dy="13" result="offset"/>
-                      <feComponentTransfer><feFuncA type="linear" slope=".58"/></feComponentTransfer>
-                      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
                   </defs>
-                  <ellipse cx="260" cy="180" rx="176" ry="132" fill="none" stroke="#4c91c4" strokeOpacity=".18" strokeWidth="1.5" transform="rotate(-18 260 180)"/>
-                  <path d="M128 278V91Q128 78 141 78H180L260 181L340 78H379Q392 78 392 91V278H333V164L281 232Q260 259 239 232L187 164V278Z" transform="translate(0 9)" fill="#07111e" stroke="#172c40" strokeWidth="9" strokeLinejoin="round" filter="url(#mDepth)"/>
-                  <path d="M128 278V91Q128 78 141 78H180L260 181L340 78H379Q392 78 392 91V278H333V164L281 232Q260 259 239 232L187 164V278Z" fill="url(#mChrome)" stroke="url(#mEdge)" strokeWidth="3.5" strokeLinejoin="round"/>
-                  <path d="M140 94H174L260 204L346 94H380" fill="none" stroke="#fff" strokeOpacity=".86" strokeWidth="4" strokeLinecap="round"/>
-                  <path d="M145 265V166M375 265V166" stroke="#d9f3ff" strokeOpacity=".48" strokeWidth="2"/>
+                  <g fill="none" stroke="url(#mFacet)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M260 42 395 112 370 270 260 326 150 270 125 112Z"/>
+                    <path d="M260 42 260 326M125 112 260 180 395 112M150 270 260 180 370 270"/>
+                    <path d="M125 112 210 270 260 180 310 270 395 112"/>
+                    <path d="M210 270 260 326 310 270"/>
+                  </g>
+                  <g fill="none" stroke="url(#mBlue)" strokeWidth="3" strokeLinecap="round" opacity=".9">
+                    <path d="M260 42 210 270M260 42 310 270"/>
+                    <path d="M150 270 260 326 370 270"/>
+                  </g>
+                  <g fill="#eaf5ff">
+                    <circle cx="260" cy="42" r="5"/>
+                    <circle cx="125" cy="112" r="4"/>
+                    <circle cx="395" cy="112" r="4"/>
+                    <circle cx="150" cy="270" r="4"/>
+                    <circle cx="370" cy="270" r="4"/>
+                    <circle cx="260" cy="326" r="5"/>
+                  </g>
                 </svg>
                 <div className="classic-ecosystem-label">
                   <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
