@@ -378,7 +378,7 @@ button{font:inherit}
 .testnet-mint-grid article{display:grid;align-content:start;gap:10px;padding:17px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.018);min-width:0}
 .testnet-mint-grid h3{font:600 14px Manrope,sans-serif;color:#e5edf7;margin:0}
 .testnet-mint-grid p{font-size:10px;line-height:1.65;color:#9ba8b9;margin:0}
-.testnet-mint-grid input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0a121f;color:#e5edf7;font:inherit;font-size:10px}
+.testnet-mint-grid input,.testnet-mint-grid textarea{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:7px;background:#0a121f;color:#e5edf7;font:inherit;font-size:10px}.testnet-mint-grid textarea{resize:vertical;line-height:1.6}
 .testnet-mint-grid label{display:grid;gap:7px;font-size:10px;color:#aab6c6}
 .testnet-mint-grid a,.testnet-result a{font-size:10px;color:#91b9ed;overflow-wrap:anywhere}
 .testnet-success,.testnet-error{margin-top:14px;padding:12px;border-radius:8px;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
