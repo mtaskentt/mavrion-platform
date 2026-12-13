@@ -37,7 +37,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
       if (!item || typeof item !== 'object') return false
       const r = item as Record<string, unknown>
       if (typeof r.id !== 'string' || !r.id.trim() || r.id.length > 80 || typeof r.createdAt !== 'string' || !Number.isFinite(Date.parse(r.createdAt)) || r.status !== 'local_draft_not_verified') return false
-      if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && r.year >= 1886 && r.year <= 2100 && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
+      if (r.recordType === 'vehicle_passport') return typeof r.make === 'string' && r.make.length <= 50 && typeof r.model === 'string' && r.model.length <= 50 && typeof r.year === 'number' && Number.isInteger(r.year) && (r.year === 0 || r.year >= 1886 && r.year <= 2100) && typeof r.region === 'string' && r.region.length <= 60 && typeof r.description === 'string' && r.description.length <= 1200 && r.evidenceStatus === 'not_submitted'
       if (r.recordType === 'evidence_reference') return typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.kind === 'string' && ['invoice_reference','inspection_reference','photo_reference','restoration_reference','ownership_reference','other_reference'].includes(r.kind) && typeof r.sourceLabel === 'string' && r.sourceLabel.length <= 100 && typeof r.description === 'string' && r.description.length <= 800 && r.verificationStatus === 'submitted_not_verified'
       if (r.recordType === 'digital_collectible') return typeof r.title === 'string' && r.title.length <= 80 && typeof r.creatorAlias === 'string' && r.creatorAlias.length <= 40 && typeof r.linkedVehicleId === 'string' && r.linkedVehicleId.length <= 80 && typeof r.description === 'string' && r.description.length <= 1200 && r.rightsStatus === 'not_reviewed' && r.blockchainStatus === 'not_minted' && r.saleStatus === 'not_for_sale' && (r.collectionName === undefined || typeof r.collectionName === 'string' && r.collectionName.length <= 80) && (r.category === undefined || ['heritage_vehicle','automotive_detail','restoration_story','design_study','archive_poster','original_art'].includes(String(r.category))) && (r.editionSize === undefined || typeof r.editionSize === 'number' && Number.isInteger(r.editionSize) && r.editionSize >= 1 && r.editionSize <= 10000) && (r.editionNumber === undefined || typeof r.editionNumber === 'number' && Number.isInteger(r.editionNumber) && r.editionNumber >= 1 && typeof r.editionSize === 'number' && r.editionNumber <= r.editionSize) && (r.artworkDataUrl === undefined || typeof r.artworkDataUrl === 'string' && r.artworkDataUrl.length <= 650000 && /^data:image\/(png|jpeg|webp);base64,/.test(r.artworkDataUrl)) && (r.artworkFileName === undefined || typeof r.artworkFileName === 'string' && r.artworkFileName.length <= 120) && (r.rightsConfirmed === undefined || r.rightsConfirmed === true)
       return false
@@ -50,7 +50,7 @@ function loadDrafts(): LocalEcosystemDraft[] {
       unique.push(item)
     }
     const vehicleIds = new Set(unique.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport').map(item => item.id))
-    const linked = unique.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return vehicleIds.has(item.linkedVehicleId) })
+    const linked = unique.filter(item => { if (item.recordType === 'vehicle_passport') return true; if (item.recordType === 'digital_collectible' && item.linkedVehicleId === '') return true; return item.recordType === 'evidence_reference' && item.linkedVehicleId === '' || vehicleIds.has(item.linkedVehicleId) })
     const invalidGroups = invalidCollectionKeys(linked)
     return linked.filter(item => item.recordType !== 'digital_collectible' || !invalidGroups.has((item.collectionName || item.title).trim().toLocaleLowerCase()))
   } catch { return [] }
@@ -103,8 +103,8 @@ export function EcosystemStudio({ language }: { language: Language }) {
   const vehicles = drafts.filter((item): item is LocalVehiclePassportDraft => item.recordType === 'vehicle_passport')
   const collectionGroups = drafts.filter((item): item is LocalCollectibleDraft => item.recordType === 'digital_collectible').reduce((groups, item) => { const key = (item.collectionName || item.title).trim().toLocaleLowerCase(); const group = groups.get(key) || []; group.push(item); groups.set(key, group); return groups }, new Map<string, LocalCollectibleDraft[]>())
   function addVehicle(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); const numericYear=Number(year)
-    if (!Number.isInteger(numericYear)||numericYear<1886||numericYear>2100) { setNotice(t.yearError); return }
+    event.preventDefault(); const numericYear=year.trim() ? Number(year) : 0
+    if (year.trim() && (!Number.isInteger(numericYear)||numericYear<1886||numericYear>2100)) { setNotice(t.yearError); return }
     const record: LocalVehiclePassportDraft={id:createId(),recordType:'vehicle_passport',make:make.trim(),model:model.trim(),year:numericYear,region:region.trim(),description:vehicleDescription.trim(),createdAt:new Date().toISOString(),status:'local_draft_not_verified',evidenceStatus:'not_submitted'}
     setDrafts(current=>[record,...current]); setMake('');setModel('');setRegion('');setVehicleDescription('');setNotice(t.saved)
   }
@@ -123,20 +123,20 @@ export function EcosystemStudio({ language }: { language: Language }) {
   }
   function addCollectible(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!artworkDataUrl || !rightsConfirmed) { setNotice(t.artworkRequired); return }
-    const parsedEdition = Number(editionSize)
-    if (!Number.isInteger(parsedEdition) || parsedEdition < 1 || parsedEdition > 10000) { setNotice(t.artworkRequired); return }
-    const normalizedCollection = collectionName.trim().toLocaleLowerCase()
+    
+    const parsedEdition = editionSize.trim() ? Number(editionSize) : undefined
+    if (parsedEdition !== undefined && (!Number.isInteger(parsedEdition) || parsedEdition < 1 || parsedEdition > 10000)) { setNotice(t.artworkRequired); return }
+    const normalizedCollection = (collectionName.trim() || collectibleTitle.trim() || 'untitled').toLocaleLowerCase()
     const existingCollection = drafts.filter((item): item is LocalCollectibleDraft => item.recordType === 'digital_collectible' && (item.collectionName || item.title).trim().toLocaleLowerCase() === normalizedCollection)
-    if (existingCollection.some(item => item.creatorAlias.toLocaleLowerCase() !== creatorAlias.trim().toLocaleLowerCase() || item.category !== category || item.editionSize !== parsedEdition)) { setNotice(t.collectionMismatch); return }
-    if (existingCollection.length >= parsedEdition) { setNotice(t.editionFull); return }
-    if (existingCollection.some(item => item.title.trim().toLocaleLowerCase() === collectibleTitle.trim().toLocaleLowerCase())) { setNotice(t.duplicateArtworkTitle); return }
+    if (parsedEdition !== undefined && existingCollection.some(item => item.editionSize !== undefined && item.editionSize !== parsedEdition)) { setNotice(t.collectionMismatch); return }
+    if (parsedEdition !== undefined && existingCollection.length >= parsedEdition) { setNotice(t.editionFull); return }
+    if (collectibleTitle.trim() && existingCollection.some(item => item.title.trim().toLocaleLowerCase() === collectibleTitle.trim().toLocaleLowerCase())) { setNotice(t.duplicateArtworkTitle); return }
     const usedEditionNumbers = new Set(existingCollection.map(item => item.editionNumber).filter((value): value is number => typeof value === 'number'))
-    const nextEditionNumber = Array.from({ length: parsedEdition }, (_, index) => index + 1).find(number => !usedEditionNumbers.has(number))
+    const nextEditionNumber = parsedEdition === undefined ? undefined : Array.from({ length: parsedEdition }, (_, index) => index + 1).find(number => !usedEditionNumbers.has(number))
     if (!nextEditionNumber) { setNotice(t.editionFull); return }
-    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),collectionName:collectionName.trim(),category,editionSize:parsedEdition,editionNumber:nextEditionNumber,artworkDataUrl,artworkFileName,rightsConfirmed:true,rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
+    const record: LocalCollectibleDraft={id:createId(),recordType:'digital_collectible',title:collectibleTitle.trim(),creatorAlias:creatorAlias.trim(),linkedVehicleId,description:collectibleDescription.trim(),collectionName:collectionName.trim(),category,editionSize:parsedEdition,editionNumber:nextEditionNumber,artworkDataUrl:artworkDataUrl || undefined,artworkFileName:artworkFileName || undefined,rightsConfirmed:rightsConfirmed || undefined,rightsStatus:'not_reviewed',blockchainStatus:'not_minted',saleStatus:'not_for_sale',createdAt:new Date().toISOString(),status:'local_draft_not_verified'}
     if (JSON.stringify([record,...drafts]).length > 2_000_000) { setNotice(t.storageLimit); return }
-    setDrafts(current=>[record,...current]);setCollectibleTitle('');setCollectionName('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setArtworkDataUrl('');setArtworkFileName('');setRightsConfirmed(false);setEditionSize('1');setNotice(t.saved)
+    setDrafts(current=>[record,...current]);setCollectibleTitle('');setCollectionName('');setCreatorAlias('');setLinkedVehicleId('');setCollectibleDescription('');setArtworkDataUrl('');setArtworkFileName('');setRightsConfirmed(false);setEditionSize('');setNotice(t.saved)
   }
   function addEvidence(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -275,31 +275,31 @@ export function EcosystemStudio({ language }: { language: Language }) {
     <div className="ecosystem-studio-heading"><div><p className="eyebrow">{t.eyebrow}</p><h2 id="ecosystem-studio-title">{t.title}</h2><p>{t.intro}</p></div><span>{t.status}</span></div>
     <div className="ecosystem-studio-grid">
       <form className="ecosystem-form" onSubmit={addVehicle}><h3>{t.vehicle}</h3>
-        <label>{t.make}<input required maxLength={50} value={make} onChange={e=>setMake(e.target.value)} placeholder={t.vehicleHint}/></label>
-        <label>{t.model}<input required maxLength={50} value={model} onChange={e=>setModel(e.target.value)} placeholder={t.modelHint}/></label>
-        <label>{t.year}<input required type="number" min="1886" max="2100" value={year} onChange={e=>setYear(e.target.value)} placeholder={language==='tr'?'Örn. 1967':'e.g. 1967'}/></label>
+        <label>{t.make}<input maxLength={50} value={make} onChange={e=>setMake(e.target.value)} placeholder={t.vehicleHint}/></label>
+        <label>{t.model}<input maxLength={50} value={model} onChange={e=>setModel(e.target.value)} placeholder={t.modelHint}/></label>
+        <label>{t.year}<input type="number" min="1886" max="2100" value={year} onChange={e=>setYear(e.target.value)} placeholder={language==='tr'?'Örn. 1967':'e.g. 1967'}/></label>
         <label>{t.region}<input maxLength={60} value={region} onChange={e=>setRegion(e.target.value)} placeholder={t.regionHint}/></label>
-        <label className="ecosystem-full">{t.description}<textarea required rows={3} maxLength={1200} value={vehicleDescription} onChange={e=>setVehicleDescription(e.target.value)} placeholder={t.descriptionHint}/></label>
+        <label className="ecosystem-full">{t.description}<textarea rows={3} maxLength={1200} value={vehicleDescription} onChange={e=>setVehicleDescription(e.target.value)} placeholder={t.descriptionHint}/></label>
         <button className="button button-primary" type="submit">{t.createVehicle}</button>
       </form>
       <form className="ecosystem-form" onSubmit={addCollectible}><h3>{t.collectible}</h3>
-        <label className="ecosystem-full">{t.collectionName}<input required maxLength={80} value={collectionName} onChange={e=>setCollectionName(e.target.value)} placeholder={t.collectionHint}/></label>
-        <label>{t.titleField}<input required maxLength={80} value={collectibleTitle} onChange={e=>setCollectibleTitle(e.target.value)} placeholder={t.collectibleHint}/></label>
-        <label>{t.alias}<input required maxLength={40} value={creatorAlias} onChange={e=>setCreatorAlias(e.target.value)} placeholder={t.aliasHint}/></label>
+        <label className="ecosystem-full">{t.collectionName}<input maxLength={80} value={collectionName} onChange={e=>setCollectionName(e.target.value)} placeholder={t.collectionHint}/></label>
+        <label>{t.titleField}<input maxLength={80} value={collectibleTitle} onChange={e=>setCollectibleTitle(e.target.value)} placeholder={t.collectibleHint}/></label>
+        <label>{t.alias}<input maxLength={40} value={creatorAlias} onChange={e=>setCreatorAlias(e.target.value)} placeholder={t.aliasHint}/></label>
         <label>{t.category}<select value={category} onChange={e=>setCategory(e.target.value as NonNullable<LocalCollectibleDraft['category']>)}>
           <option value="heritage_vehicle">{language==='tr'?'Klasik otomobil':'Heritage vehicle'}</option><option value="automotive_detail">{language==='tr'?'Otomotiv detayları':'Automotive details'}</option><option value="restoration_story">{language==='tr'?'Restorasyon hikâyesi':'Restoration story'}</option><option value="design_study">{language==='tr'?'Tasarım çalışması':'Design study'}</option><option value="archive_poster">{language==='tr'?'Arşiv posteri':'Archive poster'}</option><option value="original_art">{language==='tr'?'Özgün dijital sanat':'Original digital art'}</option>
         </select></label>
-        <label>{t.editionSize}<input required type="number" min="1" max="10000" step="1" value={editionSize} onChange={e=>setEditionSize(e.target.value)} placeholder={language==='tr'?'Örn. 10':'e.g. 10'}/></label>
+        <label>{t.editionSize}<input type="number" min="1" max="10000" step="1" value={editionSize} onChange={e=>setEditionSize(e.target.value)} placeholder={language==='tr'?'Örn. 10':'e.g. 10'}/></label>
         <label className="ecosystem-full">{t.linkedVehicle}<select value={linkedVehicleId} onChange={e=>setLinkedVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
-        <label className="ecosystem-full">{t.artwork}<input required type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArtworkChange}/><small className="artwork-help">{t.artworkHint}</small></label>
+        <label className="ecosystem-full">{t.artwork}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleArtworkChange}/><small className="artwork-help">{t.artworkHint}</small></label>
         {artworkDataUrl&&<div className="ecosystem-full artwork-preview-wrap"><img className="ecosystem-artwork-preview" src={artworkDataUrl} alt={collectibleTitle||collectionName}/><span>{artworkFileName}</span></div>}
-        <label className="ecosystem-full">{t.collectibleDescription}<textarea required rows={3} maxLength={1200} value={collectibleDescription} onChange={e=>setCollectibleDescription(e.target.value)} placeholder={t.collectibleDescriptionHint}/></label>
-        <label className="ecosystem-full artwork-rights"><input required type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/><span>{t.rightsConfirm}</span></label>
-        <button className="button button-primary" type="submit" disabled={!artworkDataUrl||!rightsConfirmed}>{t.createCollectible}</button>
+        <label className="ecosystem-full">{t.collectibleDescription}<textarea rows={3} maxLength={1200} value={collectibleDescription} onChange={e=>setCollectibleDescription(e.target.value)} placeholder={t.collectibleDescriptionHint}/></label>
+        <label className="ecosystem-full artwork-rights"><input type="checkbox" checked={rightsConfirmed} onChange={e=>setRightsConfirmed(e.target.checked)}/><span>{t.rightsConfirm}</span></label>
+        <button className="button button-primary" type="submit" >{t.createCollectible}</button>
       </form>
       <form className="ecosystem-form" onSubmit={addEvidence}>
         <h3>{t.evidence}</h3>
-        <label className="ecosystem-full">{t.linkedVehicle}<select required value={evidenceVehicleId} onChange={e=>setEvidenceVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
+        <label className="ecosystem-full">{t.linkedVehicle}<select value={evidenceVehicleId} onChange={e=>setEvidenceVehicleId(e.target.value)}><option value="">{t.noVehicle}</option>{vehicles.map(v=><option key={v.id} value={v.id}>{v.year} {v.make} {v.model}</option>)}</select></label>
         <label>{t.evidenceKind}<select value={evidenceKind} onChange={e=>setEvidenceKind(e.target.value as LocalEvidenceKind)}>
           <option value="invoice_reference">{language==='tr'?'Fatura / servis kaydı':'Invoice / service record'}</option>
           <option value="inspection_reference">{language==='tr'?'Ekspertiz / inceleme':'Inspection report'}</option>
@@ -308,9 +308,9 @@ export function EcosystemStudio({ language }: { language: Language }) {
           <option value="ownership_reference">{language==='tr'?'Mülkiyet belgesi referansı':'Ownership document reference'}</option>
           <option value="other_reference">{language==='tr'?'Diğer':'Other'}</option>
         </select></label>
-        <label>{t.evidenceSource}<input required maxLength={100} value={evidenceSource} onChange={e=>setEvidenceSource(e.target.value)} placeholder={language==='tr'?'Örn. fatura ref. 2026-014':'e.g. invoice ref. 2026-014'}/></label>
-        <label className="ecosystem-full">{t.evidenceDescription}<textarea required rows={3} maxLength={800} value={evidenceDescription} onChange={e=>setEvidenceDescription(e.target.value)} placeholder={language==='tr'?'Örn. aracın bakım geçmişini gösteren servis kaydı.':'e.g. A service record documenting the vehicle maintenance history.'}/></label>
-        <button className="button button-primary" type="submit" disabled={!vehicles.length}>{t.createEvidence}</button>
+        <label>{t.evidenceSource}<input maxLength={100} value={evidenceSource} onChange={e=>setEvidenceSource(e.target.value)} placeholder={language==='tr'?'Örn. fatura ref. 2026-014':'e.g. invoice ref. 2026-014'}/></label>
+        <label className="ecosystem-full">{t.evidenceDescription}<textarea rows={3} maxLength={800} value={evidenceDescription} onChange={e=>setEvidenceDescription(e.target.value)} placeholder={language==='tr'?'Örn. aracın bakım geçmişini gösteren servis kaydı.':'e.g. A service record documenting the vehicle maintenance history.'}/></label>
+        <button className="button button-primary" type="submit" >{t.createEvidence}</button>
       </form>
     </div>
 
