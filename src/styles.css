@@ -758,3 +758,23 @@ body{
  .classic-tabs .studio-tab{padding-inline:7px;gap:4px;font-size:9px}
  .studio-tab-car{width:25px;height:17px}
 }
+
+/* Prominent hero entry to the Studio */
+.studio-entry-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:13px;
+  min-height:58px;padding:15px 22px;
+  border:1px solid rgba(176,207,244,.72);
+  background:linear-gradient(125deg,#f0f6ff 0%,#c8def7 58%,#a9c9ee 100%);
+  color:#091522;font-size:14px;font-weight:750;letter-spacing:.015em;
+  box-shadow:0 10px 30px rgba(87,144,213,.2),inset 0 1px rgba(255,255,255,.8);
+}
+.studio-entry-button:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(87,144,213,.28)}
+.studio-entry-car{width:43px;height:27px;flex:none;color:#132b46}
+.studio-entry-arrow{font-size:18px;line-height:1;margin-left:2px}
+@media(max-width:760px){
+ .studio-entry-button{min-height:62px;padding:15px 20px;gap:12px;font-size:15px}
+ .studio-entry-car{width:47px;height:29px}
+}
+@media(max-width:420px){
+ .studio-entry-button{width:100%;justify-content:center;min-height:64px}
+}
