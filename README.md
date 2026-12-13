@@ -36,6 +36,18 @@ These layers must not be confused. An NFT image or vehicle passport does **not**
 - No mainnet deployment, token sale, paid minting or RWA offering without explicit founder approval and legal/technical review.
 - The existing MAVRION NETWORK main website remains separate and unchanged until the platform is tested, approved and ready for integration.
 
+## Originality, rights and data provenance
+
+MAVRION CLASSIC must be an independently designed product, not a copy of another platform.
+
+- Interface layouts, product language, workflows and visual identity are authored for MAVRION. Do not copy proprietary source code, page layouts, illustrations, collection assets or branding from other services.
+- Demo vehicles, timelines, claims and evidence shown in the prototype are fictional examples created for interface testing. They must never be presented as real vehicles, owners, records or historical facts.
+- Do not scrape, republish or import vehicle-owner, collector, creator or marketplace data from third-party platforms.
+- Publish an image, document, design or creator work only when MAVRION created it or has documented permission / a suitable licence. Keep creator attribution and licence conditions with the asset.
+- Use vehicle marque and model names only as needed to identify vehicles; do not imply endorsement, sponsorship or affiliation with manufacturers, clubs or marketplaces.
+- User-submitted records must remain private drafts until the user deliberately chooses to share them. Before any public release, add clear consent, attribution, correction and takedown processes.
+- A submitted document reference is not proof of authenticity. Verification must record who reviewed the evidence, the method, date and outcome without exposing private source documents publicly.
+
 ## Delivery roadmap
 
 ### Phase 0 — Research and product definition
