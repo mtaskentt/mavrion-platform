@@ -1,101 +1,36 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { LocalEcosystemDraft, LocalCollectibleDraft } from '../types/domain'
-
-type Language = 'en' | 'tr'
-type Listing = { id: string; draftId: string; price: number; currency: 'USD' | 'EUR' | 'TRY'; createdAt: string }
-const DRAFTS_KEY = 'mavrion-classic-ecosystem-drafts-v1'
-const LISTINGS_KEY = 'mavrion-classic-marketplace-listings-v1'
-
-const copy = {
-  tr: {
-    eyebrow:'MAVRION CLASSIC MARKETPLACE', title:'Koleksiyonları keşfet.', intro:'Üreticilerin dijital otomobil mirası eserlerini keşfet. Kendi eserini satış ilanı taslağına hazırla.',
-    demo:'PROTOTİP · YEREL İLAN TASLAKLARI', explore:'Koleksiyonları keşfet', create:'İlan taslağı oluştur', noItems:'Henüz Stüdyo’da kaydedilmiş eser yok. Önce bir dijital koleksiyon oluştur.',
-    goStudio:'Stüdyo’ya git', artwork:'Eser', creator:'Üretici', collection:'Koleksiyon', price:'Talep edilen fiyat', currency:'Para birimi', createListing:'İlan taslağını kaydet', listed:'İlan taslağı bu cihazda kaydedildi.', remove:'İlan taslağını kaldır',
-    buy:'Satın alma bilgisi', buyInfo:'Bu eser henüz gerçek satışta değil. Ödeme, transfer veya NFT sahipliği değişimi yapılmadı. Gerçek pazar işlemleri için cüzdan, ödeme ve blockchain listeleme altyapısı henüz bağlanmadı.',
-    listings:'Pazar ilanları', empty:'Henüz ilan yok. Stüdyo’da oluşturduğun eserleri burada satış ilanı taslağına dönüştürebilirsin.',
-    status:'YEREL TASLAK · HERKESE AÇIK DEĞİL', note:'Şeffaflık: Bu sürümde ilanlar yalnızca bu cihazın tarayıcısında saklanır. Başka kullanıcılara yayımlanmaz; satın alma, ödeme veya mülkiyet devri gerçekleşmez. Gerçek NFT basımı için Test Ağı bölümünü kullan.',
-    notMinted:'NFT basılmadı', rights:'Hak incelemesi yapılmadı', select:'Eser seç', back:'Pazar yerine dön'
-  },
-  en: {
-    eyebrow:'MAVRION CLASSIC MARKETPLACE', title:'Discover collections.', intro:'Explore digital automotive heritage works and prepare your own artwork as a listing draft.',
-    demo:'PROTOTYPE · LOCAL LISTING DRAFTS', explore:'Explore collections', create:'Create listing draft', noItems:'No saved artwork in Studio yet. Create a digital collectible first.',
-    goStudio:'Go to Studio', artwork:'Artwork', creator:'Creator', collection:'Collection', price:'Asking price', currency:'Currency', createListing:'Save listing draft', listed:'Listing draft saved on this device.', remove:'Remove listing draft',
-    buy:'Purchase information', buyInfo:'This artwork is not available for real purchase yet. No payment, transfer or NFT ownership change has taken place. Wallet, payment and on-chain marketplace infrastructure are not connected yet.',
-    listings:'Marketplace listings', empty:'No listings yet. Turn artwork created in Studio into listing drafts here.',
-    status:'LOCAL DRAFT · NOT PUBLIC', note:'Transparency: listings in this version are stored only in this browser on this device. They are not published to other users; no purchase, payment or ownership transfer occurs. Use Testnet for real test NFT minting.',
-    notMinted:'NFT not minted', rights:'Rights review pending', select:'Select artwork', back:'Back to marketplace'
-  }
-} as const
-
-function readDrafts(): LocalEcosystemDraft[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]')
-    return Array.isArray(value) ? value.filter((item): item is LocalEcosystemDraft => !!item && typeof item === 'object' && (item as LocalEcosystemDraft).recordType !== undefined) : []
-  } catch { return [] }
-}
-function readListings(): Listing[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(LISTINGS_KEY) || '[]')
-    return Array.isArray(value) ? value.filter((item): item is Listing => !!item && typeof item === 'object' && typeof (item as Listing).id === 'string' && typeof (item as Listing).draftId === 'string' && Number.isFinite((item as Listing).price) && ['USD','EUR','TRY'].includes((item as Listing).currency)) : []
-  } catch { return [] }
-}
-function makeId() { return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : 'listing-' + Date.now().toString(36) }
-
-export function Marketplace({ language, onOpenStudio, onOpenTestnet }: { language: Language; onOpenStudio: () => void; onOpenTestnet: () => void }) {
-  const t = copy[language]
-  const [drafts] = useState<LocalEcosystemDraft[]>(readDrafts)
-  const [listings, setListings] = useState<Listing[]>(readListings)
-  const [selectedId, setSelectedId] = useState('')
-  const [price, setPrice] = useState('')
-  const [currency, setCurrency] = useState<Listing['currency']>('USD')
-  const [notice, setNotice] = useState('')
-  const [purchaseInfo, setPurchaseInfo] = useState(false)
-  const collectibles = useMemo(() => drafts.filter((item): item is LocalCollectibleDraft => item.recordType === 'digital_collectible'), [drafts])
-  const listedIds = new Set(listings.map(item => item.draftId))
-  const available = collectibles.filter(item => !listedIds.has(item.id))
-  const listingItems = listings.map(listing => ({ listing, artwork: collectibles.find(item => item.id === listing.draftId) })).filter((item): item is { listing: Listing; artwork: LocalCollectibleDraft } => !!item.artwork)
-
-  useEffect(() => { try { localStorage.setItem(LISTINGS_KEY, JSON.stringify(listings)) } catch { setNotice(t.note) } }, [listings, t.note])
-
-  function addListing(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const amount = Number(price)
-    if (!selectedId || !Number.isFinite(amount) || amount <= 0) return
-    setListings(current => [{ id: makeId(), draftId: selectedId, price: amount, currency, createdAt: new Date().toISOString() }, ...current])
-    setSelectedId(''); setPrice(''); setNotice(t.listed)
-  }
-  function removeListing(id: string) { setListings(current => current.filter(item => item.id !== id)) }
-
-  return <section className="marketplace-page" aria-labelledby="marketplace-title">
-    <header className="marketplace-heading">
-      <p className="eyebrow">{t.eyebrow}</p><h1 id="marketplace-title">{t.title}</h1><p>{t.intro}</p>
-      <span className="marketplace-prototype-label">{t.demo}</span>
-    </header>
-    <div className="marketplace-actions">
-      <button type="button" className="button button-primary" onClick={onOpenStudio}>{t.goStudio}</button>
-      <button type="button" className="button button-quiet" onClick={onOpenTestnet}>Testnet NFT</button>
-    </div>
-    <section className="marketplace-section">
-      <div className="marketplace-section-heading"><div><p className="eyebrow">{t.create}</p><h2>{t.create}</h2></div></div>
-      {!available.length ? <p className="marketplace-empty">{collectibles.length ? t.listed : t.noItems}</p> : <form className="marketplace-listing-form" onSubmit={addListing}>
-        <label>{t.select}<select required value={selectedId} onChange={event => setSelectedId(event.target.value)}><option value="">{t.select}</option>{available.map(item => <option key={item.id} value={item.id}>{item.collectionName || item.title} — {item.title}</option>)}</select></label>
-        <label>{t.price}<input required type="number" min="0.01" step="0.01" value={price} onChange={event => setPrice(event.target.value)} placeholder="100"/></label>
-        <label>{t.currency}<select value={currency} onChange={event => setCurrency(event.target.value as Listing['currency'])}><option value="USD">USD</option><option value="EUR">EUR</option><option value="TRY">TRY</option></select></label>
-        <button className="button button-primary" type="submit">{t.createListing}</button>
-      </form>}
-      {notice && <p className="marketplace-notice" role="status">{notice}</p>}
-    </section>
-    <section className="marketplace-section">
-      <div className="marketplace-section-heading"><div><p className="eyebrow">{t.explore}</p><h2>{t.listings}</h2></div><span>{listingItems.length}</span></div>
-      {!listingItems.length ? <p className="marketplace-empty">{t.empty}</p> : <div className="marketplace-grid">
-        {listingItems.map(({ listing, artwork }) => <article className="marketplace-card" key={listing.id}>
-          {artwork.artworkDataUrl ? <img src={artwork.artworkDataUrl} alt={artwork.title}/> : <div className="marketplace-art-placeholder">M</div>}
-          <div className="marketplace-card-copy"><span className="marketplace-card-status">{t.status}</span><h3>{artwork.title}</h3><p>{artwork.collectionName || artwork.title}</p><dl><div><dt>{t.creator}</dt><dd>{artwork.creatorAlias}</dd></div><div><dt>{t.price}</dt><dd>{listing.price.toLocaleString(language === 'tr' ? 'tr-TR' : 'en-US', { maximumFractionDigits: 2 })} {listing.currency}</dd></div><div><dt>{t.rights}</dt><dd>{t.notMinted}</dd></div></dl>
-          <div className="marketplace-card-actions"><button type="button" className="button button-quiet" onClick={() => setPurchaseInfo(true)}>{t.buy}</button><button type="button" className="marketplace-remove" onClick={() => removeListing(listing.id)}>{t.remove}</button></div></div>
-        </article>)}
-      </div>}
-    </section>
-    {purchaseInfo && <div className="marketplace-modal-backdrop" role="presentation" onClick={() => setPurchaseInfo(false)}><section className="marketplace-modal" role="dialog" aria-modal="true" aria-labelledby="marketplace-modal-title" onClick={event => event.stopPropagation()}><h2 id="marketplace-modal-title">{t.buy}</h2><p>{t.buyInfo}</p><button className="button button-primary" type="button" onClick={() => setPurchaseInfo(false)}>OK</button></section></div>}
-    <aside className="marketplace-transparency"><strong>{t.status}</strong><p>{t.note}</p></aside>
-  </section>
+import { TronWeb } from 'tronweb'
+import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
+import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
+import { mavrionClassicMarketplaceAbi, mavrionClassicMarketplaceBytecode } from '../chain/mavrionClassicMarketplaceArtifact'
+type Language='en'|'tr'
+type Adapter=InstanceType<typeof TrustAdapter>|InstanceType<typeof TronLinkAdapter>
+type Listing={id:string;seller:string;nftContract:string;tokenId:string;priceSun:string;active:boolean;name:string;description:string;image:string;tokenUri:string}
+const NODE='https://api.shasta.trongrid.io',EXPLORER='https://shasta.tronscan.org'
+const words={
+tr:{eyebrow:'MAVRION CLASSIC PAZAR YERİ',title:'Koleksiyonları keşfet.',intro:'Shasta test ağındaki gerçek NFT ilanlarını keşfet, kendi NFT’ni satışa çıkar veya test TRX ile satın al.',network:'YALNIZCA SHASTA TEST AĞI · GERÇEK TEST İŞLEMLERİ',connect:'Trust Wallet bağla',tronlink:'TronLink bağla',disconnect:'Bağlantıyı kes',wallet:'Bağlı cüzdan',market:'Pazar yeri sözleşmesi',deploy:'Pazar yeri sözleşmesini dağıt',address:'Sözleşme adresi',save:'Adresi kaydet',refresh:'İlanları yenile',create:'NFT satışa çıkar',nft:'NFT koleksiyon sözleşme adresi',token:'Token ID',price:'Fiyat (TRX)',list:'Onayla ve satışa çıkar',buy:'Test TRX ile satın al',cancel:'İlanı iptal et',empty:'Henüz aktif ilan bulunamadı. İlk NFT’ni satışa çıkarabilirsin.',load:'İlanlar yükleniyor…',success:'Blockchain işlemi doğrulandı.',noWallet:'Önce cüzdan bağla.',badAddress:'Geçerli Shasta sözleşme adresi gir.',badPrice:'Pozitif TRX fiyatı gir.',notOwner:'Bu NFT bağlı cüzdana ait değil.',notApproved:'NFT için pazar yerine onay verilemedi.',notice:'Bu pazar yeri yalnızca TRON Shasta test ağında çalışır. Test TRX gerçek para değildir. Ana ağda kullanıma açık değildir.',details:'NFT ayrıntıları',seller:'Satıcı',unknown:'Metadata bilgisi alınamadı',mintFirst:'Studio’da NFT hazırla ve Shasta test ağında mint et. Ardından koleksiyon adresi ve Token ID ile satışa çıkar.',mint:'Studio / NFT mint',fee:'Pazar yeri komisyonu: %0 (test sürümü)',priceTag:'Fiyat',deployHelp:'Bir kez dağıtılır. Sözleşme adresini bu tarayıcıda sakla; diğer kullanıcılar da aynı adresi kullanmalı.'},
+en:{eyebrow:'MAVRION CLASSIC MARKETPLACE',title:'Discover collections.',intro:'Explore real NFT listings on Shasta, list your NFT or purchase with test TRX.',network:'SHASTA TESTNET ONLY · REAL TEST TRANSACTIONS',connect:'Connect Trust Wallet',tronlink:'Connect TronLink',disconnect:'Disconnect',wallet:'Connected wallet',market:'Marketplace contract',deploy:'Deploy marketplace contract',address:'Contract address',save:'Save address',refresh:'Refresh listings',create:'List an NFT for sale',nft:'NFT collection contract address',token:'Token ID',price:'Price (TRX)',list:'Approve and list',buy:'Buy with test TRX',cancel:'Cancel listing',empty:'No active listings yet. You can list the first NFT.',load:'Loading listings…',success:'Blockchain transaction confirmed.',noWallet:'Connect a wallet first.',badAddress:'Enter a valid Shasta contract address.',badPrice:'Enter a positive TRX price.',notOwner:'This NFT is not owned by the connected wallet.',notApproved:'Marketplace approval failed.',notice:'This marketplace operates only on TRON Shasta testnet. Test TRX has no real value. Mainnet is not enabled.',details:'NFT details',seller:'Seller',unknown:'Metadata unavailable',mintFirst:'Create your NFT in Studio and mint it on Shasta. Then list it with its collection contract and Token ID.',mint:'Studio / NFT mint',fee:'Marketplace fee: 0% (test release)',priceTag:'Price',deployHelp:'Deploy once. Save the contract address in this browser; other users must use the same address.'}}
+async function waitReceipt(tw:TronWeb,id:string){for(let i=0;i<60;i++){const r=await tw.trx.getTransactionInfo(id);if(r?.id)return r;await new Promise(resolve=>setTimeout(resolve,1000))}throw new Error('Transaction confirmation timed out; verify it on Shasta TRONSCAN.')}
+export function Marketplace({language,onOpenStudio,onOpenTestnet}:{language:Language;onOpenStudio:()=>void;onOpenTestnet:()=>void}){
+const t=words[language],trust=useMemo(()=>new TrustAdapter(),[]),tronlink=useMemo(()=>new TronLinkAdapter(),[])
+const[adapter,setAdapter]=useState<Adapter|null>(null),[wallet,setWallet]=useState(''),[marketAddress,setMarketAddress]=useState(()=>{try{return localStorage.getItem('mavrion-classic-marketplace-shasta')||''}catch{return ''}}),[nftAddress,setNftAddress]=useState(()=>{try{return localStorage.getItem('mavrion-classic-shasta-contract')||''}catch{return ''}}),[tokenId,setTokenId]=useState(''),[price,setPrice]=useState(''),[listings,setListings]=useState<Listing[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState('')
+const tw=useMemo(()=>new TronWeb({fullHost:NODE}),[])
+function base58(value:any){const address=String(value);return address.startsWith('T')?address:tw.address.fromHex(address)}
+function saveMarketAddress(v:string){setMarketAddress(v.trim());try{localStorage.setItem('mavrion-classic-marketplace-shasta',v.trim())}catch{}}
+async function connect(next:Adapter){setBusy(true);setError('');try{await next.connect();if(!next.address)throw new Error('Wallet returned no address.');setAdapter(next);setWallet(next.address)}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+async function disconnect(){if(adapter)try{await adapter.disconnect()}catch{}setAdapter(null);setWallet('')}
+async function signAndSend(tx:any){if(!adapter||!wallet)throw new Error(t.noWallet);const signed=await adapter.signTransaction(tx),id=signed.txID||tx.txID;if(!id)throw new Error('Wallet returned no transaction ID.');const sent=await tw.trx.sendRawTransaction(signed);if(!sent.result)throw new Error('Shasta rejected the signed transaction.');const receipt=await waitReceipt(tw,id);if(receipt.result==='FAILED'||receipt.receipt?.result!=='SUCCESS')throw new Error('Blockchain transaction failed.');return id}
+async function deploy(){if(!adapter||!wallet){setError(t.noWallet);return}setBusy(true);setError('');setNotice('');try{const tx=await tw.transactionBuilder.createSmartContract({abi:mavrionClassicMarketplaceAbi as any,bytecode:mavrionClassicMarketplaceBytecode,feeLimit:1_000_000_000,userFeePercentage:100,originEnergyLimit:10_000_000,callValue:0,parameters:[]},wallet);const id=await signAndSend(tx);const receipt=await tw.trx.getTransactionInfo(id);const rawAddress=receipt.contract_address||tx.contract_address;if(!rawAddress)throw new Error('Deployment confirmed but no contract address returned.');const address=base58(rawAddress);saveMarketAddress(address);setNotice(t.success+' '+id)}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+async function loadListings(){if(!TronWeb.isAddress(marketAddress)){setError(t.badAddress);return}setBusy(true);setError('');try{const m=await tw.contract(mavrionClassicMarketplaceAbi as any,marketAddress),count=Number(await m.nextListingId().call());if(!Number.isSafeInteger(count)||count>1000)throw new Error('Listing count exceeds safe browser limit.');const rows:Listing[]=[];for(let i=0;i<count;i++){const raw=await m.listings(i).call();if(!raw.active)continue;const nft=await tw.contract([{constant:true,inputs:[{name:'tokenId',type:'uint256'}],name:'tokenURI',outputs:[{name:'',type:'string'}],type:'function'}] as any,base58(raw.nftContract));let uri='',name='MAVRION CLASSIC NFT',description='',image='';try{uri=await nft.tokenURI(raw.tokenId).call();if(uri.startsWith('https://')){const response=await fetch(uri);if(response.ok){const meta=await response.json();name=typeof meta.name==='string'?meta.name:name;description=typeof meta.description==='string'?meta.description:'';const img=typeof meta.image==='string'?meta.image:'';image=img.startsWith('https://')?img:''}}}catch{}rows.push({id:String(i),seller:base58(raw.seller),nftContract:base58(raw.nftContract),tokenId:String(raw.tokenId),priceSun:String(raw.priceSun),active:Boolean(raw.active),name,description,image,tokenUri:uri})}setListings(rows)}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+async function listNft(){if(!adapter||!wallet){setError(t.noWallet);return}if(!TronWeb.isAddress(nftAddress)||!TronWeb.isAddress(marketAddress)){setError(t.badAddress);return}const amount=Number(price);if(!Number.isFinite(amount)||amount<=0||amount>1000000000){setError(t.badPrice);return}setBusy(true);setError('');setNotice('');try{const nftAbi=[{constant:false,inputs:[{name:'to',type:'address'},{name:'tokenId',type:'uint256'}],name:'approve',outputs:[],type:'function'},{constant:true,inputs:[{name:'tokenId',type:'uint256'}],name:'ownerOf',outputs:[{name:'',type:'address'}],type:'function'}];const nft=await tw.contract(nftAbi as any,nftAddress),owner=await nft.ownerOf(tokenId).call();if(tw.address.toHex(owner).toLowerCase()!==tw.address.toHex(wallet).toLowerCase())throw new Error(t.notOwner);const approve=await tw.transactionBuilder.triggerSmartContract(nftAddress,'approve(address,uint256)',{feeLimit:100_000_000,callValue:0},[{type:'address',value:marketAddress},{type:'uint256',value:tokenId}],wallet);if(!approve.result?.result||!approve.transaction)throw new Error(t.notApproved);await signAndSend(approve.transaction);const create=await tw.transactionBuilder.triggerSmartContract(marketAddress,'createListing(address,uint256,uint256)',{feeLimit:200_000_000,callValue:0},[{type:'address',value:nftAddress},{type:'uint256',value:tokenId},{type:'uint256',value:String(Math.round(amount*1e6))}],wallet);if(!create.result?.result||!create.transaction)throw new Error('Could not prepare listing transaction.');const id=await signAndSend(create.transaction);setNotice(t.success+' '+id);setTokenId('');setPrice('');await loadListings()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+async function buy(item:Listing){if(!adapter||!wallet){setError(t.noWallet);return}setBusy(true);setError('');try{const tx=await tw.transactionBuilder.triggerSmartContract(marketAddress,'purchase(uint256)',{feeLimit:200_000_000,callValue:Number(item.priceSun)},[{type:'uint256',value:item.id}],wallet);if(!tx.result?.result||!tx.transaction)throw new Error('Could not prepare purchase transaction.');const id=await signAndSend(tx.transaction);setNotice(t.success+' '+id);await loadListings()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+async function cancel(item:Listing){if(!adapter||!wallet){setError(t.noWallet);return}setBusy(true);setError('');try{const tx=await tw.transactionBuilder.triggerSmartContract(marketAddress,'cancelListing(uint256)',{feeLimit:200_000_000,callValue:0},[{type:'uint256',value:item.id}],wallet);if(!tx.result?.result||!tx.transaction)throw new Error('Could not prepare cancel transaction.');const id=await signAndSend(tx.transaction);setNotice(t.success+' '+id);await loadListings()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+useEffect(()=>{if(TronWeb.isAddress(marketAddress))void loadListings()},[marketAddress])
+return <section className="marketplace-page" aria-labelledby="marketplace-title"><header className="marketplace-heading"><p className="eyebrow">{t.eyebrow}</p><h1 id="marketplace-title">{t.title}</h1><p>{t.intro}</p><span className="marketplace-prototype-label">{t.network}</span></header>
+<div className="marketplace-actions"><button type="button" className="button button-quiet" onClick={onOpenStudio}>{t.mint}</button><button type="button" className="button button-quiet" onClick={onOpenTestnet}>Testnet</button></div>
+<div className="marketplace-chain-panel"><div className="marketplace-wallet-actions"><button className="button button-primary" disabled={busy} onClick={()=>void connect(trust)}>{t.connect}</button><button className="button button-quiet" disabled={busy} onClick={()=>void connect(tronlink)}>{t.tronlink}</button>{adapter&&<button className="button button-quiet" onClick={()=>void disconnect()}>{t.disconnect}</button>}</div>{wallet&&<p className="marketplace-wallet">{t.wallet}: {wallet}</p>}
+<label>{t.market}<input value={marketAddress} onChange={e=>saveMarketAddress(e.target.value)} placeholder="T…"/></label><button className="button button-primary" disabled={busy||!adapter} onClick={()=>void deploy()}>{t.deploy}</button><p className="marketplace-help">{t.deployHelp}</p><button className="button button-quiet" disabled={busy||!TronWeb.isAddress(marketAddress)} onClick={()=>void loadListings()}>{t.refresh}</button></div>
+<section className="marketplace-section"><div className="marketplace-section-heading"><div><p className="eyebrow">{t.create}</p><h2>{t.create}</h2></div></div><p className="marketplace-help">{t.mintFirst}</p><div className="marketplace-listing-form"><label>{t.nft}<input value={nftAddress} onChange={e=>{setNftAddress(e.target.value);try{localStorage.setItem('mavrion-classic-shasta-contract',e.target.value)}catch{}}} placeholder="T…"/></label><label>{t.token}<input value={tokenId} onChange={e=>setTokenId(e.target.value)} inputMode="numeric" placeholder="1"/></label><label>{t.price}<input type="number" min="0.000001" step="0.000001" value={price} onChange={e=>setPrice(e.target.value)} placeholder="10"/></label><button className="button button-primary" disabled={busy||!adapter} onClick={()=>void listNft()}>{t.list}</button></div></section>
+<section className="marketplace-section"><div className="marketplace-section-heading"><div><p className="eyebrow">{t.details}</p><h2>{t.title}</h2></div><span>{listings.length}</span></div>{busy&&!listings.length?<p className="marketplace-empty">{t.load}</p>:!listings.length?<p className="marketplace-empty">{t.empty}</p>:<div className="marketplace-grid">{listings.map(item=><article className="marketplace-card" key={item.id}>{item.image?<img src={item.image} alt={item.name}/>:<div className="marketplace-art-placeholder">M</div>}<div className="marketplace-card-copy"><span className="marketplace-card-status">SHASTA · ON-CHAIN LISTING</span><h3>{item.name}</h3><p>{item.description||item.nftContract+' · #'+item.tokenId}</p><dl><div><dt>{t.seller}</dt><dd>{item.seller.slice(0,7)+'…'+item.seller.slice(-5)}</dd></div><div><dt>{t.priceTag}</dt><dd>{(Number(item.priceSun)/1e6).toLocaleString(language==='tr'?'tr-TR':'en-US')} TRX</dd></div><div><dt>Token ID</dt><dd>{item.tokenId}</dd></div></dl><div className="marketplace-card-actions"><button className="button button-primary" disabled={busy||!adapter||item.seller===wallet} onClick={()=>void buy(item)}>{t.buy}</button>{item.seller===wallet&&<button className="marketplace-remove" disabled={busy} onClick={()=>void cancel(item)}>{t.cancel}</button>}<a href={item.tokenUri.startsWith('https://')?item.tokenUri:EXPLORER+'/#/contract/'+item.nftContract} target="_blank" rel="noreferrer">TRONSCAN / Metadata ↗</a></div></div></article>)}</div>}</section>
+{notice&&<p className="marketplace-notice" role="status">{notice}</p>}{error&&<p className="testnet-error" role="alert">{error}</p>}<aside className="marketplace-transparency"><strong>{t.network}</strong><p>{t.notice}</p><p>{t.fee}</p></aside></section>
 }
