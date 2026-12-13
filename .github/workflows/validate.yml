@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Validate local metadata draft schema
+        run: npx --yes ajv-cli@5.0.0 validate --spec=draft2020 -s docs/schemas/mavrion-classic-metadata-draft-v1.schema.json -d docs/schemas/fixtures/valid-local-draft-v1.json
       - name: Type-check and build
         run: npm run build
