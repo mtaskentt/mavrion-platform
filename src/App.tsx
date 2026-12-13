@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
 import type { EvidenceStatus, HistoryEventKind } from './types/domain'
 import { DiscoveryGarage } from './components/DiscoveryGarage'
+import { ConditionRecordDraft } from './components/ConditionRecordDraft'
 
 type Language = 'en' | 'tr'
 
@@ -291,6 +292,7 @@ function App() {
                   ))}
                 </div>
               </section>
+              <ConditionRecordDraft language={language} />
               <section className="expert-panel">
                 <div><strong>{t.expertTitle}</strong><span>{t.notReviewed}</span></div>
               </section>
