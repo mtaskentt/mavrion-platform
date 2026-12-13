@@ -19,6 +19,7 @@ const copy = {
     trust: 'Connect Trust Wallet',
     tronlink: 'Connect TronLink',
     disconnect: 'Disconnect',
+    faucet: 'Get free Shasta test TRX',
     connected: 'Connected wallet',
     deploy: 'Deploy test collection',
     deploying: 'Waiting for wallet approval / confirmation…',
@@ -62,6 +63,7 @@ const copy = {
     trust: 'Trust Wallet bağla',
     tronlink: 'TronLink bağla',
     disconnect: 'Bağlantıyı kes',
+    faucet: 'Ücretsiz Shasta test TRX al',
     connected: 'Bağlı cüzdan',
     deploy: 'Test koleksiyonunu dağıt',
     deploying: 'Cüzdan onayı / ağ doğrulaması bekleniyor…',
@@ -301,6 +303,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
       </div>
 
       {walletAddress && <p className="testnet-wallet-address"><strong>{t.connected}:</strong> {walletAddress}</p>}
+      <p className="testnet-note"><a href="https://shasta.tronex.io/join/getJoinPage" target="_blank" rel="noreferrer">{t.faucet}</a> · Test tokens have no financial value. Use a dedicated test wallet.</p>
       <p className="testnet-note">{t.trustBrowser}</p>
       <p className="testnet-note">{t.fallback}</p>
       <p className="testnet-note">{t.ownerMint}</p>
