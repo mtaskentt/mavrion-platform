@@ -113,64 +113,34 @@ function App() {
                 <p className="parent-brand">{t.network}</p>
               </div>
               <div className="classic-hero-art" aria-hidden="true">
-                <svg className="classic-energy-field" viewBox="0 0 520 360" preserveAspectRatio="xMidYMid meet">
-                  <defs>
-                    <radialGradient id="energyCore"><stop offset="0%" stopColor="#4f9fff" stopOpacity=".34"/><stop offset="100%" stopColor="#4f9fff" stopOpacity="0"/></radialGradient>
-                    <filter id="energyBlur"><feGaussianBlur stdDeviation="5"/></filter>
-                  </defs>
-                  <ellipse cx="260" cy="166" rx="185" ry="118" fill="none" stroke="#4d91ff" strokeOpacity=".24" strokeWidth="1.2" transform="rotate(-17 260 166)"/>
-                  <ellipse cx="260" cy="166" rx="150" ry="94" fill="none" stroke="#9bcaff" strokeOpacity=".16" strokeWidth="1" transform="rotate(24 260 166)"/>
-                  <ellipse cx="260" cy="150" rx="160" ry="115" fill="url(#energyCore)" filter="url(#energyBlur)"/>
-                  <g fill="none" stroke="#72b8ff" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M96 103l22-17-5 25 20-13-12 34" strokeWidth="2.5" opacity=".85"/>
-                    <path d="M414 86l-18 24 18-2-15 27" strokeWidth="2.3" opacity=".8"/>
-                    <path d="M145 246l15-17-2 19 17-9" strokeWidth="1.7" opacity=".55"/>
-                    <path d="M365 239l-14-16 3 19-16-8" strokeWidth="1.7" opacity=".55"/>
-                  </g>
-                  <g fill="#b9dcff">
-                    <circle cx="111" cy="177" r="2.2"/><circle cx="403" cy="176" r="2"/>
-                    <circle cx="163" cy="66" r="1.5"/><circle cx="353" cy="62" r="1.7"/>
-                    <circle cx="193" cy="273" r="1.4"/><circle cx="331" cy="274" r="1.5"/>
-                  </g>
-                </svg>
+                <div className="classic-emblem-halo"></div>
                 <svg className="classic-monogram-mark" viewBox="0 0 520 360" role="img" focusable="false">
                   <defs>
-                    <linearGradient id="mMetalFace" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#ffffff"/><stop offset="16%" stopColor="#b9d8f4"/><stop offset="31%" stopColor="#f8fdff"/><stop offset="48%" stopColor="#647f9f"/><stop offset="63%" stopColor="#e9f6ff"/><stop offset="82%" stopColor="#8da9c7"/><stop offset="100%" stopColor="#f5fbff"/>
+                    <linearGradient id="mChrome" x1="0" y1="0" x2="0.9" y2="1">
+                      <stop offset="0%" stopColor="#f9fcff"/>
+                      <stop offset="22%" stopColor="#9eafc2"/>
+                      <stop offset="43%" stopColor="#f4f8fc"/>
+                      <stop offset="66%" stopColor="#64788e"/>
+                      <stop offset="84%" stopColor="#dce6f0"/>
+                      <stop offset="100%" stopColor="#8799ad"/>
                     </linearGradient>
-                    <linearGradient id="mMetalSide" x1="0" y1="0" x2="0.9" y2="1">
-                      <stop offset="0%" stopColor="#162a42"/><stop offset="42%" stopColor="#6e91b6"/><stop offset="100%" stopColor="#07111e"/>
+                    <linearGradient id="mEdge" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#9fe5ff"/>
+                      <stop offset="50%" stopColor="#267bb8"/>
+                      <stop offset="100%" stopColor="#d4f4ff"/>
                     </linearGradient>
-                    <linearGradient id="mNeon" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#e4fbff"/><stop offset="35%" stopColor="#4ddcff"/><stop offset="70%" stopColor="#168bff"/><stop offset="100%" stopColor="#a7eaff"/>
-                    </linearGradient>
-                    <filter id="mNeonGlow" x="-70%" y="-70%" width="240%" height="240%">
-                      <feGaussianBlur stdDeviation="8" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                    </filter>
-                    <filter id="mDrop" x="-50%" y="-50%" width="200%" height="200%">
-                      <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="shadow"/><feOffset dy="13" dx="8"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                    <filter id="mDepth" x="-30%" y="-30%" width="160%" height="170%">
+                      <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="blur"/>
+                      <feOffset dx="0" dy="13" result="offset"/>
+                      <feComponentTransfer><feFuncA type="linear" slope=".58"/></feComponentTransfer>
+                      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
                     </filter>
                   </defs>
-                  <g className="m-circuit-lines" fill="none" stroke="#258bd0" strokeWidth="2" opacity=".42">
-                    <path d="M22 92H112L142 122M20 268H105L139 234M498 84H414L385 113M500 270H414L382 237"/>
-                    <path d="M70 48H132L158 74M450 48H388L362 74M72 315H137L160 290M448 315H383L360 290"/>
-                    <path d="M22 92l-10-8m10 8l-10 8M498 84l10-8m-10 8l10 8"/>
-                    <path d="M22 268l-10-8m10 8l-10 8M498 270l10-8m-10 8l10 8"/>
-                  </g>
-                  <g fill="#74dfff" opacity=".8">
-                    <circle cx="112" cy="92" r="4"/><circle cx="105" cy="268" r="4"/><circle cx="414" cy="84" r="4"/><circle cx="414" cy="270" r="4"/>
-                  </g>
-                  <g fill="none" stroke="#36bfff" strokeWidth="4" opacity=".8" filter="url(#mNeonGlow)">
-                    <path d="M119 55l-24 55 25-7-14 40 52-66-27 7 18-29"/>
-                    <path d="M401 54l-20 43 23-5-13 31 42-51-23 5 14-23"/>
-                  </g>
-                  <path d="M125 279V91Q125 73 143 73H177L260 178L343 73H377Q395 73 395 91V279H337V160L279 234Q260 258 241 234L183 160V279Z" transform="translate(10 14)" fill="#020811" stroke="#102b47" strokeWidth="12" strokeLinejoin="round" filter="url(#mDrop)"/>
-                  <path d="M125 279V91Q125 73 143 73H177L260 178L343 73H377Q395 73 395 91V279H337V160L279 234Q260 258 241 234L183 160V279Z" fill="url(#mMetalSide)" stroke="url(#mNeon)" strokeWidth="9" strokeLinejoin="round"/>
-                  <path d="M133 270V96Q133 82 147 82H172L260 194L348 82H373Q387 82 387 96V270H346V137L273 226Q260 242 247 226L174 137V270Z" fill="url(#mMetalFace)" stroke="#d8f4ff" strokeWidth="2.5" strokeLinejoin="round"/>
-                  <path d="M139 96Q139 89 149 89H168L260 207L352 89H371Q380 89 380 98" fill="none" stroke="#ffffff" strokeWidth="5" opacity=".95" strokeLinecap="round"/>
-                  <path d="M143 263V151L174 191V263M377 263V151L346 191V263" fill="none" stroke="#3baeff" strokeWidth="5" opacity=".88" filter="url(#mNeonGlow)"/>
-                  <path d="M260 208l-18 27m18-27l18 27" fill="none" stroke="#eafaff" strokeWidth="3" opacity=".9"/>
-                  <path d="M126 279H181M339 279H394" stroke="#d9f5ff" strokeWidth="3" opacity=".8"/>
+                  <ellipse cx="260" cy="180" rx="176" ry="132" fill="none" stroke="#4c91c4" strokeOpacity=".18" strokeWidth="1.5" transform="rotate(-18 260 180)"/>
+                  <path d="M128 278V91Q128 78 141 78H180L260 181L340 78H379Q392 78 392 91V278H333V164L281 232Q260 259 239 232L187 164V278Z" transform="translate(0 9)" fill="#07111e" stroke="#172c40" strokeWidth="9" strokeLinejoin="round" filter="url(#mDepth)"/>
+                  <path d="M128 278V91Q128 78 141 78H180L260 181L340 78H379Q392 78 392 91V278H333V164L281 232Q260 259 239 232L187 164V278Z" fill="url(#mChrome)" stroke="url(#mEdge)" strokeWidth="3.5" strokeLinejoin="round"/>
+                  <path d="M140 94H174L260 204L346 94H380" fill="none" stroke="#fff" strokeOpacity=".86" strokeWidth="4" strokeLinecap="round"/>
+                  <path d="M145 265V166M375 265V166" stroke="#d9f3ff" strokeOpacity=".48" strokeWidth="2"/>
                 </svg>
                 <div className="classic-ecosystem-label">
                   <strong>{language === 'tr' ? 'Üç teknoloji, tek ekosistem.' : 'Three technologies. One ecosystem.'}</strong>
