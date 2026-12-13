@@ -13,8 +13,8 @@ const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then
 const copy = {
   en: {
     eyebrow: 'A MAVRION NETWORK EXPERIENCE',
-    headline: 'Where automotive heritage meets the digital world.',
-    intro: 'Discover remarkable vehicles, preserve their stories and explore digital collectibles — in one trusted destination.',
+    headline: 'A living archive for automotive icons.',
+    intro: 'Discover exceptional classics, preserve their provenance and collect original digital art.',
     explore: 'Explore the collection',
     passport: 'Explore a vehicle passport',
     featured: 'FEATURED VEHICLE',
@@ -101,8 +101,8 @@ const copy = {
   },
   tr: {
     eyebrow: 'MAVRION NETWORK DENEYİMİ',
-    headline: 'Otomotiv mirasının dijital dünyayla buluştuğu yer.',
-    intro: 'Özel araçları keşfet, hikâyelerini koru ve dijital koleksiyonları tek bir güvenilir merkezde incele.',
+    headline: 'Klasik otomobillerin dijital hafızası.',
+    intro: 'Özel klasik otomobilleri keşfet, geçmişlerini koru ve özgün dijital eserleri koleksiyonuna kat.',
     explore: 'Koleksiyonu keşfet',
     passport: 'Araç pasaportunu incele',
     featured: 'ÖNE ÇIKAN ARAÇ',
@@ -224,12 +224,9 @@ function App() {
           <span className="brand-copy"><strong>MAVRION</strong><small>NETWORK</small></span>
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#passport">{t.navPassport}</a>
           <a href="#collectibles">{t.navCollectibles}</a>
-          <a href="#collectors">{t.navCollectors}</a>
+          <a href="#passport">{t.navPassport}</a>
           <a href="#studio">{t.navStudio}</a>
-          <a href="#nft-testnet" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</a>
-          <a href="#trust">{t.navTrust}</a>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
@@ -273,6 +270,8 @@ function App() {
               <p>{t.vehicleText}</p>
               <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
               <div className="evidence-box"><span className="evidence-dot" /><div><strong>{t.evidence}</strong><p>{t.evidenceText}</p></div></div>
+              <details className="passport-details">
+                <summary>{language === 'tr' ? 'Araç kayıtlarını görüntüle' : 'View vehicle records'}</summary>
               <section className="identity-panel" aria-labelledby="identity-heading">
                 <h3 id="identity-heading">{t.identityTitle}</h3>
                 <dl>
@@ -342,6 +341,7 @@ function App() {
                   </article>
                 ))}
               </div>
+              </details>
             </div>
           </div>
         </section>
@@ -360,8 +360,8 @@ function App() {
                   <p className="eyebrow">{isOriginal ? t.original : t.creators}</p>
                   <h3>{collection.title}</h3>
                   <p>{t[collection.descriptionKey]}</p>
-                  <div className="collection-details">
-                    <p className="eyebrow">{t.collectionDetails}</p>
+                  <details className="collection-details">
+                    <summary>{language === 'tr' ? 'Koleksiyon bilgileri' : 'Collection information'}</summary>
                     <dl>
                       <div><dt>{t.creatorLabel}</dt><dd>{collection.creator}</dd></div>
                       <div><dt>{t.rightsLabel}</dt><dd>{collection.rightsStatus === 'original_work_planned' ? t.originalPlanned : t.licenseRequired}</dd></div>
@@ -371,7 +371,7 @@ function App() {
                       <div><dt>{t.chainLabel}</dt><dd>{t.chainNotMinted}</dd></div>
                       <div><dt>{t.saleLabel}</dt><dd>{t.saleNo}</dd></div>
                     </dl>
-                  </div>
+                  </details>
                 </article>
               )
             })}
@@ -379,9 +379,13 @@ function App() {
         </section>
 
         <DiscoveryGarage language={language} />
-        <CollectorProfileDraft language={language} />
         <EcosystemStudio language={language} />
-        {showTestnetTools ? <Suspense fallback={<section className="testnet-mint-panel section-wrap"><p>Loading Shasta testnet tools…</p></section>}><TestnetMintPanel language={language} /></Suspense> : <section className="testnet-mint-panel section-wrap" id="nft-testnet"><button className="testnet-open-button" type="button" onClick={() => setShowTestnetTools(true)}>{t.navTestnet}</button></section>}
+        <details className="technical-tools section-wrap" id="nft-testnet">
+          <summary>{language === 'tr' ? 'Gelişmiş test ağı araçları' : 'Advanced testnet tools'}</summary>
+          {showTestnetTools
+            ? <Suspense fallback={<p className="tool-loading">Loading testnet tools…</p>}><TestnetMintPanel language={language} /></Suspense>
+            : <button className="testnet-open-button" type="button" onClick={() => setShowTestnetTools(true)}>{language === 'tr' ? 'Araçları aç' : 'Open tools'}</button>}
+        </details>
 
         <section className="trust-section section-wrap" id="trust">
           <p className="eyebrow">{t.trust}</p>
