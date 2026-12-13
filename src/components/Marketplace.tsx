@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TronWeb } from 'tronweb'
-import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
-import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
+import { TrustAdapter, TronLinkAdapter } from '@tronweb3/tronwallet-adapters'
 import { mavrionClassicMarketplaceAbi, mavrionClassicMarketplaceBytecode } from '../chain/mavrionClassicMarketplaceArtifact'
 type Language='en'|'tr'
 type Adapter=InstanceType<typeof TrustAdapter>|InstanceType<typeof TronLinkAdapter>
