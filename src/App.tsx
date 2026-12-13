@@ -1,320 +1,178 @@
-import { useState } from 'react'
-import { demoCollections, demoVehicle } from './data/demo'
-import type { EvidenceStatus, HistoryEventKind } from './types/domain'
-import { DiscoveryGarage } from './components/DiscoveryGarage'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { EcosystemStudio } from './components/EcosystemStudio'
 
 type Language = 'en' | 'tr'
+type Tab = 'overview' | 'studio' | 'marketplace' | 'founder' | 'testnet'
 
-const copy = {
+const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
+const FounderCollection = lazy(() => import('./components/FounderCollection').then(module => ({ default: module.FounderCollection })))
+const TestnetMintPanel = lazy(() => import('./components/TestnetMintPanel').then(module => ({ default: module.TestnetMintPanel })))
+
+const words = {
   en: {
-    eyebrow: 'A MAVRION NETWORK EXPERIENCE',
-    headline: 'Where automotive heritage meets the digital world.',
-    intro: 'Discover remarkable vehicles, preserve their stories and explore digital collectibles — in one trusted destination.',
-    explore: 'Explore the collection',
-    passport: 'Explore a vehicle passport',
-    featured: 'FEATURED VEHICLE',
-    demo: 'DEMONSTRATION RECORD',
-    vehicle: demoVehicle.title,
-    vehicleText: demoVehicle.description,
-    passportTitle: 'A story worth preserving.',
-    passportText: 'Explore a vehicle profile designed to bring its history, documents and expert reviews together. Every claim will show its evidence and verification status.',
-    status: 'Verification status',
-    owner: 'Owner supplied',
-    evidence: 'Evidence timeline',
-    evidenceText: 'Each item shows who submitted it, when it was added and whether it has been reviewed.',
-    submitted: 'Submitted · not verified',
-    rightsNotice: 'Rights matter: collections must use original or properly licensed artwork. Owning an NFT does not automatically transfer copyright or ownership of a physical vehicle.',
-    collectionDetails: 'COLLECTION DETAILS',
-    creatorLabel: 'Creator',
-    rightsLabel: 'Rights status',
-    stageLabel: 'Availability',
-    artworkLabel: 'Artwork',
-    artworkPlanned: 'Planned; artwork not yet created.',
-    artworkNotCreated: 'Not created yet.',
-    editionLabel: 'Edition policy',
-    editionUndefined: 'Not defined',
-    chainLabel: 'Blockchain status',
-    chainNotMinted: 'Not minted',
-    saleLabel: 'Sale status',
-    saleNo: 'Not for sale',
-    originalPlanned: 'Original artwork planned; not yet created or cleared.',
-    licenseRequired: 'Creator and written licence required before publication.',
-    conceptOnly: 'Concept only · not for sale',
-    submittedBy: 'Submitted by',
-    sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
-    claimLabel: 'Sample claim',
-    identityTitle: 'Vehicle identity',
-    makeModel: 'Make / model',
-    maskedRef: 'Chassis / VIN reference',
-    regionLabel: 'Region',
-    privacyLabel: 'Privacy by design',
-    expertTitle: 'Expert review',
-    notReviewed: 'Not reviewed',
-    historyTitle: 'Vehicle history timeline',
-    historyText: 'Events are shown with their source and evidence status. A timeline entry is not proof unless independently checked.',
-    noEvidence: 'No evidence attached',
-    historyKind: 'Record type',
-
-    collections: 'DIGITAL COLLECTIBLES',
-    collectionTitle: 'Collect the stories. Celebrate the design.',
-    collectionText: 'Discover original digital art and licensed creator collections inspired by automotive culture.',
-    original: 'MAVRION ORIGINALS',
-    creators: 'CREATOR MARKET',
-    originalText: 'Original collections created for MAVRION, with rights and provenance documented.',
-    creatorsText: 'A future home for independent artists and automotive designers.',
-    trust: 'BUILT ON TRUST',
-    trustTitle: 'Evidence first. Transparency always.',
-    trustText: 'A blockchain record can help make a record tamper-evident. It cannot prove that an off-chain claim is true. MAVRION keeps evidence, review and verification status visible as separate things.',
-    network: 'Part of MAVRION NETWORK',
-    footer: 'An evolving product concept. Demonstration content only — no live vehicle ownership, NFT sale or investment offer.',
-    menu: 'Menu',
-    homeLabel: 'MAVRION NETWORK home',
-    navPassport: 'Vehicle passport',
-    navCollectibles: 'Collectibles',
-    navTrust: 'Our principles',
-    languageLabel: 'Change language',
+    home: 'Overview', studio: 'Studio', marketplace: 'Marketplace', founder: 'Founder Collection', testnet: 'Testnet',
+    eyebrow: 'MAVRION CLASSIC',
+    title: 'Preserve automotive heritage. Create its digital future.',
+    intro: 'A considered space for classic-car stories, vehicle records and original digital collectibles.',
+    openStudio: 'Enter the studio',
+    noteTitle: 'A clearer way to begin',
+    note: 'Create a vehicle passport or develop an original digital collectible. Your work stays on this device until you choose to export it.',
+    stepOne: '01', stepOneTitle: 'Record', stepOneText: 'Build a structured vehicle passport.',
+    stepTwo: '02', stepTwoTitle: 'Create', stepTwoText: 'Prepare an original digital collectible.',
+    stepThree: '03', stepThreeTitle: 'Preserve', stepThreeText: 'Keep your records and artwork together.',
+    network: 'A MAVRION NETWORK project',
+    footer: 'An independent digital heritage project. No vehicle ownership, investment or sale is implied.',
+    tabLabel: 'Main sections', languageLabel: 'Change language',
+    testnetTitle: 'Testnet tools',
+    testnetIntro: 'Technical tools for test transactions only. Nothing is deployed to mainnet from this section.',
+    back: 'Back to overview',
   },
   tr: {
-    eyebrow: 'MAVRION NETWORK DENEYİMİ',
-    headline: 'Otomotiv mirasının dijital dünyayla buluştuğu yer.',
-    intro: 'Özel araçları keşfet, hikâyelerini koru ve dijital koleksiyonları tek bir güvenilir merkezde incele.',
-    explore: 'Koleksiyonu keşfet',
-    passport: 'Araç pasaportunu incele',
-    featured: 'ÖNE ÇIKAN ARAÇ',
-    demo: 'ÖRNEK KAYIT',
-    vehicle: demoVehicle.title,
-    vehicleText: 'MAVRION CLASSIC araç pasaportu deneyimini göstermek için hazırlanmış örnek bir klasik araç profili.',
-    passportTitle: 'Korunmaya değer bir hikâye.',
-    passportText: 'Araç geçmişini, belgeleri ve uzman incelemelerini bir araya getiren profil yapısını keşfet. Her iddianın kanıtı ve doğrulama durumu ayrı gösterilecek.',
-    status: 'Doğrulama durumu',
-    owner: 'Araç sahibi beyanı',
-    evidence: 'Kanıt geçmişi',
-    evidenceText: 'Her kayıt; kimin gönderdiğini, ne zaman eklendiğini ve incelenip incelenmediğini gösterir.',
-    submitted: 'Gönderildi · doğrulanmadı',
-    rightsNotice: 'Telif hakları önemlidir: koleksiyonlarda özgün veya usulüne uygun lisanslanmış eserler kullanılmalıdır. NFT sahibi olmak, telif hakkını veya gerçek aracın mülkiyetini kendiliğinden devretmez.',
-    collectionDetails: 'KOLEKSİYON DETAYLARI',
-    creatorLabel: 'Üretici',
-    rightsLabel: 'Hak durumu',
-    stageLabel: 'Yayın durumu',
-    artworkLabel: 'Eser durumu',
-    artworkPlanned: 'Planlandı; eser henüz oluşturulmadı.',
-    artworkNotCreated: 'Henüz oluşturulmadı.',
-    editionLabel: 'Baskı / edisyon politikası',
-    editionUndefined: 'Henüz belirlenmedi',
-    chainLabel: 'Blockchain durumu',
-    chainNotMinted: 'Henüz mint edilmedi',
-    saleLabel: 'Satış durumu',
-    saleNo: 'Satışta değil',
-    originalPlanned: 'Özgün eser planlanıyor; henüz oluşturulmadı veya hakları temizlenmedi.',
-    licenseRequired: 'Yayın öncesinde üretici ve yazılı lisans gereklidir.',
-    conceptOnly: 'Yalnızca konsept · satışta değil',
-    submittedBy: 'Gönderen',
-    sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
-    claimLabel: 'Örnek iddia',
-    identityTitle: 'Araç kimliği',
-    makeModel: 'Marka / model',
-    maskedRef: 'Şasi / VIN referansı',
-    regionLabel: 'Bölge',
-    privacyLabel: 'Gizlilik yaklaşımı',
-    expertTitle: 'Uzman incelemesi',
-    notReviewed: 'İncelenmedi',
-    historyTitle: 'Araç geçmişi zaman çizelgesi',
-    historyText: 'Kayıtlar kaynağı ve kanıt durumuyla gösterilir. Bağımsız olarak kontrol edilmedikçe zaman çizelgesindeki bir kayıt tek başına kanıt değildir.',
-    noEvidence: 'Ekli kanıt yok',
-    historyKind: 'Kayıt türü',
-
-    collections: 'DİJİTAL KOLEKSİYONLAR',
-    collectionTitle: 'Hikâyeleri topla. Tasarımı yaşat.',
-    collectionText: 'Otomotiv kültüründen ilham alan özgün dijital sanatları ve lisanslı üretici koleksiyonlarını keşfet.',
-    original: 'MAVRION ORIGINALS',
-    creators: 'CREATOR MARKET',
-    originalText: 'Hakları ve kökeni belgelenmiş, MAVRION için oluşturulan özgün koleksiyonlar.',
-    creatorsText: 'Bağımsız sanatçılar ve otomotiv tasarımcıları için gelecekte açılacak alan.',
-    trust: 'GÜVEN ÜZERİNE KURULU',
-    trustTitle: 'Önce kanıt. Her zaman şeffaflık.',
-    trustText: 'Blockchain kaydı, verilerin sonradan değiştirilmesini fark etmeye yardımcı olabilir; zincir dışındaki bir iddianın doğru olduğunu tek başına kanıtlamaz. MAVRION kanıtı, incelemeyi ve doğrulama durumunu ayrı ayrı gösterir.',
-    network: 'MAVRION NETWORK çatısı altında',
-    footer: 'Geliştirme aşamasındaki ürün konsepti. Yalnızca örnek içerik — gerçek araç sahipliği, NFT satışı veya yatırım teklifi değildir.',
-    menu: 'Menü',
-    homeLabel: 'MAVRION NETWORK ana sayfa',
-    navPassport: 'Araç pasaportu',
-    navCollectibles: 'Koleksiyonlar',
-    navTrust: 'İlkelerimiz',
-    languageLabel: 'Dili değiştir',
+    home: 'Genel Bakış', studio: 'Stüdyo', marketplace: 'Pazar Yeri', founder: 'Kurucu Koleksiyonu', testnet: 'Test Ağı',
+    eyebrow: 'MAVRION CLASSIC',
+    title: 'Otomotiv mirasını koru. Dijital geleceğini oluştur.',
+    intro: 'Klasik otomobil hikâyeleri, araç kayıtları ve özgün dijital koleksiyonlar için sade bir alan.',
+    openStudio: 'Stüdyoya geç',
+    noteTitle: 'Başlamak artık daha kolay',
+    note: 'Bir araç pasaportu oluştur veya özgün bir dijital koleksiyon hazırla. Çalışmaların dışa aktarmayı seçene kadar bu cihazda kalır.',
+    stepOne: '01', stepOneTitle: 'Kaydet', stepOneText: 'Düzenli bir araç pasaportu oluştur.',
+    stepTwo: '02', stepTwoTitle: 'Üret', stepTwoText: 'Özgün bir dijital koleksiyon hazırla.',
+    stepThree: '03', stepThreeTitle: 'Koru', stepThreeText: 'Kayıtlarını ve eserlerini birlikte sakla.',
+    network: 'MAVRION NETWORK projesi',
+    footer: 'Bağımsız bir dijital miras projesi. Araç mülkiyeti, yatırım veya satış vaadi içermez.',
+    tabLabel: 'Ana bölümler', languageLabel: 'Dili değiştir',
+    testnetTitle: 'Test ağı araçları',
+    testnetIntro: 'Yalnızca test işlemleri için teknik araçlar. Bu bölümden ana ağa dağıtım yapılmaz.',
+    back: 'Genel bakışa dön',
   },
- } satisfies Record<Language, Record<string, string>>
+} as const
 
-const historyKindCopy: Record<Language, Record<HistoryEventKind, string>> = {
-  en: { identity: 'Identity', restoration: 'Restoration', maintenance: 'Maintenance', ownership: 'Ownership', exhibition: 'Exhibition' },
-  tr: { identity: 'Kimlik', restoration: 'Restorasyon', maintenance: 'Bakım', ownership: 'Sahiplik', exhibition: 'Sergi' },
+function CarMark() {
+  return (
+    <span className="brand-mark mavrion-brand-mark" aria-hidden="true">
+      <span className="mavrion-orbit mavrion-orbit-one" />
+      <span className="mavrion-orbit mavrion-orbit-two" />
+      <span className="mavrion-emblem">M</span>
+    </span>
+  )
 }
 
-const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
-  en: {
-    submitted: 'Submitted · not verified',
-    under_review: 'Under review',
-    accepted: 'Accepted after review',
-    rejected: 'Rejected',
-  },
-  tr: {
-    submitted: 'Gönderildi · doğrulanmadı',
-    under_review: 'İncelemede',
-    accepted: 'İnceleme sonrası kabul edildi',
-    rejected: 'Reddedildi',
-  },
+function getTabFromHash(): Tab {
+  const section = window.location.hash.slice(1)
+  return section === 'studio' || section === 'marketplace' || section === 'founder' || section === 'testnet' ? section : 'overview'
 }
 
 function App() {
   const [language, setLanguage] = useState<Language>('en')
-  const t = copy[language]
-  const evidenceStatusLabel = evidenceStatusCopy[language]
-  const historyKindLabel = historyKindCopy[language]
+  const [tab, setTab] = useState<Tab>(getTabFromHash)
+  const t = words[language]
+
+  useEffect(() => {
+    const syncTabFromUrl = () => setTab(getTabFromHash())
+    window.addEventListener('hashchange', syncTabFromUrl)
+    return () => window.removeEventListener('hashchange', syncTabFromUrl)
+  }, [])
+
+  const selectTab = (next: Tab) => {
+    setTab(next)
+    const nextHash = next === 'overview' ? '#top' : `#${next}`
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`)
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell classic-minimal">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label={t.homeLabel}>
-          <span className="brand-mark">M</span>
-          <span className="brand-copy"><strong>MAVRION</strong><small>NETWORK</small></span>
+        <a className="brand" href="#top" onClick={() => setTab('overview')} aria-label="MAVRION CLASSIC">
+          <CarMark />
+          <span className="brand-copy"><strong>MAVRION</strong><small>CLASSIC</small></span>
         </a>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#passport">{t.navPassport}</a>
-          <a href="#collectibles">{t.navCollectibles}</a>
-          <a href="#trust">{t.navTrust}</a>
+        <nav className="classic-tabs" aria-label={t.tabLabel} role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'overview'} className={tab === 'overview' ? 'is-active' : ''} onClick={() => selectTab('overview')}>{t.home}</button>
+          <button type="button" role="tab" aria-selected={tab === 'studio'} className={tab === 'studio' ? 'is-active studio-tab' : 'studio-tab'} onClick={() => selectTab('studio')}><svg className="studio-tab-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M4 22c1-3 3-5 6-5h3l4-6c2-3 5-4 9-4h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H4z" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round"/><path d="m17 17 4-6c1-2 3-3 6-3h7c3 0 5 1 7 4l3 5M5 22h46M10 18l-3-3m42 3 3-3" fill="none" stroke="#8bb9f1" strokeWidth="1.45" strokeLinecap="round"/><path d="M18 8h4m12 0h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="15" cy="25" r="1.2" fill="#8bb9f1"/><circle cx="43" cy="25" r="1.2" fill="#8bb9f1"/></svg><span>{t.studio}</span></button>
+          <button type="button" role="tab" aria-selected={tab === 'marketplace'} className={tab === 'marketplace' ? 'is-active' : ''} onClick={() => selectTab('marketplace')}>{t.marketplace}</button>
+          <button type="button" role="tab" aria-selected={tab === 'founder'} className={tab === 'founder' ? 'is-active' : ''} onClick={() => selectTab('founder')}>{t.founder}</button>
+          <button type="button" role="tab" aria-selected={tab === 'testnet'} className={tab === 'testnet' ? 'is-active' : ''} onClick={() => selectTab('testnet')}>{t.testnet}</button>
         </nav>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
         </button>
       </header>
 
-      <main id="top">
-        <section className="hero section-wrap">
-          <div className="hero-copy">
-            <p className="eyebrow">{t.eyebrow}</p>
-            <h1>{t.headline}</h1>
-            <p className="lead">{t.intro}</p>
-            <div className="hero-actions">
-              <a className="button button-primary" href="#collectibles">{t.explore}</a>
-              <a className="button button-quiet" href="#passport">{t.passport}</a>
-            </div>
-            <p className="parent-brand">{t.network}</p>
-          </div>
-          <div className="hero-art" aria-label="Abstract silver classic-car inspired line artwork">
-            <div className="orbit orbit-one" />
-            <div className="orbit orbit-two" />
-            <div className="car-shape"><span /><i /><b /></div>
-            <div className="art-caption">HERITAGE · DESIGN · PROVENANCE</div>
-          </div>
-        </section>
-
-        <section className="feature section-wrap" id="passport">
-          <div className="section-heading">
-            <p className="eyebrow">{t.featured}</p>
-            <span className="demo-label">{t.demo}</span>
-          </div>
-          <div className="vehicle-card">
-            <div className="vehicle-visual">
-              <div className="vehicle-glow" />
-              <div className="vehicle-silhouette"><span /><i /><b /></div>
-              <span className="visual-year">{demoVehicle.year}</span>
-            </div>
-            <div className="vehicle-info">
-              <p className="eyebrow">{demoVehicle.recordLabel}</p>
-              <h2>{t.vehicle}</h2>
-              <p>{t.vehicleText}</p>
-              <div className="status-row"><span>{t.status}</span><strong>{t.owner}</strong></div>
-              <div className="evidence-box"><span className="evidence-dot" /><div><strong>{t.evidence}</strong><p>{t.evidenceText}</p></div></div>
-              <section className="identity-panel" aria-labelledby="identity-heading">
-                <h3 id="identity-heading">{t.identityTitle}</h3>
-                <dl>
-                  <div><dt>{t.makeModel}</dt><dd>{demoVehicle.identity.make} · {demoVehicle.identity.model} ({demoVehicle.identity.year})</dd></div>
-                  <div><dt>{t.maskedRef}</dt><dd>{demoVehicle.identity.maskedReference}</dd></div>
-                  <div><dt>{t.regionLabel}</dt><dd>{demoVehicle.identity.region}</dd></div>
-                </dl>
-                <p>{t.privacyLabel}: {demoVehicle.identity.privacyNote}</p>
-              </section>
-              <section className="expert-panel">
-                <div><strong>{t.expertTitle}</strong><span>{t.notReviewed}</span></div>
-              </section>
-              <section className="history-panel">
-                <h3>{t.historyTitle}</h3>
-                <p>{t.historyText}</p>
-                <div className="history-list">
-                  {demoVehicle.history.map((event) => (
-                    <article className="history-event" key={event.id}>
-                      <div className="history-event-top"><span>{historyKindLabel[event.kind]}</span><time>{event.dateLabel}</time></div>
-                      <strong>{event.title}</strong>
-                      <p>{event.description}</p>
-                      <small>{t.submittedBy}: {event.submittedBy} · {evidenceStatusLabel.submitted}</small>
-                      <small>{event.evidenceIds.length ? event.evidenceIds.join(', ') : t.noEvidence}</small>
-                    </article>
-                  ))}
+      <main id="top" className="classic-main">
+        {tab === 'overview' && (
+          <>
+            <section className="classic-hero section-wrap">
+              <div className="classic-hero-copy">
+                <p className="eyebrow">{t.eyebrow}</p>
+                <h1>{t.title}</h1>
+                <p className="lead">{t.intro}</p>
+                <button className="button button-primary studio-entry-button" type="button" onClick={() => selectTab('studio')}><svg className="studio-entry-car" viewBox="0 0 56 32" aria-hidden="true"><path d="M3 22c1-3 3-5 6-5h4l5-7c2-2 4-3 8-3h8c4 0 7 2 9 5l3 5h3c3 0 5 2 6 5v3H3z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><path d="m16 17 5-7c1-1 3-2 5-2h8c3 0 5 1 7 4l3 5M5 22h46" fill="none" stroke="#8bb9f1" strokeWidth="1.5" strokeLinecap="round"/><circle cx="15" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/><circle cx="43" cy="25" r="4" fill="#0b1420" stroke="currentColor" strokeWidth="1.7"/></svg><span>{t.openStudio}</span><span className="studio-entry-arrow" aria-hidden="true">↗</span></button>
+                <p className="parent-brand">{t.network}</p>
+              </div>
+              <div className="classic-hero-art original-mavrion-art token-emblem-art" aria-label="MAVRION TOKEN emblem">
+                <div className="token-mark" aria-hidden="true"><div className="token-orbit orbit-one"></div><div className="token-orbit orbit-two"></div><div className="token-core">M</div></div>
+                <div className="original-mavrion-signature">
+                  <strong>MAVRION</strong>
+                  <span>WEB3 <i>·</i> NFT <i>·</i> RWA</span>
+                  <small>THREE TECHNOLOGIES. ONE ECOSYSTEM.</small>
                 </div>
-              </section>
-              <div className="passport-claims">
-                <p className="eyebrow">{t.claimLabel}</p>
-                {demoVehicle.claims.map((claim) => (
-                  <div className="claim-row" key={claim.id}>
-                    <span>{claim.label}</span><strong>{claim.value}</strong>
-                  </div>
-                ))}
               </div>
-              <div className="evidence-list">
-                {demoVehicle.evidence.map((item) => (
-                  <article className="evidence-item" key={item.id}>
-                    <div className="evidence-item-heading"><strong>{item.title}</strong><span>{evidenceStatusLabel[item.status]}</span></div>
-                    <p>{t.submittedBy}: {item.submittedBy} · {item.submittedAt}</p>
-                    <small>{language === 'en' ? item.note : t.sampleNote}</small>
-                  </article>
-                ))}
+            </section>
+
+            <section className="classic-intro section-wrap">
+              <div className="classic-intro-heading">
+                <p className="eyebrow">{language === 'tr' ? 'MAVRION CLASSIC' : 'THE EXPERIENCE'}</p>
+                <h2>{t.noteTitle}</h2>
+                <p>{t.note}</p>
               </div>
-            </div>
-          </div>
-        </section>
+              <div className="classic-steps">
+                <article><span>{t.stepOne}</span><h3>{t.stepOneTitle}</h3><p>{t.stepOneText}</p></article>
+                <article><span>{t.stepTwo}</span><h3>{t.stepTwoTitle}</h3><p>{t.stepTwoText}</p></article>
+                <article><span>{t.stepThree}</span><h3>{t.stepThreeTitle}</h3><p>{t.stepThreeText}</p></article>
+              </div>
+            </section>
+          </>
+        )}
 
-        <section className="collectibles section-wrap" id="collectibles">
-          <p className="eyebrow">{t.collections}</p>
-          <h2>{t.collectionTitle}</h2>
-          <p className="section-intro">{t.collectionText}</p>
-          <p className="rights-notice">{t.rightsNotice}</p>
-          <div className="collection-grid">
-            {demoCollections.map((collection) => {
-              const isOriginal = collection.kind === 'mavrion_originals'
-              return (
-                <article className={'collection-tile ' + (isOriginal ? 'tile-original' : 'tile-creator')} key={collection.id}>
-                  <div className="tile-art"><span>{collection.artworkMark}</span><i>{collection.editionLabel}</i></div>
-                  <p className="eyebrow">{isOriginal ? t.original : t.creators}</p>
-                  <h3>{collection.title}</h3>
-                  <p>{t[collection.descriptionKey]}</p>
-                  <div className="collection-details">
-                    <p className="eyebrow">{t.collectionDetails}</p>
-                    <dl>
-                      <div><dt>{t.creatorLabel}</dt><dd>{collection.creator}</dd></div>
-                      <div><dt>{t.rightsLabel}</dt><dd>{collection.rightsStatus === 'original_work_planned' ? t.originalPlanned : t.licenseRequired}</dd></div>
-                      <div><dt>{t.stageLabel}</dt><dd>{t.conceptOnly}</dd></div>
-                      <div><dt>{t.artworkLabel}</dt><dd>{collection.artworkStatus === 'planned' ? t.artworkPlanned : t.artworkNotCreated}</dd></div>
-                      <div><dt>{t.editionLabel}</dt><dd>{t.editionUndefined}</dd></div>
-                      <div><dt>{t.chainLabel}</dt><dd>{t.chainNotMinted}</dd></div>
-                      <div><dt>{t.saleLabel}</dt><dd>{t.saleNo}</dd></div>
-                    </dl>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
+        {tab === 'studio' && (
+          <section className="classic-workspace section-wrap" role="tabpanel">
+            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
+            <EcosystemStudio language={language} onMintCollectible={(item) => { try { window.localStorage.setItem('mavrion-classic-pending-mint', JSON.stringify({ title: item.title, description: item.description, collectionName: item.collectionName || item.title, creatorAlias: item.creatorAlias })); } catch { /* Enter metadata manually if local storage is unavailable. */ } selectTab('testnet') }} />
+          </section>
+        )}
 
-        <DiscoveryGarage />
+        {tab === 'marketplace' && (
+          <section className="classic-workspace section-wrap" role="tabpanel">
+            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
+            <Suspense fallback={<p className="tool-loading">Loading…</p>}>
+              <Marketplace language={language} onOpenStudio={() => selectTab('studio')} onOpenTestnet={() => selectTab('testnet')} />
+            </Suspense>
+          </section>
+        )}
 
-        <section className="trust-section section-wrap" id="trust">
-          <p className="eyebrow">{t.trust}</p>
-          <h2>{t.trustTitle}</h2>
-          <p>{t.trustText}</p>
-        </section>
+        {tab === 'founder' && (
+          <section className="classic-workspace section-wrap" role="tabpanel">
+            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
+            <Suspense fallback={<p className="tool-loading">Loading…</p>}><FounderCollection language={language} /></Suspense>
+          </section>
+        )}
+
+        {tab === 'testnet' && (
+          <section className="classic-workspace section-wrap" role="tabpanel">
+            <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
+            <div className="classic-testnet-intro"><p className="eyebrow">{t.testnet}</p><h1>{t.testnetTitle}</h1><p>{t.testnetIntro}</p></div>
+            <Suspense fallback={<p className="tool-loading">Loading…</p>}>
+              <TestnetMintPanel language={language} />
+            </Suspense>
+          </section>
+        )}
       </main>
 
-      <footer className="footer section-wrap">
-        <div className="footer-brand"><span className="brand-mark">M</span><strong>MAVRION NETWORK</strong></div>
+      <footer className="footer section-wrap classic-footer">
+        <div className="footer-brand"><span className="brand-mark">M</span><strong>MAVRION CLASSIC</strong></div>
         <p>{t.footer}</p>
         <small>BEYOND EVERY NETWORK</small>
       </footer>
