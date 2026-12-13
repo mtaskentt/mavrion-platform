@@ -27,6 +27,9 @@ export interface VehiclePassport {
   recordLabel: string;
   description: string;
   verificationLevel: VerificationLevel;
+  identity: VehicleIdentity;
+  expertReview: ExpertReview;
+  history: VehicleHistoryEvent[];
   claims: PassportClaim[];
   evidence: EvidenceItem[];
   isDemo: true;
