@@ -148,7 +148,8 @@ const evidenceStatusCopy: Record<Language, Record<EvidenceStatus, string>> = {
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const t = copy[language]
-  const evidenceStatusLabel = evidenceStatusCopy[language]\n  const historyKindLabel = historyKindCopy[language]
+  const evidenceStatusLabel = evidenceStatusCopy[language]
+  const historyKindLabel = historyKindCopy[language]
 
   return (
     <div className="app-shell">
