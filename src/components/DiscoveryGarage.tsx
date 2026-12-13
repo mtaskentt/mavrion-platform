@@ -11,7 +11,7 @@ const words = {
     eyebrow: 'DISCOVER & COLLECT', title: 'Your classic-car world, in one place.',
     intro: 'Explore concept collections, save what inspires you and build a personal digital garage on this device.',
     search: 'Search collections or vehicles', all: 'All', originals: 'MAVRION Originals', creators: 'Creator Market', favorites: 'Favorites',
-    save: 'Save', saved: 'Saved', collection: 'Collection', vehicle: 'Vehicle', garage: 'MY DIGITAL GARAGE',
+    save: 'Save', saved: 'Saved', remove: 'Remove from garage', collection: 'Collection', vehicle: 'Vehicle', garage: 'MY DIGITAL GARAGE',
     garageTitle: 'A space for your favorites.', garageEmpty: 'Your garage is empty. Save a vehicle or collection to see it here.',
     local: 'Favorites are stored only in this browser on this device. No account or cloud sync is active.',
     openVehicle: 'Open vehicle passport', linked: 'Related vehicle', noResults: 'No matching collections found.',
@@ -21,7 +21,7 @@ const words = {
     eyebrow: 'KEŞFET VE KOLEKSİYON OLUŞTUR', title: 'Klasik otomobil dünyan tek yerde.',
     intro: 'Konsept koleksiyonları keşfet, ilgini çekenleri kaydet ve bu cihazda kişisel dijital garajını oluştur.',
     search: 'Koleksiyon veya araç ara', all: 'Tümü', originals: 'MAVRION Originals', creators: 'Creator Market', favorites: 'Favoriler',
-    save: 'Kaydet', saved: 'Kaydedildi', collection: 'Koleksiyon', vehicle: 'Araç', garage: 'DİJİTAL GARAJIM',
+    save: 'Kaydet', saved: 'Kaydedildi', remove: 'Garajdan kaldır', collection: 'Koleksiyon', vehicle: 'Araç', garage: 'DİJİTAL GARAJIM',
     garageTitle: 'Favorilerin için özel alan.', garageEmpty: 'Garajın henüz boş. Bir araç veya koleksiyon kaydettiğinde burada görünecek.',
     local: 'Favoriler yalnızca bu cihazdaki tarayıcıda saklanır. Hesap veya bulut senkronizasyonu etkin değildir.',
     openVehicle: 'Araç pasaportunu aç', linked: 'Bağlantılı araç', noResults: 'Eşleşen koleksiyon bulunamadı.',
@@ -38,7 +38,8 @@ export function DiscoveryGarage({ language }: DiscoveryGarageProps) {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY)
       const parsed: unknown = stored ? JSON.parse(stored) : []
-      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : []
+      const allowedIds = new Set([demoVehicle.id, ...demoCollections.map((item) => item.id)])
+      return Array.isArray(parsed) ? [...new Set(parsed.filter((item): item is string => typeof item === 'string' && allowedIds.has(item)))] : []
     } catch {
       return []
     }
@@ -101,8 +102,8 @@ export function DiscoveryGarage({ language }: DiscoveryGarageProps) {
       <section className="garage-panel" aria-labelledby="garage-title">
         <div className="garage-heading"><div><p className="eyebrow">{t.garage}</p><h3 id="garage-title">{t.garageTitle}</h3></div><span className="garage-count">{favorites.length} / {demoCollections.length + 1}</span></div>
         {favorites.length === 0 ? <p className="empty-state">{t.garageEmpty}</p> : <div className="garage-items">
-          {vehicleSaved && <article className="garage-item"><span className="garage-icon">車</span><div><small>{t.vehicle}</small><strong>{demoVehicle.title}</strong><a href="#passport">{t.openVehicle}</a></div><button onClick={() => toggleFavorite(demoVehicle.id)} aria-label={t.save}>×</button></article>}
-          {demoCollections.filter((item) => favorites.includes(item.id)).map((item) => <article className="garage-item" key={item.id}><span className="garage-icon">{item.artworkMark}</span><div><small>{t.collection}</small><strong>{item.title}</strong><a href="#collectibles">{t.collection}</a></div><button onClick={() => toggleFavorite(item.id)} aria-label={t.save}>×</button></article>)}
+          {vehicleSaved && <article className="garage-item"><span className="garage-icon">車</span><div><small>{t.vehicle}</small><strong>{demoVehicle.title}</strong><a href="#passport">{t.openVehicle}</a></div><button onClick={() => toggleFavorite(demoVehicle.id)} aria-label={t.remove}>×</button></article>}
+          {demoCollections.filter((item) => favorites.includes(item.id)).map((item) => <article className="garage-item" key={item.id}><span className="garage-icon">{item.artworkMark}</span><div><small>{t.collection}</small><strong>{item.title}</strong><a href="#collectibles">{t.collection}</a></div><button onClick={() => toggleFavorite(item.id)} aria-label={t.remove}>×</button></article>)}
         </div>}
         <p className="local-storage-note">{t.local}</p>
       </section>
