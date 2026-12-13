@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { demoCollections, demoVehicle } from './data/demo'
+import type { EvidenceStatus } from './types/domain'
 
 type Language = 'en' | 'tr'
 
@@ -21,6 +22,8 @@ const copy = {
     evidence: 'Evidence timeline',
     evidenceText: 'Each item shows who submitted it, when it was added and whether it has been reviewed.',
     submitted: 'Submitted · not verified',
+    evidenceStatuses: { submitted: 'Submitted · not verified', under_review: 'Under review', accepted: 'Accepted after review', rejected: 'Rejected' },
+    rightsNotice: 'Rights matter: collections must use original or properly licensed artwork. Owning an NFT does not automatically transfer copyright or ownership of a physical vehicle.',
     submittedBy: 'Submitted by',
     sampleNote: 'Illustrative sample only. No real document has been submitted or independently reviewed.',
     claimLabel: 'Sample claim',
@@ -55,6 +58,8 @@ const copy = {
     evidence: 'Kanıt geçmişi',
     evidenceText: 'Her kayıt; kimin gönderdiğini, ne zaman eklendiğini ve incelenip incelenmediğini gösterir.',
     submitted: 'Gönderildi · doğrulanmadı',
+    evidenceStatuses: { submitted: 'Gönderildi · doğrulanmadı', under_review: 'İncelemede', accepted: 'İnceleme sonrası kabul edildi', rejected: 'Reddedildi' },
+    rightsNotice: 'Telif hakları önemlidir: koleksiyonlarda özgün veya usulüne uygun lisanslanmış eserler kullanılmalıdır. NFT sahibi olmak, telif hakkını veya gerçek aracın mülkiyetini kendiliğinden devretmez.',
     submittedBy: 'Gönderen',
     sampleNote: 'Yalnızca örnek gösterimdir. Gerçek belge gönderilmemiş veya bağımsız olarak incelenmemiştir.',
     claimLabel: 'Örnek iddia',
@@ -77,6 +82,7 @@ const copy = {
 function App() {
   const [language, setLanguage] = useState<Language>('en')
   const t = copy[language]
+  const evidenceStatusLabel: Record<EvidenceStatus, string> = t.evidenceStatuses
 
   return (
     <div className="app-shell">
@@ -143,7 +149,7 @@ function App() {
               <div className="evidence-list">
                 {demoVehicle.evidence.map((item) => (
                   <article className="evidence-item" key={item.id}>
-                    <div className="evidence-item-heading"><strong>{item.title}</strong><span>{t.submitted}</span></div>
+                    <div className="evidence-item-heading"><strong>{item.title}</strong><span>{evidenceStatusLabel[item.status]}</span></div>
                     <p>{t.submittedBy}: {item.submittedBy} · {item.submittedAt}</p>
                     <small>{language === 'en' ? item.note : t.sampleNote}</small>
                   </article>
@@ -157,6 +163,7 @@ function App() {
           <p className="eyebrow">{t.collections}</p>
           <h2>{t.collectionTitle}</h2>
           <p className="section-intro">{t.collectionText}</p>
+          <p className="rights-notice">{t.rightsNotice}</p>
           <div className="collection-grid">
             {demoCollections.map((collection) => {
               const isOriginal = collection.kind === 'mavrion_originals'
