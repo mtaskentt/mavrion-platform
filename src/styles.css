@@ -1224,3 +1224,26 @@ body{
  .original-mavrion-signature strong{font-size:15px}
  .original-mavrion-signature span{font-size:9px;letter-spacing:.22em}
 }
+
+
+/* MAVRION original M monogram — thin architectural letter with orbit paths */
+.classic-hero-art.original-mavrion-art{
+  flex-direction:column;justify-content:center;gap:8px;min-height:330px;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(49,123,190,.15),transparent 56%),
+    linear-gradient(145deg,#08172a 0%,#0b1b30 48%,#040a14 100%);
+}
+.mavrion-orbit-mark{
+  position:relative;z-index:1;display:block;width:min(100%,410px);height:auto;
+  max-height:245px;overflow:visible;
+}
+.original-mavrion-signature{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 0 8px}
+.original-mavrion-signature strong{color:#edf5ff;font:700 17px/1.1 Manrope,ui-sans-serif,sans-serif;letter-spacing:.34em;text-shadow:0 0 22px rgba(100,181,240,.18)}
+.original-mavrion-signature span{color:#91b4d2;font:600 10px/1.2 Manrope,ui-sans-serif,sans-serif;letter-spacing:.28em}
+.original-mavrion-signature i{font-style:normal;color:#55b8ff;padding:0 5px}
+@media(max-width:760px){
+ .classic-hero-art.original-mavrion-art{min-height:250px;gap:4px}
+ .mavrion-orbit-mark{width:min(100%,300px);max-height:180px}
+ .original-mavrion-signature strong{font-size:15px}
+ .original-mavrion-signature span{font-size:9px;letter-spacing:.22em}
+}
