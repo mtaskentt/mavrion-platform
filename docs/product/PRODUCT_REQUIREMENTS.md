@@ -34,14 +34,24 @@ A vehicle page may show:
 - make, model, year and country/region of origin;
 - public-facing identifier or masked chassis number;
 - photographs with source/license attribution;
-- timeline entries for restoration, service, competition, exhibitions and ownership events;
+- timeline entries for engine and mechanical work, bodywork and panel repairs, rust treatment, paint and colour changes, design/originality details, restoration, service, competition, exhibitions and ownership events;
 - supporting evidence references;
 - verification status for each individual claim;
 - date last updated and responsible submitter/verifier.
 
 No single global “verified” badge unless all displayed claims meet a published standard. Prefer claim-level status.
 
-### 3.3 Digital collectible
+#### 3.2.1 Restoration and condition coverage
+The passport must treat the following as first-class record areas, not as notes limited to engine/mechanical work:
+- Engine and mechanical systems.
+- Bodywork: panel condition, corrosion, structural repairs, replaced sections and repair methods.
+- Paintwork: factory/original colour (when evidenced), colour changes, paint type, repainting, finish and condition.
+- Design and exterior details: body style, trim, lighting, glass, wheels and period-correct or modified features.
+- Interior, upholstery and electrical systems may be added as separate condition areas.
+
+Each entry must record what was inspected or changed, date (or explicitly approximate/unknown date), workshop/person submitting it, supporting photos/documents/invoices, and claim-level verification status. A photo alone does not establish originality or repair quality.
+
+## 3.3 Digital collectible
 A collectible page may show:
 - artwork/media preview;
 - title, creator, collection, edition number and edition size;
