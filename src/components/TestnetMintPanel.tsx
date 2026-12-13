@@ -26,11 +26,11 @@ const copy = {
     contractHint: 'Paste a previously deployed MAVRION CLASSIC Shasta contract address, or deploy one below.',
     metadataName: 'NFT name',
     metadataDescription: 'NFT description',
-    imageUri: 'Public artwork image URI',
+    imageUri: 'Public artwork image URI (HTTPS/IPFS/BTFS)',
     downloadMetadata: 'Download metadata JSON',
     storageNote: 'Download the artwork from the Studio, publish the image and this JSON to a public HTTPS/IPFS host, then paste the JSON URI below.',
     metadata: 'Public metadata JSON URI',
-    metadataHint: 'https://…/metadata.json or ipfs://…',
+    metadataHint: 'https://…/metadata.json, ipfs://… or btfs://…',
     mint: 'Mint test NFT',
     minting: 'Preparing and confirming mint…',
     ready: 'Wallet connected. The connected account must be the owner of this collection contract.',
@@ -39,7 +39,7 @@ const copy = {
     noWallet: 'Connect Trust Wallet or TronLink first.',
     ownerMismatch: 'This connected wallet is not the owner of this contract. Only the deploying owner can mint.',
     invalidAddress: 'Enter a valid TRON Shasta contract address.',
-    invalidMetadata: 'Enter a public HTTPS or IPFS metadata JSON URI.',
+    invalidMetadata: 'Enter a public HTTPS, IPFS or BTFS metadata JSON URI.',
     metadataInvalidJson: 'The metadata URL did not return valid NFT JSON (name, description and image are required).',
     publicNotice: 'Metadata and image must be publicly accessible. Do not publish full VINs, identity details, private documents or unverified ownership claims.',
     trustBrowser: 'For Trust Wallet on Android, open this site directly inside Trust Wallet’s in-app DApp browser. A jump from an external browser may not connect.',
@@ -69,11 +69,11 @@ const copy = {
     contractHint: 'Daha önce dağıtılmış MAVRION CLASSIC Shasta sözleşme adresini yapıştır veya aşağıdan yenisini dağıt.',
     metadataName: 'NFT adı',
     metadataDescription: 'NFT açıklaması',
-    imageUri: 'Herkese açık eser görseli adresi',
+    imageUri: 'Herkese açık eser görseli adresi (HTTPS/IPFS/BTFS)',
     downloadMetadata: 'Metadata JSON indir',
     storageNote: 'Görseli Stüdyo bölümünden indir; görseli ve bu JSON dosyasını herkese açık HTTPS/IPFS depolamaya yükle, sonra JSON adresini aşağıya yapıştır.',
     metadata: 'Herkese açık metadata JSON adresi',
-    metadataHint: 'https://…/metadata.json veya ipfs://…',
+    metadataHint: 'https://…/metadata.json, ipfs://… veya btfs://…',
     mint: 'Test NFT bas',
     minting: 'Mint işlemi hazırlanıyor ve doğrulanıyor…',
     ready: 'Cüzdan bağlı. Bağlı hesabın bu koleksiyon sözleşmesinin sahibi olması gerekir.',
@@ -82,7 +82,7 @@ const copy = {
     noWallet: 'Önce Trust Wallet veya TronLink bağla.',
     ownerMismatch: 'Bağlı cüzdan bu sözleşmenin sahibi değil. Yalnızca dağıtımı yapan sahip mint edebilir.',
     invalidAddress: 'Geçerli bir TRON Shasta sözleşme adresi gir.',
-    invalidMetadata: 'Herkese açık HTTPS veya IPFS metadata JSON adresi gir.',
+    invalidMetadata: 'Herkese açık HTTPS, IPFS veya BTFS metadata JSON adresi gir.',
     metadataInvalidJson: 'Metadata adresi geçerli NFT JSON döndürmedi (name, description ve image alanları gerekli).',
     publicNotice: 'Metadata ve görsel herkese açık erişilebilir olmalı. Tam VIN/şasi numarası, kimlik bilgisi, özel belge veya doğrulanmamış sahiplik iddiası yayımlama.',
     trustBrowser: 'Android Trust Wallet için bu siteyi doğrudan Trust Wallet içindeki DApp tarayıcısından aç. Harici tarayıcıdan uygulamaya geçiş bağlantıyı kuramayabilir.',
@@ -119,7 +119,7 @@ async function verifyMavrionContract(tronWeb: TronWeb, address: string) {
 }
 
 async function validateMetadata(uri: string) {
-  if (uri.startsWith('ipfs://')) return
+  if (uri.startsWith('ipfs://') || uri.startsWith('btfs://')) return
   if (!uri.startsWith('https://')) throw new Error('Enter a public HTTPS or IPFS metadata URI.')
   const response = await fetch(uri)
   if (!response.ok) throw new Error('Metadata URL is not publicly reachable.')
@@ -129,7 +129,7 @@ async function validateMetadata(uri: string) {
   if (typeof value.name !== 'string' || !value.name.trim() ||
       typeof value.description !== 'string' ||
       typeof value.image !== 'string' ||
-      !(value.image.startsWith('https://') || value.image.startsWith('ipfs://'))) {
+      !(value.image.startsWith('https://') || value.image.startsWith('ipfs://') || value.image.startsWith('btfs://'))) {
     throw new Error('NFT metadata must include name, description and a public HTTPS/IPFS image URI.')
   }
 }
@@ -214,7 +214,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
 
   function downloadMetadataJson() {
     if (!metadataName.trim() || !metadataDescription.trim() ||
-        !(imageUri.startsWith('https://') || imageUri.startsWith('ipfs://'))) {
+        !(imageUri.startsWith('https://') || imageUri.startsWith('ipfs://') || imageUri.startsWith('btfs://'))) {
       setError(t.invalidMetadata)
       return
     }
@@ -240,7 +240,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
   async function mintCollectible() {
     if (!adapter || !walletAddress) { setError(t.noWallet); return }
     if (!TronWeb.isAddress(contractAddress)) { setError(t.invalidAddress); return }
-    if (!metadataUri.startsWith('https://') && !metadataUri.startsWith('ipfs://')) { setError(t.invalidMetadata); return }
+    if (!metadataUri.startsWith('https://') && !metadataUri.startsWith('ipfs://') && !metadataUri.startsWith('btfs://')) { setError(t.invalidMetadata); return }
     setBusy(true); setError(''); setNotice(''); setResult(null)
     try {
       await validateMetadata(metadataUri)
@@ -318,7 +318,7 @@ export function TestnetMintPanel({ language }: { language: Language }) {
           {contractAddress && TronWeb.isAddress(contractAddress) && <a href={`${SHASTA_EXPLORER}/#/contract/${contractAddress}`} target="_blank" rel="noreferrer">{t.contractLink}</a>}
           <label>{t.metadataName}<input value={metadataName} onChange={event => setMetadataName(event.target.value)} autoComplete="off"/></label>
           <label>{t.metadataDescription}<textarea value={metadataDescription} onChange={event => setMetadataDescription(event.target.value)} rows={3}/></label>
-          <label>{t.imageUri}<input value={imageUri} onChange={event => setImageUri(event.target.value.trim())} placeholder="https://… or ipfs://…" autoComplete="url" spellCheck={false}/></label>
+          <label>{t.imageUri}<input value={imageUri} onChange={event => setImageUri(event.target.value.trim())} placeholder="https://…, ipfs://… or btfs://…" autoComplete="url" spellCheck={false}/></label>
           <button type="button" onClick={downloadMetadataJson} disabled={busy}>{t.downloadMetadata}</button>
           <p>{t.storageNote}</p>
           <label>{t.metadata}<input value={metadataUri} onChange={event => setMetadataUri(event.target.value.trim())} placeholder={t.metadataHint} autoComplete="url" spellCheck={false}/></label>
