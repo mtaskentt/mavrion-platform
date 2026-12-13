@@ -6,7 +6,8 @@ type Tab = 'overview' | 'founder' | 'studio' | 'nftpool' | 'collectors' | 'marke
 
 const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
 const FounderCollection = lazy(() => import('./components/FounderCollection').then(module => ({ default: module.FounderCollection })))
-const Collectors = lazy(() => import('./components/Collectors').then(module => ({ default: module.Collectors })))\nconst NFTPool = lazy(() => import('./components/NFTPool').then(module => ({ default: module.NFTPool })))
+const Collectors = lazy(() => import('./components/Collectors').then(module => ({ default: module.Collectors })))
+const NFTPool = lazy(() => import('./components/NFTPool').then(module => ({ default: module.NFTPool })))
 
 const words = {
   en: {
