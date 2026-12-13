@@ -1433,3 +1433,12 @@ body{
 .founder-showcase-seal span{font:700 36px/1 Manrope,sans-serif;letter-spacing:-.08em;color:#dcecff;text-shadow:0 0 18px rgba(102,170,238,.35)}
 .founder-showcase-seal small{text-align:center;font:700 7px/1.5 Manrope,sans-serif;letter-spacing:.18em;color:#8faac7}
 @media(max-width:760px){.founder-showcase-teaser{margin-bottom:54px;padding:23px 20px;gap:14px}.founder-showcase-seal{width:82px;height:82px}.founder-showcase-seal span{font-size:25px}.founder-showcase-seal small{font-size:5px;letter-spacing:.12em}.founder-showcase-copy h2{font-size:25px}.founder-showcase-copy>p:not(.eyebrow){font-size:12px}}
+
+
+/* Selected Studio artwork carried directly into the in-Studio mint workflow */
+.studio-mint-selected-work{display:flex;align-items:center;gap:14px;margin:18px 0;padding:13px;border:1px solid rgba(126,174,226,.22);border-radius:10px;background:#0b1420}
+.studio-mint-selected-work img{width:88px;height:88px;flex:none;object-fit:cover;border-radius:7px;background:#07111e}
+.studio-mint-selected-work strong{display:block;color:#edf5ff;font-size:14px}
+.studio-mint-selected-work p{margin:5px 0;color:#b5c5d8;font-size:11px}
+.studio-mint-selected-work small{color:#8ea8c4;font-size:10px}
+@media(max-width:420px){.studio-mint-selected-work img{width:68px;height:68px}}
