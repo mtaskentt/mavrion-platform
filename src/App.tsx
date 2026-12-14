@@ -70,7 +70,7 @@ function getTabFromHash(): Tab {
 function AppContent() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>(getTabFromHash)
-  const { wallet, authenticated } = useWalletSession()
+  const { authenticated } = useWalletSession()
   const t = words[language]
 
   useEffect(() => {
