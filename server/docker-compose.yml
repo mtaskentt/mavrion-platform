@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mavrion
+      POSTGRES_USER: mavrion
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/.env}
+    volumes:
+      - mavrion_pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mavrion -d mavrion"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [private]
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgres://mavrion:${POSTGRES_PASSWORD}@db:5432/mavrion
+      DATABASE_SSL: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["3000"]
+    networks: [private]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - mavrion_caddy_data:/data
+      - mavrion_caddy_config:/config
+    depends_on: [api]
+    networks: [private]
+
+networks:
+  private:
+    driver: bridge
+
+volumes:
+  mavrion_pgdata:
+  mavrion_caddy_data:
+  mavrion_caddy_config:
