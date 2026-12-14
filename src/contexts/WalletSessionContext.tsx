@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
 import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
 
@@ -35,14 +35,26 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
     setConnecting(true)
     setApiError('')
     try {
-      if (adapter && adapter !== next) { try { await adapter.disconnect() } catch {} }
       await next.connect()
       if (!next.address) throw new Error('Wallet returned no TRON address.')
+      const nextWallet = next.address as string
+      if (authenticated && csrfToken && wallet.toLowerCase() !== nextWallet.toLowerCase()) {
+        try { await fetch(API_BASE + '/v1/auth/logout', { method:'POST', credentials:'include', headers:{'x-csrf-token':csrfToken} }) } catch {}
+        setAuthenticated(false); setCsrfToken(''); setMemberRole('member')
+      }
       setAdapter(next)
-      setWallet(next.address)
-      setAuthenticated(false)
-      setCsrfToken('')
-      return next.address as string
+      setWallet(nextWallet)
+      try {
+        const meResponse = await fetch(API_BASE + '/v1/me', { credentials:'include' })
+        const me = meResponse.ok ? await meResponse.json() as {authenticated:boolean;wallet?:string;role?:string} : null
+        if (me?.authenticated && me.wallet?.toLowerCase() === nextWallet.toLowerCase()) {
+          const csrfResponse = await fetch(API_BASE + '/v1/auth/csrf', { credentials:'include' })
+          const csrf = csrfResponse.ok ? await csrfResponse.json() as {csrfToken:string} : null
+          if (csrf?.csrfToken) { setAuthenticated(true); setCsrfToken(csrf.csrfToken); setMemberRole(me.role || 'member') }
+          else { setAuthenticated(false); setCsrfToken('') }
+        } else { setAuthenticated(false); setCsrfToken(''); setMemberRole('member') }
+      } catch { setAuthenticated(false); setCsrfToken(''); setMemberRole('member') }
+      return nextWallet
     } finally { setConnecting(false) }
   }
 
@@ -88,24 +100,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
     if (!response.ok) throw new Error('Profil sunucuya kaydedilemedi.')
   }
 
-  useEffect(() => {
-    let active = true
-    async function restore() {
-      try {
-        const me = await fetch(API_BASE + '/v1/me', { credentials:'include' })
-        if (!me.ok) return
-        const data = await me.json() as {authenticated:boolean;wallet?:string;role?:string}
-        if (!active || !data.authenticated) return
-        const csrf = await fetch(API_BASE + '/v1/auth/csrf', { credentials:'include' })
-        if (!csrf.ok) return
-        const token = await csrf.json() as {csrfToken:string}
-        if (!active || !token.csrfToken) return
-        setAuthenticated(true); setWallet(data.wallet || ''); setMemberRole(data.role || 'member'); setCsrfToken(token.csrfToken)
-      } catch { /* API may not be deployed yet. */ }
-    }
-    void restore()
-    return () => { active = false }
-  }, [])
+
 
   const value: WalletSessionValue = {
     adapter,wallet,connecting,authenticated,csrfToken,memberRole,apiError,
