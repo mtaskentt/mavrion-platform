@@ -173,7 +173,7 @@ function AppContent() {
 
         {tab === 'collectors' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Suspense fallback={<p className="tool-loading">Loading…</p>}><Collectors language={language} /></Suspense></section>)}
 
-        {tab === 'profile' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Profile language={language} /></section>)}
+        {tab === 'profile' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Suspense fallback={<p className="tool-loading">Loading…</p>}><Profile language={language} /></Suspense></section>)}
 
         {tab === 'testnet' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
