@@ -79,7 +79,7 @@ app.post('/v1/auth/challenge', {
     `Network: ${network}`,
     `Nonce: ${nonce}`,
     `Expires: ${expires.toISOString()}`,
-  ].join('\\n')
+  ].join('\n')
   await pool.query('INSERT INTO auth_challenges(wallet_address,network,origin,message,nonce_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6)', [wallet,network,appOrigin,message,hash(nonce),expires])
   return { message, expiresAt: expires.toISOString() }
 })
