@@ -1,4 +1,4 @@
-import Fastify, { type FastifyRequest } from 'fastify'
+import Fastify from 'fastify'
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
@@ -16,7 +16,7 @@ const network = (process.env.TRON_NETWORK || 'shasta').toLowerCase()
 if (network !== 'shasta') throw new Error('This initial API build is restricted to TRON Shasta testnet.')
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10, ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined })
 const tron = new TronWeb({ fullHost: 'https://api.shasta.trongrid.io' })
-const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info', redact: ['req.headers.cookie','req.headers.authorization','res.headers.set-cookie'] }, trustProxy: 1, bodyLimit: 16 * 1024 })
+const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info', redact: ['req.headers.cookie','req.headers.authorization','res.headers.set-cookie'] }, trustProxy: true, bodyLimit: 16 * 1024 })
 const SESSION_COOKIE = 'mavrion_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const CHALLENGE_TTL_MS = 1000 * 60 * 5
@@ -27,17 +27,17 @@ function safeEqual(a: string, b: string) {
   return left.length === right.length && timingSafeEqual(left, right)
 }
 function validAddress(value: unknown): value is string { return typeof value === 'string' && TronWeb.isAddress(value) && value.startsWith('T') }
-function requireOrigin(request: FastifyRequest) {
+function requireOrigin(request: { headers: { origin?: string } }) {
   const origin = request.headers.origin
   if (origin !== appOrigin) throw Object.assign(new Error('Origin not allowed.'), { statusCode: 403 })
 }
-async function currentSession(request: FastifyRequest) {
+async function currentSession(request: { cookies: Record<string, string | undefined> }) {
   const token = request.cookies[SESSION_COOKIE]
   if (!token) return null
   const result = await pool.query('SELECT s.member_id, s.csrf_hash, m.wallet_address, m.network, m.role FROM member_sessions s JOIN members m ON m.id=s.member_id WHERE s.token_hash=$1 AND s.expires_at>now()', [hash(token)])
   return result.rows[0] || null
 }
-async function requireSession(request: FastifyRequest) {
+async function requireSession(request: { headers: { origin?: string; 'x-csrf-token'?: string | string[] }; cookies: Record<string, string | undefined> }) {
   requireOrigin(request)
   const session = await currentSession(request)
   if (!session) throw Object.assign(new Error('Authentication required.'), { statusCode: 401 })
@@ -141,7 +141,7 @@ app.post('/v1/auth/logout', async (request, reply) => {
 app.setErrorHandler((error, request, reply) => {
   request.log.error({ err:error }, 'request failed')
   const status = (error as {statusCode?:number}).statusCode || 500
-  reply.code(status >= 400 && status < 600 ? status : 500).send({ error: status >= 500 ? 'Internal server error.' : error.message })
+  reply.code(status >= 400 && status < 600 ? status : 500).send({ error: status >= 500 ? 'Internal server error.' : error instanceof Error ? error.message : 'Request failed.' })
 })
 
 const host = process.env.HOST || '127.0.0.1'
