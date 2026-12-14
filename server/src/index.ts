@@ -29,9 +29,13 @@ function safeEqual(a: string, b: string) {
   return left.length === right.length && timingSafeEqual(left, right)
 }
 function validAddress(value: unknown): value is string { return typeof value === 'string' && TronWeb.isAddress(value) && value.startsWith('T') }
-function requireOrigin(request: { headers: { origin?: string } }) {
+function requireOrigin(request: { headers: { origin?: string } }, allowMissing = false) {
   const origin = request.headers.origin
-  if (origin !== appOrigin) throw Object.assign(new Error('Origin not allowed.'), { statusCode: 403 })
+  // Browsers commonly omit Origin on same-origin GET requests. Safe reads may
+  // accept an absent header, but any supplied Origin must still match exactly.
+  if ((origin === undefined && !allowMissing) || (origin !== undefined && origin !== appOrigin)) {
+    throw Object.assign(new Error('Origin not allowed.'), { statusCode: 403 })
+  }
 }
 async function currentSession(request: { cookies: Record<string, string | undefined> }) {
   const token = request.cookies[SESSION_COOKIE]
@@ -133,7 +137,7 @@ app.post('/v1/auth/verify', {
 })
 
 app.get('/v1/auth/csrf', async (request, reply) => {
-  requireOrigin(request)
+  requireOrigin(request, true)
   const session = await currentSession(request)
   if (!session) return reply.code(401).send({ error:'Authentication required.' })
   const token = randomBytes(32).toString('base64url')
@@ -142,7 +146,7 @@ app.get('/v1/auth/csrf', async (request, reply) => {
 })
 
 app.get('/v1/me', async request => {
-  requireOrigin(request)
+  requireOrigin(request, true)
   const session = await currentSession(request)
   if (!session) return { authenticated:false }
   const result = await pool.query('SELECT alias,bio,region,interests,visibility,updated_at FROM member_profiles WHERE member_id=$1', [session.member_id])
