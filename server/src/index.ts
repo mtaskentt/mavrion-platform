@@ -4,7 +4,7 @@ import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import { Pool } from 'pg'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { TronWeb } from 'tronweb'
 
 const required = ['DATABASE_URL','SESSION_SECRET','PUBLIC_APP_ORIGIN'] as const
@@ -23,7 +23,7 @@ const SESSION_COOKIE = 'mavrion_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const CHALLENGE_TTL_MS = 1000 * 60 * 5
 
-function hash(value: string) { return createHash('sha256').update(value).digest('hex') }
+function hash(value: string) { return createHmac('sha256', sessionSecret).update(value).digest('hex') }
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a), right = Buffer.from(b)
   return left.length === right.length && timingSafeEqual(left, right)
@@ -48,17 +48,27 @@ async function requireSession(request: { headers: { origin?: string; 'x-csrf-tok
   return session
 }
 
-await app.register(helmet, { contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'same-site' } })
+await app.register(helmet, { crossOriginResourcePolicy: { policy: 'same-site' } })
 await app.register(cors, { origin: appOrigin, credentials: true, methods: ['GET','POST','PUT','DELETE','OPTIONS'], allowedHeaders: ['content-type','x-csrf-token'] })
 await app.register(cookie)
 await app.register(rateLimit, { max: 60, timeWindow: '1 minute' })
 
 app.get('/health', async () => ({ status: 'ok', network, auth: 'wallet-signature' }))
 
-app.post('/v1/auth/challenge', async (request, reply) => {
+app.post('/v1/auth/challenge', {
+  config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+  schema: {
+    body: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['address'],
+      properties: { address: { type: 'string', minLength: 34, maxLength: 36 } }
+    }
+  }
+}, async (request, reply) => {
   requireOrigin(request)
-  const body = request.body as { address?: unknown }
-  if (!validAddress(body?.address)) return reply.code(400).send({ error: 'A valid TRON address is required.' })
+  const body = request.body as { address: string }
+  if (!validAddress(body.address)) return reply.code(400).send({ error: 'A valid TRON address is required.' })
   const wallet = tron.address.fromHex(tron.address.toHex(body.address))
   const nonce = randomBytes(32).toString('hex')
   const expires = new Date(Date.now() + CHALLENGE_TTL_MS)
@@ -69,23 +79,37 @@ app.post('/v1/auth/challenge', async (request, reply) => {
     `Network: ${network}`,
     `Nonce: ${nonce}`,
     `Expires: ${expires.toISOString()}`,
-  ].join('\n')
+  ].join('\\n')
   await pool.query('INSERT INTO auth_challenges(wallet_address,network,origin,message,nonce_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6)', [wallet,network,appOrigin,message,hash(nonce),expires])
   return { message, expiresAt: expires.toISOString() }
 })
 
-app.post('/v1/auth/verify', async (request, reply) => {
+app.post('/v1/auth/verify', {
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  schema: {
+    body: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['address','signature','message'],
+      properties: {
+        address: { type: 'string', minLength: 34, maxLength: 36 },
+        signature: { type: 'string', minLength: 1, maxLength: 512 },
+        message: { type: 'string', minLength: 1, maxLength: 1200 }
+      }
+    }
+  }
+}, async (request, reply) => {
   requireOrigin(request)
-  const body = request.body as { address?: unknown; signature?: unknown; message?: unknown }
-  if (!validAddress(body?.address) || typeof body.signature !== 'string' || typeof body.message !== 'string' || body.signature.length > 512 || body.message.length > 1200) return reply.code(400).send({ error: 'Invalid signature request.' })
+  const body = request.body as { address: string; signature: string; message: string }
+  if (!validAddress(body.address)) return reply.code(400).send({ error: 'Invalid signature request.' })
   const wallet = tron.address.fromHex(tron.address.toHex(body.address))
-  const challenge = await pool.query('SELECT id, message FROM auth_challenges WHERE wallet_address=$1 AND network=$2 AND origin=$3 AND message=$4 AND consumed_at IS NULL AND expires_at>now()', [wallet,network,appOrigin,body.message])
+  const challenge = await pool.query('SELECT id FROM auth_challenges WHERE wallet_address=$1 AND network=$2 AND origin=$3 AND message=$4 AND consumed_at IS NULL AND expires_at>now()', [wallet,network,appOrigin,body.message])
   if (!challenge.rows.length) return reply.code(401).send({ error: 'Challenge is invalid, expired or already used.' })
   const consumed = await pool.query('UPDATE auth_challenges SET consumed_at=now() WHERE id=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING id', [challenge.rows[0].id])
   if (!consumed.rowCount) return reply.code(401).send({ error: 'Challenge already used.' })
   let recovered = ''
   try { recovered = await tron.trx.verifyMessageV2(body.message, body.signature) } catch { /* Invalid wallet signature; challenge stays consumed. */ }
-  if (!recovered || tron.address.fromHex(tron.address.toHex(recovered)) !== wallet) return reply.code(401).send({ error: 'Wallet signature could not be verified.' })
+  if (!recovered || !TronWeb.isAddress(recovered) || tron.address.fromHex(tron.address.toHex(recovered)) !== wallet) return reply.code(401).send({ error: 'Wallet signature could not be verified.' })
 
   const client = await pool.connect()
   try {
@@ -100,7 +124,7 @@ app.post('/v1/auth/verify', async (request, reply) => {
     await client.query('INSERT INTO member_sessions(token_hash,member_id,csrf_hash,expires_at) VALUES($1,$2,$3,$4)', [hash(token),member.rows[0].id,hash(csrf),expires])
     await client.query('INSERT INTO audit_events(member_id,event_type) VALUES($1,$2)', [member.rows[0].id,'member.wallet_login'])
     await client.query('COMMIT')
-    reply.setCookie(SESSION_COOKIE, token, { path:'/', httpOnly:true, secure: process.env.NODE_ENV === 'production', sameSite: (process.env.COOKIE_SAME_SITE || (process.env.NODE_ENV === 'production' ? 'none' : 'lax')) as 'strict'|'lax'|'none', expires })
+    reply.setCookie(SESSION_COOKIE, token, { path:'/', httpOnly:true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', expires })
     return { authenticated:true, csrfToken:csrf, wallet, network, role:member.rows[0].role, expiresAt:expires.toISOString() }
   } catch (error) {
     await client.query('ROLLBACK')
@@ -118,17 +142,32 @@ app.get('/v1/auth/csrf', async (request, reply) => {
 })
 
 app.get('/v1/me', async request => {
+  requireOrigin(request)
   const session = await currentSession(request)
   if (!session) return { authenticated:false }
   const result = await pool.query('SELECT alias,bio,region,interests,visibility,updated_at FROM member_profiles WHERE member_id=$1', [session.member_id])
   return { authenticated:true, wallet:session.wallet_address, network:session.network, role:session.role, profile:result.rows[0] || null }
 })
 
-app.put('/v1/me/profile', async (request, reply) => {
+app.put('/v1/me/profile', {
+  schema: {
+    body: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['alias','bio','region','interests','visibility'],
+      properties: {
+        alias: { type: 'string', maxLength: 32 },
+        bio: { type: 'string', maxLength: 240 },
+        region: { type: 'string', maxLength: 40 },
+        interests: { type: 'array', maxItems: 5, uniqueItems: true, items: { type: 'string', enum: ['vehicles','restoration','digital_art','events','history'] } },
+        visibility: { type: 'string', enum: ['private','public'] }
+      }
+    }
+  }
+}, async (request, reply) => {
   const session = await requireSession(request)
-  const body = request.body as { alias?:unknown; bio?:unknown; region?:unknown; interests?:unknown; visibility?:unknown }
-  if (typeof body?.alias !== 'string' || body.alias.length > 32 || typeof body.bio !== 'string' || body.bio.length > 240 || typeof body.region !== 'string' || body.region.length > 40 || !Array.isArray(body.interests) || body.interests.length > 5 || !body.interests.every(x => ['vehicles','restoration','digital_art','events','history'].includes(x)) || !['private','public'].includes(String(body.visibility))) return reply.code(400).send({ error:'Profile fields are invalid.' })
-  const result = await pool.query('UPDATE member_profiles SET alias=$2,bio=$3,region=$4,interests=$5::jsonb,visibility=$6,updated_at=now() WHERE member_id=$1 RETURNING alias,bio,region,interests,visibility,updated_at', [session.member_id,body.alias.trim(),body.bio.trim(),body.region.trim(),JSON.stringify([...new Set(body.interests)]),body.visibility])
+  const body = request.body as { alias: string; bio: string; region: string; interests: string[]; visibility: 'private'|'public' }
+  const result = await pool.query('UPDATE member_profiles SET alias=$2,bio=$3,region=$4,interests=$5::jsonb,visibility=$6,updated_at=now() WHERE member_id=$1 RETURNING alias,bio,region,interests,visibility,updated_at', [session.member_id,body.alias.trim(),body.bio.trim(),body.region.trim(),JSON.stringify(body.interests),body.visibility])
   await pool.query('INSERT INTO audit_events(member_id,event_type) VALUES($1,$2)', [session.member_id,'member.profile_updated'])
   return { profile:result.rows[0] }
 })
