@@ -4,7 +4,7 @@ This is a prepared deployment package, not a running server. The owner must prov
 
 ## Before starting
 - Provision a maintained Linux VPS and restrict SSH to key-based access.
-- Point an API subdomain (for example `api.example.com`) to the VPS public IP.
+- Set up a custom domain for the website and point an API subdomain (for example `api.yourdomain.tld`) to the VPS public IP. For reliable browser sessions, serve the website and API on the same registrable domain (for example `yourdomain.tld` and `api.yourdomain.tld`). GitHub Pages' default `github.io` origin and an unrelated API domain are cross-site; browser third-party-cookie restrictions can block session cookies. Do not onboard members on that split-domain setup.
 - Allow inbound TCP 80/443 and SSH only; do not open PostgreSQL or port 3000 publicly.
 - Copy `.env.example` to `.env` on the VPS. Generate unique random values for `SESSION_SECRET` and `POSTGRES_PASSWORD`; never commit `.env`.
 - Set `API_DOMAIN` to the API DNS name, `PUBLIC_APP_ORIGIN` to the exact website origin, and `FOUNDER_WALLET_ADDRESS` to the founder's confirmed public TRON address. Do not use a private key.
