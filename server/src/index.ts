@@ -11,7 +11,9 @@ const required = ['DATABASE_URL','SESSION_SECRET','PUBLIC_APP_ORIGIN'] as const
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`)
 const sessionSecret = process.env.SESSION_SECRET!
 if (Buffer.byteLength(sessionSecret) < 32) throw new Error('SESSION_SECRET must contain at least 32 bytes.')
-const appOrigin = new URL(process.env.PUBLIC_APP_ORIGIN!).origin
+const publicAppUrl = new URL(process.env.PUBLIC_APP_ORIGIN!)
+if (process.env.NODE_ENV === 'production' && publicAppUrl.protocol !== 'https:') throw new Error('PUBLIC_APP_ORIGIN must use HTTPS in production.')
+const appOrigin = publicAppUrl.origin
 const network = (process.env.TRON_NETWORK || 'shasta').toLowerCase()
 if (network !== 'shasta') throw new Error('This initial API build is restricted to TRON Shasta testnet.')
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10, ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined })
