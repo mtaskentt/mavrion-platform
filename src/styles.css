@@ -1475,3 +1475,13 @@ body{
 .mavrion-profile-interests{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .mavrion-profile-form fieldset label{display:flex;align-items:center;gap:8px;color:#b7c5d6;font-size:12px}
 @media(max-width:760px){.profile-wallet-button{max-width:108px;padding:8px 7px;font-size:9px}.profile-header-button{padding:8px 7px;font-size:9px}}
+
+
+/* Compact right-side header controls: language first, profile at the far right. */
+.profile-header-button{border-radius:20px;padding:8px 12px}
+@media(max-width:760px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto auto}
+  .topbar>.language-switch{grid-column:2;grid-row:1;justify-self:end}
+  .topbar>.profile-header-button{grid-column:3;grid-row:1;justify-self:end}
+  .topbar>.classic-tabs{grid-column:1 / -1;grid-row:2}
+}

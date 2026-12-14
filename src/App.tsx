@@ -104,10 +104,10 @@ function AppContent() {
           <button type="button" role="tab" aria-selected={tab === 'marketplace'} className={tab === 'marketplace' ? 'is-active' : ''} onClick={() => selectTab('marketplace')}>{t.marketplace}</button>
           <button type="button" role="tab" aria-selected={tab === 'testnet'} className={tab === 'testnet' ? 'is-active' : ''} onClick={() => selectTab('testnet')}>{t.testnet}</button>
         </nav>
-        <button type="button" className={tab === 'profile' ? 'profile-header-button is-active' : 'profile-header-button'} onClick={() => selectTab('profile')}>{t.profile}{authenticated ? ' ✓' : ''}</button>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
         </button>
+        <button type="button" className={tab === 'profile' ? 'profile-header-button is-active' : 'profile-header-button'} onClick={() => selectTab('profile')}>{t.profile}{authenticated ? ' ✓' : ''}</button>
       </header>
 
       <main id="top" className="classic-main">
