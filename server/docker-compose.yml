@@ -1,0 +1,64 @@
+services:
+  db:
+    build:
+      context: ./db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mavrion
+      POSTGRES_USER: mavrion_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/.env}
+      MAVRION_APP_PASSWORD: ${MAVRION_APP_PASSWORD:?Set MAVRION_APP_PASSWORD in server/.env}
+    volumes:
+      - mavrion_pgdata:/var/lib/postgresql/data
+      - ./migrations/001_initial.sql:/docker-entrypoint-initdb.d/10-initial.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mavrion_admin -d mavrion"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [private]
+
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgres://mavrion_app:${MAVRION_APP_PASSWORD}@db:5432/mavrion
+      DATABASE_SSL: "false"
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in server/.env}
+      PUBLIC_APP_ORIGIN: ${PUBLIC_APP_ORIGIN:?Set PUBLIC_APP_ORIGIN in server/.env}
+      TRON_NETWORK: ${TRON_NETWORK:-shasta}
+      FOUNDER_WALLET_ADDRESS: ${FOUNDER_WALLET_ADDRESS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["3000"]
+    networks: [private]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in server/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - mavrion_caddy_data:/data
+      - mavrion_caddy_config:/config
+    depends_on: [api]
+    networks: [private]
+
+networks:
+  private:
+    driver: bridge
+
+volumes:
+  mavrion_pgdata:
+  mavrion_caddy_data:
+  mavrion_caddy_config:

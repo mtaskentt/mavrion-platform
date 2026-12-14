@@ -1,12 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { TronWeb } from 'tronweb'
-import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
-import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
+import { useWalletSession } from '../contexts/WalletSessionContext'
 import { mavrionClassicAbi, mavrionClassicBytecode, mavrionClassicDeployedBytecode } from '../chain/mavrionClassicArtifact'
 import type { LocalCollectibleDraft } from '../types/domain'
 
 type Language = 'en' | 'tr'
-type WalletAdapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
 
 const SHASTA_NODE = 'https://api.shasta.trongrid.io'
 const SHASTA_EXPLORER = 'https://shasta.tronscan.org'
@@ -141,10 +139,7 @@ async function validateMetadata(uri: string) {
 
 export function StudioMintPanel({ language, collectible }: { language: Language; collectible: LocalCollectibleDraft | null }) {
   const t = copy[language]
-  const trust = useMemo(() => new TrustAdapter(), [])
-  const tronLink = useMemo(() => new TronLinkAdapter(), [])
-  const [adapter, setAdapter] = useState<WalletAdapter | null>(null)
-  const [walletAddress, setWalletAddress] = useState('')
+  const { adapter, wallet: walletAddress, connectTrust, connectTronLink, disconnect } = useWalletSession()
   const [contractAddress, setContractAddress] = useState(() => {
     try { return window.localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' }
   })
@@ -162,13 +157,11 @@ export function StudioMintPanel({ language, collectible }: { language: Language;
     try { window.localStorage.setItem('mavrion-classic-shasta-contract', value) } catch { /* Local persistence is optional. */ }
   }
 
-  async function connectWallet(nextAdapter: WalletAdapter) {
+  async function connectWallet(useTrust: boolean) {
     setBusy(true); setError(''); setNotice('')
     try {
-      await nextAdapter.connect()
-      if (!nextAdapter.address) throw new Error('The wallet did not return a TRON address.')
-      setAdapter(nextAdapter)
-      setWalletAddress(nextAdapter.address)
+      if (useTrust) await connectTrust()
+      else await connectTronLink()
       setNotice(t.ready)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause))
@@ -176,10 +169,10 @@ export function StudioMintPanel({ language, collectible }: { language: Language;
   }
 
   async function disconnectWallet() {
-    if (!adapter) return
     setBusy(true)
-    try { await adapter.disconnect() } catch { /* Clear local connection state either way. */ }
-    setAdapter(null); setWalletAddress(''); setNotice(''); setBusy(false)
+    await disconnect()
+    setNotice('')
+    setBusy(false)
   }
 
   async function deployCollection() {
@@ -300,8 +293,8 @@ export function StudioMintPanel({ language, collectible }: { language: Language;
       </div>
 
       <div className="testnet-wallet-actions">
-        <button type="button" onClick={() => connectWallet(trust)} disabled={busy}>{t.trust}</button>
-        <button type="button" onClick={() => connectWallet(tronLink)} disabled={busy}>{t.tronlink}</button>
+        <button type="button" onClick={() => connectWallet(true)} disabled={busy}>{t.trust}</button>
+        <button type="button" onClick={() => connectWallet(false)} disabled={busy}>{t.tronlink}</button>
         {adapter && <button type="button" onClick={disconnectWallet} disabled={busy}>{t.disconnect}</button>}
       </div>
 

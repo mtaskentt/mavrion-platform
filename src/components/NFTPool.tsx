@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react'
 import { TronWeb } from 'tronweb'
-import { TrustAdapter } from '@tronweb3/tronwallet-adapter-trust'
-import { TronLinkAdapter } from '@tronweb3/tronwallet-adapter-tronlink'
+import { useWalletSession } from '../contexts/WalletSessionContext'
 
 type Language = 'tr' | 'en'
-type Adapter = InstanceType<typeof TrustAdapter> | InstanceType<typeof TronLinkAdapter>
 type NFTItem = { id: string; uri: string; name: string; description: string; image: string }
 const NODE = 'https://api.shasta.trongrid.io'
 const EXPLORER = 'https://shasta.tronscan.org'
@@ -21,10 +19,7 @@ const words = {
 export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { language: Language; onOpenMarketplace: () => void; onOpenCollectors: () => void }) {
   const t = words[language]
   const tw = useMemo(() => new TronWeb({ fullHost: NODE }), [])
-  const trust = useMemo(() => new TrustAdapter({ checkTimeout: 15000, openAppWithDeeplink: false, openUrlWhenWalletNotFound: false }), [])
-  const tronlink = useMemo(() => new TronLinkAdapter(), [])
-  const [adapter, setAdapter] = useState<Adapter | null>(null)
-  const [wallet, setWallet] = useState('')
+  const { adapter, wallet, connectTrust, connectTronLink, disconnect } = useWalletSession()
   const [contractAddress, setContractAddress] = useState(() => { try { return localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' } })
   const [items, setItems] = useState<NFTItem[]>([])
   const [saved, setSaved] = useState<string[]>([])
@@ -32,12 +27,6 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  async function connect(next: Adapter) {
-    setBusy(true); setError(''); setMessage('')
-    try { await next.connect(); if (!next.address) throw new Error('Wallet returned no address.'); const nextWallet = next.address; setAdapter(next); setWallet(nextWallet); setItems([]); setMessage(''); try { setSaved(JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1:' + nextWallet.toLowerCase()) || '[]') as string[]) } catch { setSaved([]) } }
-    catch (e) { setError(e instanceof Error ? e.message : String(e)) }
-    finally { setBusy(false) }
-  }
   async function scan() {
     if (!wallet) { setError(t.connectFirst); return }
     if (!TronWeb.isAddress(contractAddress)) { setError(t.badContract); return }
@@ -105,9 +94,9 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
     <header className="nft-pool-heading"><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
     <div className="nft-pool-panel">
       <div className="marketplace-wallet-actions">
-        <button className="button button-primary" disabled={busy} onClick={() => void connect(trust)}>{t.trust}</button>
-        <button className="button button-quiet" disabled={busy} onClick={() => void connect(tronlink)}>{t.tronlink}</button>
-        {adapter && <button className="button button-quiet" disabled={busy} onClick={() => { void adapter.disconnect(); setAdapter(null); setWallet(''); setItems([]) }}>{t.disconnect}</button>}
+        <button className="button button-primary" disabled={busy} onClick={() => void connectTrust().then(nextWallet => { setItems([]); try { setSaved(JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1:' + nextWallet.toLowerCase()) || '[]') as string[]) } catch { setSaved([]) } }).catch(e => setError(e instanceof Error ? e.message : String(e)))}>{t.trust}</button>
+        <button className="button button-quiet" disabled={busy} onClick={() => void connectTronLink().then(nextWallet => { setItems([]); try { setSaved(JSON.parse(localStorage.getItem('mavrion-classic-my-collection-v1:' + nextWallet.toLowerCase()) || '[]') as string[]) } catch { setSaved([]) } }).catch(e => setError(e instanceof Error ? e.message : String(e)))}>{t.tronlink}</button>
+        {adapter && <button className="button button-quiet" disabled={busy} onClick={() => { void disconnect(); setItems([]) }}>{t.disconnect}</button>}
       </div>
       {wallet && <p className="marketplace-wallet">{t.wallet}: {wallet}</p>}
       <label>{t.contract}<input value={contractAddress} onChange={e => { setContractAddress(e.target.value.trim()); setItems([]); setMessage(''); try { localStorage.setItem('mavrion-classic-shasta-contract', e.target.value.trim()) } catch {} }} placeholder="T…"/></label>
