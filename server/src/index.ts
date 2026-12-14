@@ -91,7 +91,9 @@ app.post('/v1/auth/verify', async (request, reply) => {
     await client.query('BEGIN')
     const locked = await client.query('UPDATE auth_challenges SET consumed_at=now() WHERE id=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING id', [challenge.rows[0].id])
     if (!locked.rowCount) { await client.query('ROLLBACK'); return reply.code(401).send({ error: 'Challenge already used.' }) }
-    const member = await client.query("INSERT INTO members(network,wallet_address) VALUES($1,$2) ON CONFLICT(network,wallet_address) DO UPDATE SET wallet_address=EXCLUDED.wallet_address RETURNING id,role", [network,wallet])
+    const founderAddress = process.env.FOUNDER_WALLET_ADDRESS || ''
+    const isFounder = validAddress(founderAddress) && founderAddress.toLowerCase() === wallet.toLowerCase()
+    const member = await client.query("INSERT INTO members(network,wallet_address,role) VALUES($1,$2,CASE WHEN $3 THEN 'founder' ELSE 'member' END) ON CONFLICT(network,wallet_address) DO UPDATE SET role=CASE WHEN members.role='founder' OR $3 THEN 'founder' ELSE members.role END RETURNING id,role", [network,wallet,isFounder])
     await client.query('INSERT INTO member_profiles(member_id) VALUES($1) ON CONFLICT(member_id) DO NOTHING', [member.rows[0].id])
     const token = randomBytes(32).toString('base64url')
     const csrf = randomBytes(32).toString('base64url')
@@ -99,7 +101,7 @@ app.post('/v1/auth/verify', async (request, reply) => {
     await client.query('INSERT INTO member_sessions(token_hash,member_id,csrf_hash,expires_at) VALUES($1,$2,$3,$4)', [hash(token),member.rows[0].id,hash(csrf),expires])
     await client.query('INSERT INTO audit_events(member_id,event_type) VALUES($1,$2)', [member.rows[0].id,'member.wallet_login'])
     await client.query('COMMIT')
-    reply.setCookie(SESSION_COOKIE, token, { path:'/', httpOnly:true, secure: process.env.NODE_ENV === 'production', sameSite:'strict', expires })
+    reply.setCookie(SESSION_COOKIE, token, { path:'/', httpOnly:true, secure: process.env.NODE_ENV === 'production', sameSite: (process.env.COOKIE_SAME_SITE || (process.env.NODE_ENV === 'production' ? 'none' : 'lax')) as 'strict'|'lax'|'none', expires })
     return { authenticated:true, csrfToken:csrf, wallet, network, role:member.rows[0].role, expiresAt:expires.toISOString() }
   } catch (error) {
     await client.query('ROLLBACK')
