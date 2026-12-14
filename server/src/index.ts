@@ -4,7 +4,7 @@ import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import { Pool } from 'pg'
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { TronWeb } from 'tronweb'
 
 const required = ['DATABASE_URL','SESSION_SECRET','PUBLIC_APP_ORIGIN'] as const
@@ -22,7 +22,6 @@ const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const CHALLENGE_TTL_MS = 1000 * 60 * 5
 
 function hash(value: string) { return createHash('sha256').update(value).digest('hex') }
-function sign(value: string) { return createHmac('sha256', sessionSecret).update(value).digest('hex') }
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a), right = Buffer.from(b)
   return left.length === right.length && timingSafeEqual(left, right)
@@ -78,7 +77,7 @@ app.post('/v1/auth/verify', async (request, reply) => {
   const body = request.body as { address?: unknown; signature?: unknown; message?: unknown }
   if (!validAddress(body?.address) || typeof body.signature !== 'string' || typeof body.message !== 'string' || body.signature.length > 512 || body.message.length > 1200) return reply.code(400).send({ error: 'Invalid signature request.' })
   const wallet = tron.address.fromHex(tron.address.toHex(body.address))
-  const challenge = await pool.query('SELECT id, message FROM auth_challenges WHERE wallet_address=$1 AND network=$2 AND origin=$3 AND message=$4 AND consumed_at IS NULL AND expires_at>now() FOR UPDATE', [wallet,network,appOrigin,body.message])
+  const challenge = await pool.query('SELECT id, message FROM auth_challenges WHERE wallet_address=$1 AND network=$2 AND origin=$3 AND message=$4 AND consumed_at IS NULL AND expires_at>now()', [wallet,network,appOrigin,body.message])
   if (!challenge.rows.length) return reply.code(401).send({ error: 'Challenge is invalid, expired or already used.' })
   let recovered = ''
   try { recovered = await tron.trx.verifyMessageV2(body.message, body.signature) } catch { /* Invalid wallet signature. */ }
@@ -90,7 +89,7 @@ app.post('/v1/auth/verify', async (request, reply) => {
     const locked = await client.query('UPDATE auth_challenges SET consumed_at=now() WHERE id=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING id', [challenge.rows[0].id])
     if (!locked.rowCount) { await client.query('ROLLBACK'); return reply.code(401).send({ error: 'Challenge already used.' }) }
     const founderAddress = process.env.FOUNDER_WALLET_ADDRESS || ''
-    const isFounder = validAddress(founderAddress) && founderAddress.toLowerCase() === wallet.toLowerCase()
+    const isFounder = validAddress(founderAddress) && tron.address.fromHex(tron.address.toHex(founderAddress)) === wallet
     const member = await client.query("INSERT INTO members(network,wallet_address,role) VALUES($1,$2,CASE WHEN $3 THEN 'founder' ELSE 'member' END) ON CONFLICT(network,wallet_address) DO UPDATE SET role=CASE WHEN members.role='founder' OR $3 THEN 'founder' ELSE members.role END RETURNING id,role", [network,wallet,isFounder])
     await client.query('INSERT INTO member_profiles(member_id) VALUES($1) ON CONFLICT(member_id) DO NOTHING', [member.rows[0].id])
     const token = randomBytes(32).toString('base64url')
@@ -108,6 +107,7 @@ app.post('/v1/auth/verify', async (request, reply) => {
 })
 
 app.get('/v1/auth/csrf', async (request, reply) => {
+  requireOrigin(request)
   const session = await currentSession(request)
   if (!session) return reply.code(401).send({ error:'Authentication required.' })
   const token = randomBytes(32).toString('base64url')
