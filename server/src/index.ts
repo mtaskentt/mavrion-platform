@@ -4,8 +4,9 @@ import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import { Pool } from 'pg'
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { TronWeb } from 'tronweb'
+import { hashToken, safeEqual, isOriginAllowed } from './security.js'
 
 const required = ['DATABASE_URL','SESSION_SECRET','PUBLIC_APP_ORIGIN'] as const
 for (const key of required) if (!process.env[key]) throw new Error(`Missing required environment variable: ${key}`)
@@ -23,17 +24,10 @@ const SESSION_COOKIE = 'mavrion_session'
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7
 const CHALLENGE_TTL_MS = 1000 * 60 * 5
 
-function hash(value: string) { return createHmac('sha256', sessionSecret).update(value).digest('hex') }
-function safeEqual(a: string, b: string) {
-  const left = Buffer.from(a), right = Buffer.from(b)
-  return left.length === right.length && timingSafeEqual(left, right)
-}
+function hash(value: string) { return hashToken(value, sessionSecret) }
 function validAddress(value: unknown): value is string { return typeof value === 'string' && TronWeb.isAddress(value) && value.startsWith('T') }
 function requireOrigin(request: { headers: { origin?: string } }, allowMissing = false) {
-  const origin = request.headers.origin
-  // Browsers commonly omit Origin on same-origin GET requests. Safe reads may
-  // accept an absent header, but any supplied Origin must still match exactly.
-  if ((origin === undefined && !allowMissing) || (origin !== undefined && origin !== appOrigin)) {
+  if (!isOriginAllowed(request.headers.origin, appOrigin, allowMissing)) {
     throw Object.assign(new Error('Origin not allowed.'), { statusCode: 403 })
   }
 }
@@ -83,7 +77,7 @@ app.post('/v1/auth/challenge', {
     `Network: ${network}`,
     `Nonce: ${nonce}`,
     `Expires: ${expires.toISOString()}`,
-  ].join('\n')
+  ].join('\\n')
   await pool.query('INSERT INTO auth_challenges(wallet_address,network,origin,message,nonce_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6)', [wallet,network,appOrigin,message,hash(nonce),expires])
   return { message, expiresAt: expires.toISOString() }
 })
