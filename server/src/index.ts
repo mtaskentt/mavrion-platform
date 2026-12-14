@@ -60,7 +60,6 @@ app.post('/v1/auth/challenge', async (request, reply) => {
   if (!validAddress(body?.address)) return reply.code(400).send({ error: 'A valid TRON address is required.' })
   const wallet = tron.address.fromHex(tron.address.toHex(body.address))
   const nonce = randomBytes(32).toString('hex')
-  const issued = new Date()
   const expires = new Date(Date.now() + CHALLENGE_TTL_MS)
   const message = [
     'MAVRION CLASSIC sign-in',
