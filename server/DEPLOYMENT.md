@@ -16,9 +16,9 @@ docker compose ps
 docker compose logs --tail=100 api
 ```
 
-On first database initialization, PostgreSQL runs the schema migrations as the private administrator and then creates a separate `mavrion_app` login with table/sequence access only. The API receives only the application password; it does not receive the administrator password. The admin and application passwords must be different.
+On first database initialization, PostgreSQL runs the schema migration as the private administrator and then creates a separate `mavrion_app` login. The API receives only the application password; it does not receive the administrator password. The admin and application passwords must be different. The app role cannot change schema/roles, and the audit log table is insert/read-only for the app role.
 
-PostgreSQL initialization scripts run only when its data volume is first created. For later schema changes, use a reviewed migration and explicitly grant any required privileges; never delete the database volume to rerun migrations.
+PostgreSQL initialization scripts run only when its data volume is first created. For later schema changes, use a reviewed migration and explicitly grant only the privileges the API needs; never delete the database volume to rerun migrations.
 
 Check `https://$API_DOMAIN/health`. The API is not production-ready until the checks below pass.
 
