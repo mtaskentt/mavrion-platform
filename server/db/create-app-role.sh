@@ -7,10 +7,7 @@ psql --set=ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -
 CREATE ROLE mavrion_app LOGIN PASSWORD :'app_password';
 GRANT CONNECT ON DATABASE mavrion TO mavrion_app;
 GRANT USAGE ON SCHEMA public TO mavrion_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mavrion_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE members, member_profiles, auth_challenges, member_sessions TO mavrion_app;
+GRANT SELECT, INSERT ON TABLE audit_events TO mavrion_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO mavrion_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE mavrion_admin IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO mavrion_app;
-ALTER DEFAULT PRIVILEGES FOR ROLE mavrion_admin IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO mavrion_app;
 SQL
