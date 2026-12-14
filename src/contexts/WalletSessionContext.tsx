@@ -38,7 +38,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
       await next.connect()
       if (!next.address) throw new Error('Wallet returned no TRON address.')
       const nextWallet = next.address as string
-      if (authenticated && csrfToken && wallet.toLowerCase() !== nextWallet.toLowerCase()) {
+      if (authenticated && csrfToken && wallet !== nextWallet) {
         try { await fetch(API_BASE + '/v1/auth/logout', { method:'POST', credentials:'include', headers:{'x-csrf-token':csrfToken} }) } catch {}
         setAuthenticated(false); setCsrfToken(''); setMemberRole('member')
       }
@@ -47,7 +47,7 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
       try {
         const meResponse = await fetch(API_BASE + '/v1/me', { credentials:'include' })
         const me = meResponse.ok ? await meResponse.json() as {authenticated:boolean;wallet?:string;role?:string} : null
-        if (me?.authenticated && me.wallet?.toLowerCase() === nextWallet.toLowerCase()) {
+        if (me?.authenticated && me.wallet === nextWallet) {
           const csrfResponse = await fetch(API_BASE + '/v1/auth/csrf', { credentials:'include' })
           const csrf = csrfResponse.ok ? await csrfResponse.json() as {csrfToken:string} : null
           if (csrf?.csrfToken) { setAuthenticated(true); setCsrfToken(csrf.csrfToken); setMemberRole(me.role || 'member') }
