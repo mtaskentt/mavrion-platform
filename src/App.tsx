@@ -67,7 +67,7 @@ function getTabFromHash(): Tab {
   return section === 'studio' || section === 'marketplace' || section === 'founder' || section === 'nftpool' || section === 'collectors' || section === 'testnet' || section === 'profile' ? section : 'overview'
 }
 
-function App() {
+function AppContent() {
   const [language, setLanguage] = useState<Language>('en')
   const [tab, setTab] = useState<Tab>(getTabFromHash)
   const { wallet, authenticated } = useWalletSession()
@@ -89,7 +89,6 @@ function App() {
   }
 
   return (
-    <WalletSessionProvider>
     <div className="app-shell classic-minimal">
       <header className="topbar">
         <a className="brand" href="#top" onClick={() => setTab('overview')} aria-label="MAVRION CLASSIC">
@@ -189,8 +188,11 @@ function App() {
         <small>BEYOND EVERY NETWORK</small>
       </footer>
     </div>
-    </WalletSessionProvider>
   )
+}
+
+function App() {
+  return <WalletSessionProvider><AppContent /></WalletSessionProvider>
 }
 
 export default App
