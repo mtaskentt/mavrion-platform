@@ -4,7 +4,7 @@ import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import { Pool } from 'pg'
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { TronWeb } from 'tronweb'
 
 const required = ['DATABASE_URL','SESSION_SECRET','PUBLIC_APP_ORIGIN'] as const
