@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+: "${MAVRION_APP_PASSWORD:?MAVRION_APP_PASSWORD must be set}"
+
+psql --set=ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set=app_password="$MAVRION_APP_PASSWORD" <<'SQL'
+CREATE ROLE mavrion_app LOGIN PASSWORD :'app_password';
+GRANT CONNECT ON DATABASE mavrion TO mavrion_app;
+GRANT USAGE ON SCHEMA public TO mavrion_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO mavrion_app;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO mavrion_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE mavrion_admin IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO mavrion_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE mavrion_admin IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO mavrion_app;
+SQL
