@@ -19,9 +19,25 @@ jobs:
       - run: npm run typecheck
   api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: mavrion_test
+          POSTGRES_USER: mavrion_test
+          POSTGRES_PASSWORD: mavrion_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mavrion_test -d mavrion_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: server
+    env:
+      DATABASE_URL: postgres://mavrion_test:mavrion_test_password@localhost:5432/mavrion_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
