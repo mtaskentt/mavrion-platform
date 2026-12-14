@@ -19,9 +19,9 @@ This stack is a design choice, not a deployed service.
 ## Identity and wallet authentication
 
 - Wallet connection alone is not authentication.
-- The server issues a random, single-use challenge containing the exact site origin, TRON network, wallet address, nonce, issued-at and expiry.
+- The server issues a random, single-use challenge containing the exact site origin, TRON network, wallet address, nonce and expiry.
 - The user signs the challenge in their wallet. The server verifies the signature and address using a maintained, reviewed TRON signature-verification library.
-- Challenges expire quickly, are single-use, and are invalidated after successful use.
+- Challenges expire after five minutes, are single-use, and are consumed on every signature verification attempt, including failed attempts.
 - Sessions use Secure, HttpOnly, SameSite cookies; rotate session identifiers after authentication; enforce CSRF protection on state-changing cookie-authenticated requests.
 - Never ask for, receive, store, log, or transmit seed phrases or private keys.
 - Do not add password/email authentication until there is a clear product need and a separate security review.
