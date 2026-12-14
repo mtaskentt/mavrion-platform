@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { TronWeb } from 'tronweb'
 import { useWalletSession } from '../contexts/WalletSessionContext'
 
 type Language = 'tr' | 'en'
 type NFTItem = { id: string; uri: string; name: string; description: string; image: string }
+type RecentMint = { contract: string; tokenId: string; txId: string; mintedAt: string }
 const NODE = 'https://api.shasta.trongrid.io'
 const EXPLORER = 'https://shasta.tronscan.org'
 const ABI = [
@@ -22,6 +23,7 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
   const { adapter, wallet, connectTrust, connectTronLink, disconnect } = useWalletSession()
   const [contractAddress, setContractAddress] = useState(() => { try { return localStorage.getItem('mavrion-classic-shasta-contract') || '' } catch { return '' } })
   const [items, setItems] = useState<NFTItem[]>([])
+  const [recentMints, setRecentMints] = useState<RecentMint[]>([])
   const [saved, setSaved] = useState<string[]>([])
   const [recipient, setRecipient] = useState('')
   const [busy, setBusy] = useState(false)
@@ -90,6 +92,18 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     finally { setBusy(false) }
   }
+  useEffect(() => {
+    if (!wallet) { setRecentMints([]); return }
+    try {
+      const raw = JSON.parse(localStorage.getItem('mavrion-classic-recent-mints-v1:' + wallet.toLowerCase()) || '[]')
+      setRecentMints(Array.isArray(raw) ? raw.filter((item): item is RecentMint => item && typeof item.contract === 'string' && typeof item.tokenId === 'string' && typeof item.txId === 'string' && typeof item.mintedAt === 'string') : [])
+    } catch { setRecentMints([]) }
+  }, [wallet])
+
+  useEffect(() => {
+    if (wallet && TronWeb.isAddress(contractAddress)) void scan()
+  }, [wallet, contractAddress])
+
   return <section className="nft-pool-page">
     <header className="nft-pool-heading"><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
     <div className="nft-pool-panel">
@@ -105,6 +119,7 @@ export function NFTPool({ language, onOpenMarketplace, onOpenCollectors }: { lan
     </div>
     {message && <p className="marketplace-notice" role="status">{message}</p>}
     {error && <p className="testnet-error" role="alert">{error}</p>}
+    {recentMints.length > 0 && <section className="marketplace-section nft-pool-recent-mints"><div className="marketplace-section-heading"><h2>{language === 'tr' ? 'Son basılan NFT’ler' : 'Recently minted NFTs'}</h2><span>{recentMints.length}</span></div>{recentMints.slice(0, 5).map(item => <article className="founder-offer-row" key={item.contract + ':' + item.tokenId}><div><strong>{language === 'tr' ? 'NFT' : 'NFT'} #{item.tokenId}</strong><p>{item.contract}</p><small>{new Date(item.mintedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-US')}</small></div><a href={EXPLORER + '/#/transaction/' + item.txId} target="_blank" rel="noreferrer">{language === 'tr' ? 'Mint işlemini görüntüle' : 'View mint transaction'} ↗</a></article>)}</section>}
     <section className="marketplace-section"><div className="marketplace-section-heading"><h2>{language === 'tr' ? 'Cüzdanımdaki NFT’ler' : 'NFTs in my wallet'}</h2><span>{items.length}</span></div>
       {!items.length ? <p className="marketplace-empty">{t.empty}</p> : <div className="marketplace-grid">{items.map(item => <article className="marketplace-card" key={item.id}>{item.image ? <img src={item.image} alt={item.name}/> : <div className="marketplace-art-placeholder">M</div>}<div className="marketplace-card-copy"><span className="marketplace-card-status">SHASTA · ON-CHAIN OWNER</span><h3>{item.name}</h3><p>{item.description || 'Token ID: ' + item.id}</p><dl><div><dt>Token ID</dt><dd>{item.id}</dd></div><div><dt>{language === 'tr' ? 'Sahiplik' : 'Ownership'}</dt><dd>{wallet.slice(0, 8)}…{wallet.slice(-5)}</dd></div></dl><div className="marketplace-card-actions"><button className="button button-quiet" disabled={busy} onClick={() => toggleSaved(item.id)}>{saved.includes(collectionKey(item.id)) ? t.remove : t.add}</button><button className="button button-quiet" disabled={busy} onClick={() => openCommunity(item)}>{t.share}</button><button className="button button-quiet" disabled={busy} onClick={() => openMarket(item)}>{t.sell}</button><a href={EXPLORER + '/#/contract/' + contractAddress} target="_blank" rel="noreferrer">{t.explorer}</a></div><label>{t.to}<input value={recipient} onChange={e => setRecipient(e.target.value)} placeholder="T…"/></label><button className="button button-primary" disabled={busy} onClick={() => void transfer(item)}>{t.transfer}</button></div></article>)}</div>}
     </section>
