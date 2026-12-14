@@ -107,6 +107,14 @@ app.post('/v1/auth/verify', async (request, reply) => {
   } finally { client.release() }
 })
 
+app.get('/v1/auth/csrf', async (request, reply) => {
+  const session = await currentSession(request)
+  if (!session) return reply.code(401).send({ error:'Authentication required.' })
+  const token = randomBytes(32).toString('base64url')
+  await pool.query('UPDATE member_sessions SET csrf_hash=$2 WHERE token_hash=$1', [hash(request.cookies[SESSION_COOKIE]!),hash(token)])
+  return { csrfToken:token }
+})
+
 app.get('/v1/me', async request => {
   const session = await currentSession(request)
   if (!session) return { authenticated:false }
