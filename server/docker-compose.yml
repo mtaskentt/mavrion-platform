@@ -10,7 +10,7 @@ services:
       MAVRION_APP_PASSWORD: ${MAVRION_APP_PASSWORD:?Set MAVRION_APP_PASSWORD in server/.env}
     volumes:
       - mavrion_pgdata:/var/lib/postgresql/data
-      - ./migrations:/docker-entrypoint-initdb.d:ro
+      - ./migrations/001_initial.sql:/docker-entrypoint-initdb.d/10-initial.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mavrion_admin -d mavrion"]
       interval: 10s
