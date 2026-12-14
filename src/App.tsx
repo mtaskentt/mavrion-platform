@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
+import { Profile } from './components/Profile'
+import { WalletSessionProvider, useWalletSession } from './contexts/WalletSessionContext'
 import { WalletSessionProvider, useWalletSession } from './contexts/WalletSessionContext'
 
 type Language = 'en' | 'tr'
-type Tab = 'overview' | 'founder' | 'studio' | 'nftpool' | 'collectors' | 'marketplace' | 'testnet' | 'profile'
+type Tab = 'overview' | 'founder' | 'studio' | 'nftpool' | 'collectors' | 'marketplace' | 'testnet' | 'profile' | 'profile'
 
 const Marketplace = lazy(() => import('./components/Marketplace').then(module => ({ default: module.Marketplace })))
 const FounderCollection = lazy(() => import('./components/FounderCollection').then(module => ({ default: module.FounderCollection })))
@@ -13,7 +15,7 @@ const Profile = lazy(() => import('./components/Profile').then(module => ({ defa
 
 const words = {
   en: {
-    home: 'Overview', profile: 'My Profile', walletConnect: 'Connect wallet', studio: 'Studio', marketplace: 'Marketplace', founder: 'My Founder Collection', nftpool: 'My NFT Pool', collectors: 'Collectors', testnet: 'Testnet',
+    home: 'Overview', profile: 'My Profile', walletConnect: 'Connect wallet', studio: 'Studio', marketplace: 'Marketplace', founder: 'My Founder Collection', nftpool: 'My NFT Pool', collectors: 'Collectors', testnet: 'Testnet', profile: 'My Profile',
     eyebrow: 'MAVRION CLASSIC',
     title: 'Preserve automotive heritage. Create its digital future.',
     intro: 'A considered space for classic-car stories, vehicle records and original digital collectibles.',
@@ -32,7 +34,7 @@ const words = {
     back: 'Back to overview',
   },
   tr: {
-    home: 'Genel Bakış', profile: 'Profilim', walletConnect: 'Cüzdan bağla', studio: 'Stüdyo', marketplace: 'Pazar Yeri', founder: 'Kurucu Koleksiyonum', nftpool: 'NFT Havuzum', collectors: 'Koleksiyoncular', testnet: 'Test',
+    home: 'Genel Bakış', profile: 'Profilim', walletConnect: 'Cüzdan bağla', studio: 'Stüdyo', marketplace: 'Pazar Yeri', founder: 'Kurucu Koleksiyonum', nftpool: 'NFT Havuzum', collectors: 'Koleksiyoncular', testnet: 'Test', profile: 'Profilim',
     eyebrow: 'MAVRION CLASSIC',
     title: 'Otomotiv mirasını koru. Dijital geleceğini oluştur.',
     intro: 'Klasik otomobil hikâyeleri, araç kayıtları ve özgün dijital koleksiyonlar için sade bir alan.',
@@ -106,6 +108,8 @@ function AppContent() {
         </nav>
         <button type="button" className="profile-wallet-button" onClick={() => selectTab('profile')} title={authenticated ? 'Verified member session' : 'Wallet connection'}>{wallet ? wallet.slice(0,6)+'…'+wallet.slice(-4) : t.walletConnect}</button>
         <button type="button" className={tab === 'profile' ? 'profile-header-button is-active' : 'profile-header-button'} onClick={() => selectTab('profile')}>{t.profile}{authenticated ? ' ✓' : ''}</button>
+        <button type="button" className={`profile-header-button ${tab === 'profile' ? 'is-active' : ''}`} onClick={() => selectTab('profile')}>{t.profile}</button>
+        {wallet && <button type="button" className="profile-wallet-button" onClick={() => selectTab('profile')} title={wallet}>{wallet.slice(0, 6)}…{wallet.slice(-4)}</button>}
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
         </button>
@@ -173,6 +177,8 @@ function AppContent() {
 
         {tab === 'collectors' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Suspense fallback={<p className="tool-loading">Loading…</p>}><Collectors language={language} /></Suspense></section>)}
 
+        {tab === 'profile' && (<section className="classic-workspace section-wrap" role="tabpanel"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Profile language={language} /></section>)}
+
         {tab === 'testnet' && (
           <section className="classic-workspace section-wrap" role="tabpanel">
             <button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button>
@@ -195,4 +201,4 @@ function App() {
   return <WalletSessionProvider><AppContent /></WalletSessionProvider>
 }
 
-export default App
+export default function App() { return <WalletSessionProvider><AppContent /></WalletSessionProvider> }
