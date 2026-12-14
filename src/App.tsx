@@ -104,7 +104,6 @@ function AppContent() {
           <button type="button" role="tab" aria-selected={tab === 'marketplace'} className={tab === 'marketplace' ? 'is-active' : ''} onClick={() => selectTab('marketplace')}>{t.marketplace}</button>
           <button type="button" role="tab" aria-selected={tab === 'testnet'} className={tab === 'testnet' ? 'is-active' : ''} onClick={() => selectTab('testnet')}>{t.testnet}</button>
         </nav>
-        <button type="button" className="profile-wallet-button" onClick={() => selectTab('profile')} title={authenticated ? 'Verified member session' : 'Wallet connection'}>{wallet ? wallet.slice(0,6)+'…'+wallet.slice(-4) : t.walletConnect}</button>
         <button type="button" className={tab === 'profile' ? 'profile-header-button is-active' : 'profile-header-button'} onClick={() => selectTab('profile')}>{t.profile}{authenticated ? ' ✓' : ''}</button>
         <button className="language-switch" onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')} aria-label={t.languageLabel}>
           {language === 'en' ? 'TR' : 'EN'}
@@ -112,7 +111,6 @@ function AppContent() {
       </header>
 
       <main id="top" className="classic-main">
-        {tab === 'profile' && <section className="classic-workspace section-wrap"><button className="classic-back" type="button" onClick={() => selectTab('overview')}>← {t.back}</button><Suspense fallback={<p className="tool-loading">Loading…</p>}><Suspense fallback={<p className="tool-loading">Loading…</p>}><Profile language={language} /></Suspense></Suspense></section>}
         {tab === 'overview' && (
           <>
             <section className="classic-hero section-wrap">
