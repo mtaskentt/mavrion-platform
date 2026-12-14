@@ -79,15 +79,15 @@ app.post('/v1/auth/verify', async (request, reply) => {
   const wallet = tron.address.fromHex(tron.address.toHex(body.address))
   const challenge = await pool.query('SELECT id, message FROM auth_challenges WHERE wallet_address=$1 AND network=$2 AND origin=$3 AND message=$4 AND consumed_at IS NULL AND expires_at>now()', [wallet,network,appOrigin,body.message])
   if (!challenge.rows.length) return reply.code(401).send({ error: 'Challenge is invalid, expired or already used.' })
+  const consumed = await pool.query('UPDATE auth_challenges SET consumed_at=now() WHERE id=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING id', [challenge.rows[0].id])
+  if (!consumed.rowCount) return reply.code(401).send({ error: 'Challenge already used.' })
   let recovered = ''
-  try { recovered = await tron.trx.verifyMessageV2(body.message, body.signature) } catch { /* Invalid wallet signature. */ }
-  if (!recovered || tron.address.fromHex(tron.address.toHex(recovered)).toLowerCase() !== wallet.toLowerCase()) return reply.code(401).send({ error: 'Wallet signature could not be verified.' })
+  try { recovered = await tron.trx.verifyMessageV2(body.message, body.signature) } catch { /* Invalid wallet signature; challenge stays consumed. */ }
+  if (!recovered || tron.address.fromHex(tron.address.toHex(recovered)) !== wallet) return reply.code(401).send({ error: 'Wallet signature could not be verified.' })
 
   const client = await pool.connect()
   try {
     await client.query('BEGIN')
-    const locked = await client.query('UPDATE auth_challenges SET consumed_at=now() WHERE id=$1 AND consumed_at IS NULL AND expires_at>now() RETURNING id', [challenge.rows[0].id])
-    if (!locked.rowCount) { await client.query('ROLLBACK'); return reply.code(401).send({ error: 'Challenge already used.' }) }
     const founderAddress = process.env.FOUNDER_WALLET_ADDRESS || ''
     const isFounder = validAddress(founderAddress) && tron.address.fromHex(tron.address.toHex(founderAddress)) === wallet
     const member = await client.query("INSERT INTO members(network,wallet_address,role) VALUES($1,$2,CASE WHEN $3 THEN 'founder' ELSE 'member' END) ON CONFLICT(network,wallet_address) DO UPDATE SET role=CASE WHEN members.role='founder' OR $3 THEN 'founder' ELSE members.role END RETURNING id,role", [network,wallet,isFounder])
