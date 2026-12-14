@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useWalletSession } from '../contexts/WalletSessionContext'
 
 type Language = 'en' | 'tr'
+const API_BASE = ((import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const copy = {
   tr: {
     eyebrow:'MAVRION CLASSIC · ÜYELİK',title:'Profilim',intro:'MAVRION CLASSIC topluluğundaki profil alanın.',
@@ -36,6 +37,23 @@ export function Profile({ language }: { language: Language }) {
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
+
+  useEffect(() => {
+    let active = true
+    if (!authenticated) return () => { active = false }
+    fetch(API_BASE + '/v1/me', { credentials:'include' })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!active || !data?.profile) return
+        setAlias(typeof data.profile.alias === 'string' ? data.profile.alias : '')
+        setBio(typeof data.profile.bio === 'string' ? data.profile.bio : '')
+        setRegion(typeof data.profile.region === 'string' ? data.profile.region : '')
+        setInterests(Array.isArray(data.profile.interests) ? data.profile.interests : [])
+        setVisibility(data.profile.visibility === 'public' ? 'public' : 'private')
+      })
+      .catch(() => { if (active) setError('Profil bilgisi sunucudan alınamadı.') })
+    return () => { active = false }
+  }, [authenticated])
 
   async function verify() {
     setBusy(true);setError('');setMessage('')
