@@ -63,13 +63,12 @@ app.post('/v1/auth/challenge', async (request, reply) => {
   const issued = new Date()
   const expires = new Date(Date.now() + CHALLENGE_TTL_MS)
   const message = [
-    'MAVRION CLASSIC wallet sign-in',
+    'MAVRION CLASSIC sign-in',
     `Origin: ${appOrigin}`,
-    `Address: ${wallet}`,
+    `Wallet: ${wallet}`,
     `Network: ${network}`,
     `Nonce: ${nonce}`,
-    `Issued At: ${issued.toISOString()}`,
-    `Expiration Time: ${expires.toISOString()}`,
+    `Expires: ${expires.toISOString()}`,
   ].join('\n')
   await pool.query('INSERT INTO auth_challenges(wallet_address,network,origin,message,nonce_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6)', [wallet,network,appOrigin,message,hash(nonce),expires])
   return { message, expiresAt: expires.toISOString() }
