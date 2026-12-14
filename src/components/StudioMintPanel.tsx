@@ -274,6 +274,13 @@ export function StudioMintPanel({ language, collectible }: { language: Language;
       if (tronWeb.address.toHex(confirmedOwner).toLowerCase() !== tronWeb.address.toHex(walletAddress).toLowerCase() || confirmedUri !== metadataUri) {
         throw new Error('Transaction was included, but the independent owner/metadata read-back did not match.')
       }
+      try {
+        const key = 'mavrion-classic-recent-mints-v1:' + walletAddress.toLowerCase()
+        const previous = JSON.parse(window.localStorage.getItem(key) || '[]') as Array<{ contract: string; tokenId: string; txId: string; mintedAt: string }>
+        const record = { contract: contractAddress, tokenId, txId, mintedAt: new Date().toISOString() }
+        const next = [record, ...previous.filter(item => !(item.contract === contractAddress && item.tokenId === tokenId))].slice(0, 50)
+        window.localStorage.setItem(key, JSON.stringify(next))
+      } catch { /* Recent mint history is a convenience; on-chain ownership remains authoritative. */ }
       setNotice(t.mintSuccess)
       setResult({ tokenId, txId, contract: contractAddress })
     } catch (cause) {
