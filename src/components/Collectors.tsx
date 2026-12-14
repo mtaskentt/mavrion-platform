@@ -4,6 +4,7 @@ import { useWalletSession } from '../contexts/WalletSessionContext'
 import { mavrionClassicMarketplaceAbi } from '../chain/mavrionClassicMarketplaceArtifact'
 
 type Language='en'|'tr'
+const API_BASE=((import.meta as ImportMeta & {env?:{VITE_API_BASE_URL?:string}}).env?.VITE_API_BASE_URL||'/api').replace(/\/$/,'')
 type Card={id:number;creator:string;displayName:string;nft:string;token:string;name:string;description:string;image:string}
 const NODE='https://api.shasta.trongrid.io'
 const nftAbi=[{constant:true,inputs:[{name:'tokenId',type:'uint256'}],name:'ownerOf',outputs:[{name:'',type:'address'}],type:'function'},{constant:true,inputs:[{name:'tokenId',type:'uint256'}],name:'tokenURI',outputs:[{name:'',type:'string'}],type:'function'}]
@@ -14,7 +15,7 @@ const words={
 function base58(tw:TronWeb,v:any){const s=String(v);return s.startsWith('T')?s:tw.address.fromHex(s)}
 export function Collectors({language}:{language:Language}){
  const t=words[language],tw=useMemo(()=>new TronWeb({fullHost:NODE}),[])
- const {adapter,wallet,connectTrust,connectTronLink,disconnect}=useWalletSession()
+ const {adapter,wallet,authenticated,connectTrust,connectTronLink,disconnect}=useWalletSession()
  const[contract,setContract]=useState(()=>{try{return localStorage.getItem('mavrion-classic-marketplace-shasta')||''}catch{return ''}}),[displayName,setDisplayName]=useState(''),[nft,setNft]=useState(()=>{try{return localStorage.getItem('mavrion-classic-pending-nft-contract')||''}catch{return ''}}),[token,setToken]=useState(()=>{try{return localStorage.getItem('mavrion-classic-pending-nft-token')||''}catch{return ''}}),[cards,setCards]=useState<Card[]>([]),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('')
  const isValid=TronWeb.isAddress(contract)
  function saveContract(v:string){setContract(v.trim());try{localStorage.setItem('mavrion-classic-marketplace-shasta',v.trim())}catch{}}
@@ -24,6 +25,7 @@ export function Collectors({language}:{language:Language}){
  async function act(method:string,args:any[]){setBusy(true);setError('');setMessage('');try{const id=await transact(method,args);setMessage('✓ '+id);await load()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
  async function saveProfile(){if(displayName.length>40){setError(t.nameLimit);return}await act('setProfile(string)',[{type:'string',value:displayName}])}
  async function add(){if(!wallet){setError(t.noWallet);return}if(!TronWeb.isAddress(nft)||!/^\d+$/.test(token)){setError(t.invalid);return}setBusy(true);setError('');setMessage('');try{const n=await tw.contract(nftAbi as any,nft),owner=base58(tw,await n.ownerOf(token).call());if(owner.toLowerCase()!==wallet.toLowerCase())throw new Error(t.notOwner);const id=await transact('addToPortfolio(address,uint256)',[{type:'address',value:nft},{type:'uint256',value:token}]);setMessage(t.added+' '+id);setNft('');setToken('');try{localStorage.removeItem('mavrion-classic-pending-nft-contract');localStorage.removeItem('mavrion-classic-pending-nft-token')}catch{}await load()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}}
+ useEffect(()=>{if(!authenticated)return;let active=true;fetch(API_BASE+'/v1/me',{credentials:'include'}).then(r=>r.ok?r.json():null).then(data=>{if(active&&!displayName&&typeof data?.profile?.alias==='string')setDisplayName(data.profile.alias)}).catch(()=>{});return()=>{active=false}},[authenticated])
  useEffect(()=>{if(isValid)void load()},[contract])
  return <section className="collectors-page"><header className="collectors-heading"><p className="eyebrow">{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p><span className="marketplace-prototype-label">{t.notice}</span></header>
  <div className="marketplace-chain-panel"><div className="marketplace-wallet-actions"><button className="button button-primary" disabled={busy} onClick={()=>void connectTrust().catch(e=>setError(e instanceof Error?e.message:String(e)))}>{t.connect}</button><button className="button button-quiet" disabled={busy} onClick={()=>void connectTronLink().catch(e=>setError(e instanceof Error?e.message:String(e)))}>{t.tronlink}</button>{adapter&&<button className="button button-quiet" onClick={()=>void disconnect()}>{t.disconnect}</button>}</div>{wallet&&<p className="marketplace-wallet">{t.wallet}: {wallet}</p>}<label>{t.contract}<input value={contract} onChange={e=>saveContract(e.target.value)} placeholder="T…"/></label><p className="marketplace-help">{t.notice}</p><button className="button button-quiet" disabled={busy||!isValid} onClick={()=>void load()}>{t.refresh}</button></div>
