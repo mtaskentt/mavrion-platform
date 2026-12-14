@@ -1,16 +1,18 @@
 services:
   db:
-    image: postgres:16-alpine
+    build:
+      context: ./db
     restart: unless-stopped
     environment:
       POSTGRES_DB: mavrion
-      POSTGRES_USER: mavrion
+      POSTGRES_USER: mavrion_admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in server/.env}
+      MAVRION_APP_PASSWORD: ${MAVRION_APP_PASSWORD:?Set MAVRION_APP_PASSWORD in server/.env}
     volumes:
       - mavrion_pgdata:/var/lib/postgresql/data
       - ./migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mavrion -d mavrion"]
+      test: ["CMD-SHELL", "pg_isready -U mavrion_admin -d mavrion"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -24,7 +26,7 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
-      DATABASE_URL: postgres://mavrion:${POSTGRES_PASSWORD}@db:5432/mavrion
+      DATABASE_URL: postgres://mavrion_app:${MAVRION_APP_PASSWORD}@db:5432/mavrion
       DATABASE_SSL: "false"
     depends_on:
       db:
