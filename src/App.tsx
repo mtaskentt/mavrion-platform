@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { EcosystemStudio } from './components/EcosystemStudio'
+import { WalletSessionProvider } from './contexts/WalletSessionContext'
 
 type Language = 'en' | 'tr'
 type Tab = 'overview' | 'founder' | 'studio' | 'nftpool' | 'collectors' | 'marketplace' | 'testnet' | 'profile'
@@ -87,6 +88,7 @@ function App() {
   }
 
   return (
+    <WalletSessionProvider>
     <div className="app-shell classic-minimal">
       <header className="topbar">
         <a className="brand" href="#top" onClick={() => setTab('overview')} aria-label="MAVRION CLASSIC">
@@ -185,6 +187,7 @@ function App() {
         <small>BEYOND EVERY NETWORK</small>
       </footer>
     </div>
+    </WalletSessionProvider>
   )
 }
 
