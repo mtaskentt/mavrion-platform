@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useWalletSession } from '../contexts/WalletSessionContext'
 
 type Language = 'en' | 'tr'
-const API_BASE = ((import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }).env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const copy = {
   tr: {
     eyebrow:'MAVRION CLASSIC · ÜYELİK',title:'Profilim',intro:'MAVRION CLASSIC topluluğundaki profil alanın.',
@@ -28,7 +27,7 @@ const copy = {
 const interestIds = ['vehicles','restoration','digital_art','events','history']
 export function Profile({ language }: { language: Language }) {
   const t=copy[language]
-  const {adapter,wallet,connecting,authenticated,memberRole,connectTrust,connectTronLink,signIn,disconnect,saveMemberProfile}=useWalletSession()
+  const {wallet,connecting,authenticated,memberRole,connectTrust,connectTronLink,signIn,disconnect,saveMemberProfile}=useWalletSession()
   const [alias,setAlias]=useState('')
   const [bio,setBio]=useState('')
   const [region,setRegion]=useState('')
