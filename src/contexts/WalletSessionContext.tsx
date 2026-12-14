@@ -35,9 +35,11 @@ export function WalletSessionProvider({ children }: { children: ReactNode }) {
     setConnecting(true)
     setApiError('')
     try {
+      const previousAdapter = adapter
       await next.connect()
       if (!next.address) throw new Error('Wallet returned no TRON address.')
       const nextWallet = next.address as string
+      if (previousAdapter && previousAdapter !== next) { try { await previousAdapter.disconnect() } catch {} }
       if (authenticated && csrfToken && wallet !== nextWallet) {
         try { await fetch(API_BASE + '/v1/auth/logout', { method:'POST', credentials:'include', headers:{'x-csrf-token':csrfToken} }) } catch {}
         setAuthenticated(false); setCsrfToken(''); setMemberRole('member')
