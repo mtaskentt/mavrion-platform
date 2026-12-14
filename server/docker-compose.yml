@@ -21,13 +21,17 @@ services:
   api:
     build: .
     restart: unless-stopped
-    env_file: .env
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
       DATABASE_URL: postgres://mavrion_app:${MAVRION_APP_PASSWORD}@db:5432/mavrion
       DATABASE_SSL: "false"
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in server/.env}
+      PUBLIC_APP_ORIGIN: ${PUBLIC_APP_ORIGIN:?Set PUBLIC_APP_ORIGIN in server/.env}
+      TRON_NETWORK: ${TRON_NETWORK:-shasta}
+      FOUNDER_WALLET_ADDRESS: ${FOUNDER_WALLET_ADDRESS:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       db:
         condition: service_healthy
@@ -37,7 +41,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
-    env_file: .env
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in server/.env}
     ports:
       - "80:80"
       - "443:443"
